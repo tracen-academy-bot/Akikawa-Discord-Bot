@@ -385,6 +385,11 @@ async function rewardChecks() {
     const winSet = await live.postRoleWinNotice(client, guild, 'second-love', { roleId: 'r-love', winnerId: 'w1' });
     const winNotice = (await prisma.timerPanel.findUnique({ where: { channelId: 'c-timer' } }))?.notice;
     check('role-win notice: added under the current notice, with the role filled in', [winSet, winNotice?.startsWith("This week's notice.\n\nTo Ramonu,"), winNotice?.endsWith('on the same beat. <@&r-love>'), winNotice?.includes('#OnlineSensations is now up')], [1, true, true, false]);
+    // The win takes the teaser's place (owner, 2026-11-28), keeping the rest.
+    await live.setPanelNotice(client, guild, 'c-timer', `Tent text.\n\n${live.RAMONU_TEASER}`);
+    await live.postRoleWinNotice(client, guild, 'second-love', { roleId: 'r-love', winnerId: 'w1' });
+    const replaced = (await prisma.timerPanel.findUnique({ where: { channelId: 'c-timer' } }))?.notice;
+    check('role-win notice: replaces the teaser, keeps the rest', [replaced?.startsWith('Tent text.\n\nTo Ramonu,'), replaced?.includes('Show up and perform'), replaced?.endsWith('<@&r-love>')], [true, false, true]);
     check('role-win notice: an unknown key sets nothing', await live.postRoleWinNotice(client, guild, 'nope', { roleId: null, winnerId: 'w1' }), 0);
     // Scheduled notices (owner, 2026-11-15): set by the bot at their time, once per panel.
     const sched = [{ key: 'test-notice', at: new Date('2030-01-06T15:01:00Z'), text: 'Scheduled hello.' }];
