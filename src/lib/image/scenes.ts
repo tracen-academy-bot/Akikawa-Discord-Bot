@@ -3935,8 +3935,8 @@ function grandstand(ctx: SKRSContext2D, x0: number, x1: number, base: number, he
 }
 
 /**
- * Nice Nature in her cheer outfit at the track on race day: "Supporting
- * Star". A blue sky with the sun and clouds, floodlight towers, the grandstand at
+ * Nice Nature in her cheer outfit at the track at dusk: "Supporting Star".
+ * A sky from orange dusk into night, floodlight towers, the grandstand at
  * the back, a white rail before the turf, and the stands' crowd sat on
  * sheets with signs for her. A garland of origami cranes (her origami; the
  * cranes fans brought the real horse) runs across the top: folded in her
@@ -3944,7 +3944,7 @@ function grandstand(ctx: SKRSContext2D, x0: number, x1: number, base: number, he
  * at the club's place, the supporting cast cheering the club on.
  *
  * Her picture is `nature-calm/uneasy/yandere.png` by mood (shocked at how
- * well it's going, happy, pouting), else `nature.png`. Her mood clouds the sky over and lights the
+ * well it's going, happy, pouting), else `nature.png`. Her mood darkens the sky and lights the
  * towers: "Huh. Since when are we
  * this good?" when all is well, "Third's not bad… right?" in between, and
  * "Eat something first. Then we fight." at her worst.
@@ -3955,23 +3955,22 @@ function drawNature(ctx: SKRSContext2D, w: number, h: number, hero: number, art:
     const horizon = Math.round(hero * 0.6);
     crowdArt = dailyPick(crowdArt, 70);
 
-    // A blue race-day sky, clouding over as she turns.
+    // Dusk into night as she turns.
     const sky = ctx.createLinearGradient(0, 0, 0, horizon);
-    sky.addColorStop(0, mix('#4aa8e6', '#7f8fa3', mood * 0.75));
-    sky.addColorStop(1, mix('#c4e9ff', '#d3d9e1', mood * 0.75));
+    sky.addColorStop(0, mix('#3d4a7a', '#141a33', mood));
+    sky.addColorStop(0.6, mix('#e08a5a', '#4a2a44', mood));
+    sky.addColorStop(1, mix('#f5c27a', '#6a3a40', mood));
     ctx.fillStyle = sky;
     ctx.fillRect(0, 0, w, horizon + 2);
-    sun(ctx, w * (wide ? 0.82 : 0.8), 24, wide ? 13 : 11, 1 - mood * 1.1);
-    const rand = seeded(733);
-    ctx.save();
-    ctx.filter = mood > 0 ? `grayscale(${Math.min(1, mood * 1.2)}) brightness(${1 - mood * 0.25})` : 'none';
-    for (let i = 0; i < (wide ? 5 : 3) + Math.round(mood * 3); i += 1) cloud(ctx, w * (0.1 + rand() * 0.8), 14 + rand() * (horizon * 0.35), 20 + rand() * 12, rand);
-    ctx.restore();
+    const stars = seeded(57);
+    for (let k = 0; k < 10 + mood * 40; k += 1) {
+        ctx.fillStyle = `rgba(255, 248, 225, ${(0.3 + stars() * 0.5) * (0.2 + mood)})`;
+        ctx.fillRect(stars() * w, stars() * horizon * 0.5, 1.3, 1.3);
+    }
 
     // The grandstand and floodlights.
     grandstand(ctx, w * 0.08, w * 0.92, horizon + 2, horizon * 0.55, mood);
-    // Floodlights: off in the sun, coming on as it clouds over.
-    for (const x of [w * 0.05, w * 0.95]) lightTower(ctx, x, horizon + 2, 14, Math.max(0, mood - 0.3));
+    for (const x of [w * 0.05, w * 0.95]) lightTower(ctx, x, horizon + 2, 14, mood);
 
     // The infield: turf down the whole image, round the cards.
     const turf = ctx.createLinearGradient(0, horizon, 0, h);

@@ -30,7 +30,9 @@ scene suited her usual outfit, not a cheerleader, so it is replaced.
   day like Mambo's ("try another w blue sky"): sun and clouds, greying as
   she turns, floodlights coming on only past mood 0.3. Faces then
   reordered (Fwoxie): calm is the shocked face ("Since when are we this
-  good?"), uneasy the happy closed-eyes one, worst the pout.
+  good?"), uneasy the happy closed-eyes one, worst the pout. Shown both
+  skies, Fwoxie chose the sunset: dusk into night with stars, floodlights
+  brightening as she turns.
 
 ---
 
