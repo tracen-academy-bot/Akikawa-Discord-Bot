@@ -24,6 +24,11 @@ scene suited her usual outfit, not a cheerleader, so it is replaced.
   Dream Journey stays hidden.
 - Her pom-pom was cut out to replace Mambo's drawn ones, but part of it
   sits behind her skirt; not used yet.
+- Then her faces (Fwoxie): `nature-calm.png` (happy, eyes closed),
+  `nature-uneasy.png` (deadpan), `nature-yandere.png` (pouting), and
+  `nature.png` now the bright smile as the fallback. The sky is a blue race
+  day like Mambo's ("try another w blue sky"): sun and clouds, greying as
+  she turns, floodlights coming on only past mood 0.3.
 
 ---
 
