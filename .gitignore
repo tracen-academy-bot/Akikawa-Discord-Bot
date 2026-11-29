@@ -1,4 +1,5 @@
 node_modules
 dist
 .env
-*.log
+*.log# Preview renders from scripts/palettes.ts
+/fan-report-*.png
