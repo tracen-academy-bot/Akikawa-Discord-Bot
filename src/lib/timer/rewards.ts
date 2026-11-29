@@ -4,14 +4,15 @@ import { prisma } from '../../db/prisma';
 import { TRAINING_MINUTES, dayKey, getLeaderboard, type LeaderboardRow } from './service';
 
 /**
- * Timer rewards: the weekly top-runner role and milestone roles.
+ * Timer rewards: the weekly roles and milestone roles.
  *
  * Weeks run Monday 00:00 to Sunday 24:00 in the timer's day timezone (JST by
  * default, `TIMER_STREAK_TIMEZONE`), the same day boundaries as streaks. A run
  * belongs to the week its 50 minutes ended in (`completedAt`).
  *
- * After a week ends, its top 3 by runs take the guild's top role, and last
- * week's holders lose it. Ties go to whoever reached their final count first.
+ * After a week ends, its places 1-2 by runs take the guild's top role and
+ * places 3-5 its second role, and last week's holders who are no longer in
+ * a role's places lose it. Ties go to whoever reached their final count first.
  * The award waits `AWARD_GRACE_MS` into the new week so every run of the old
  * one is recorded, and is claimed in the database so it happens once even
  * across restarts or two overlapping ticks.
@@ -23,8 +24,72 @@ import { TRAINING_MINUTES, dayKey, getLeaderboard, type LeaderboardRow } from '.
  * stack and are kept for good.
  */
 
-/** Places that take the weekly role. */
+/** Places on the boards' podium (shown in their place colours). */
 export const TOP_PLACES = 3;
+
+/**
+ * The weekly tiers, by place: places 1 to `TOP_ROLE_PLACES` (Abusers), then
+ * up to `SECOND_ROLE_PLACES` (Enjoyers), then up to `AWARD_PLACES`
+ * (Regulars). Each tier has an optional role (`topRoleId`, `secondRoleId`,
+ * `thirdRoleId`) and a special-chance boost held until the next week's
+ * results (owner, 2026-11-18: 5/3/1).
+ */
+export const TOP_ROLE_PLACES = 2;
+export const SECOND_ROLE_PLACES = 5;
+export const AWARD_PLACES = 10;
+
+export type WeeklyTierId = 'top' | 'second' | 'third';
+
+/** One weekly tier: its places, default name, and boost. */
+export interface WeeklyTier {
+    id: WeeklyTierId;
+    from: number;
+    to: number;
+    /** Shown on the boards when the tier has no role set. */
+    name: string;
+    chance: number;
+    /** The boost's line in `/timer boosts`. */
+    label: string;
+}
+
+export const WEEKLY_TIERS: readonly WeeklyTier[] = [
+    { id: 'top', from: 1, to: TOP_ROLE_PLACES, name: 'Abusers', chance: 0.05, label: 'Abusers: The practice track has your name carved into it.' },
+    { id: 'second', from: TOP_ROLE_PLACES + 1, to: SECOND_ROLE_PLACES, name: 'Enjoyers', chance: 0.03, label: "Enjoyers: You've worn a groove into the practice track." },
+    { id: 'third', from: SECOND_ROLE_PLACES + 1, to: AWARD_PLACES, name: 'Regulars', chance: 0.01, label: 'Regulars: Akikawa nods as you head out for another run.' },
+];
+
+/** The tier that place `place` (1-based) falls in, or undefined past the last. */
+export function tierForPlace(place: number): WeeklyTier | undefined {
+    return WEEKLY_TIERS.find((t) => place >= t.from && place <= t.to);
+}
+
+/** "places 1–2", "places 3–5", "places 6–10": a weekly tier's places, for the text. */
+export function placesLabel(tier: WeeklyTierId): string {
+    const t = WEEKLY_TIERS.find((x) => x.id === tier)!;
+    return `places ${t.from}–${t.to}`;
+}
+
+/**
+ * One line naming the weekly tiers and their places, for the boards
+ * (owner, 2026-11-18): "1–2 Abusers · 3–5 Enjoyers · 6–10 Regulars". A
+ * tier with a role shows the role's name; one without, the tier's name.
+ */
+export function weeklyRolesLine(topRoleName: string | null, secondRoleName: string | null, thirdRoleName: string | null = null): string {
+    const names = [topRoleName, secondRoleName, thirdRoleName];
+    return WEEKLY_TIERS.map((t, i) => `${t.from}–${t.to} ${names[i] ?? t.name}`).join(' · ');
+}
+
+/**
+ * The weekly tier a trainer holds: their place in the latest awarded week,
+ * held until the next week's results. Undefined when they placed below the
+ * tiers or the guild has no awards.
+ */
+export async function weeklyTierOf(guildId: string, discordUserId: string): Promise<WeeklyTier | undefined> {
+    const settings = await prisma.timerSettings.findUnique({ where: { guildId } });
+    if (!settings?.lastAwardedWeek) return undefined;
+    const award = await prisma.timerWeeklyAward.findFirst({ where: { guildId, week: settings.lastAwardedWeek, discordUserId } });
+    return award ? tierForPlace(award.place) : undefined;
+}
 
 /** How long into a new week the old one is awarded. */
 const AWARD_GRACE_MS = 15 * 60_000;
@@ -173,7 +238,7 @@ export function getTimerSettings(guildId: string): Promise<TimerSettings | null>
  */
 export function saveTimerSettings(
     guildId: string,
-    change: { topRoleId?: string | null; announceChannelId?: string | null },
+    change: { topRoleId?: string | null; secondRoleId?: string | null; thirdRoleId?: string | null; announceChannelId?: string | null; secondLoveRoleId?: string | null },
     now = new Date(),
 ): Promise<TimerSettings> {
     return prisma.timerSettings.upsert({
@@ -210,12 +275,51 @@ export async function roleProblem(guild: Guild, roleId: string): Promise<string 
 async function setRole(guild: Guild, userId: string, roleId: string, give: boolean): Promise<boolean> {
     try {
         const member = await guild.members.fetch(userId);
+        // Only a real change counts: removing a role they do not hold is not one.
+        if (!give && !member.roles.cache.has(roleId)) return false;
         if (give) await member.roles.add(roleId, 'Timer reward');
         else await member.roles.remove(roleId, 'Timer reward: next week awarded');
         return true;
     } catch (e) {
         console.error(`Timer reward: could not ${give ? 'give' : 'remove'} role ${roleId} for ${userId}:`, e instanceof Error ? e.message : e);
         return false;
+    }
+}
+
+/**
+ * Gives a trainer the guild's "Ramonu's Second Love" role
+ * (`TimerSettings.secondLoveRoleId`) for a forced success at Ramonu's
+ * Remedial Rehearsal. Returns the role and whether they already had it, or
+ * null (with a warning logged) when no role is set, the guild is unknown, or
+ * Discord refuses (permissions, the member left): the ping then shows its
+ * text without the role footer.
+ */
+export async function grantSecondLove(guild: Guild | null, guildId: string, userId: string): Promise<{ roleId: string; had: boolean } | null> {
+    // Theirs for good: the Rehearsal is done for auto-off (`doneSpecialIds`), role set or not.
+    await prisma.timerUserSettings
+        .upsert({ where: { guildId_discordUserId: { guildId, discordUserId: userId } }, create: { guildId, discordUserId: userId, secondLove: true }, update: { secondLove: true } })
+        .catch((e) => console.warn(`Ramonu's Second Love: could not record it for ${userId} in ${guildId}:`, e instanceof Error ? e.message : e));
+    // The server's first forced success ends Ramonu's own buff (`SeasonalBuff.endsOnSecondLove`).
+    await prisma.timerSecondLove
+        .upsert({ where: { guildId }, create: { guildId, firstUserId: userId }, update: {} })
+        .catch((e) => console.warn(`Ramonu's Second Love: could not record the first for ${guildId}:`, e instanceof Error ? e.message : e));
+    const roleId = (await getTimerSettings(guildId).catch(() => null))?.secondLoveRoleId ?? null;
+    if (!roleId) {
+        console.warn(`Ramonu's Second Love: no role set for guild ${guildId} (/timer rewards second_love_role); ${userId} earned it.`);
+        return null;
+    }
+    if (!guild) {
+        console.warn(`Ramonu's Second Love: guild ${guildId} unavailable; could not give ${roleId} to ${userId}.`);
+        return null;
+    }
+    try {
+        const member = await guild.members.fetch(userId);
+        if (member.roles.cache.has(roleId)) return { roleId, had: true };
+        await member.roles.add(roleId, "Ramonu's Second Love: a forced success at her Remedial Rehearsal");
+        return { roleId, had: false };
+    } catch (e) {
+        console.warn(`Ramonu's Second Love: could not give ${roleId} to ${userId}:`, e instanceof Error ? e.message : e);
+        return null;
     }
 }
 
@@ -328,8 +432,9 @@ export async function syncMilestones(guild: Guild): Promise<MilestoneSync> {
 export interface WeeklyAward {
     guildId: string;
     week: string;
+    /** The week's top `AWARD_PLACES`, in order. */
     winners: WeekRow[];
-    /** Last week's holders who lost the role. */
+    /** Last week's holders who lost a weekly role. */
     removed: string[];
 }
 
@@ -353,7 +458,7 @@ export async function runWeeklyAwards(guildOf: (guildId: string) => Promise<Guil
         });
         if (claimed.count === 0) continue;
 
-        const winners = (await getWeekStandings(settings.guildId, due)).slice(0, TOP_PLACES);
+        const winners = (await getWeekStandings(settings.guildId, due)).slice(0, AWARD_PLACES);
         if (winners.length > 0) {
             await prisma.timerWeeklyAward.createMany({
                 data: winners.map((w, i) => ({ guildId: settings.guildId, week: due, place: i + 1, discordUserId: w.discordUserId, runs: w.runs })),
@@ -362,17 +467,27 @@ export async function runWeeklyAwards(guildOf: (guildId: string) => Promise<Guil
         }
 
         const removed: string[] = [];
-        const guild = settings.topRoleId ? await guildOf(settings.guildId) : null;
-        if (guild && settings.topRoleId) {
+        // Each role goes to its places; it comes off everyone from last week
+        // who is not in those places now (whatever place they had, so a
+        // holder from before the tiers, or one who moved tier, is covered).
+        const tiers = [
+            { roleId: settings.topRoleId, holders: winners.slice(0, TOP_ROLE_PLACES) },
+            { roleId: settings.secondRoleId, holders: winners.slice(TOP_ROLE_PLACES, SECOND_ROLE_PLACES) },
+            { roleId: settings.thirdRoleId, holders: winners.slice(SECOND_ROLE_PLACES, AWARD_PLACES) },
+        ].filter((t): t is { roleId: string; holders: WeekRow[] } => t.roleId !== null);
+        const guild = tiers.length > 0 ? await guildOf(settings.guildId) : null;
+        if (guild) {
             const previous = settings.lastAwardedWeek
                 ? await prisma.timerWeeklyAward.findMany({ where: { guildId: settings.guildId, week: settings.lastAwardedWeek } })
                 : [];
-            const keep = new Set(winners.map((w) => w.discordUserId));
-            for (const holder of previous) {
-                if (keep.has(holder.discordUserId)) continue;
-                if (await setRole(guild, holder.discordUserId, settings.topRoleId, false)) removed.push(holder.discordUserId);
+            for (const tier of tiers) {
+                const keep = new Set(tier.holders.map((w) => w.discordUserId));
+                for (const holder of previous) {
+                    if (keep.has(holder.discordUserId)) continue;
+                    if ((await setRole(guild, holder.discordUserId, tier.roleId, false)) && !removed.includes(holder.discordUserId)) removed.push(holder.discordUserId);
+                }
             }
-            for (const w of winners) await setRole(guild, w.discordUserId, settings.topRoleId, true);
+            for (const tier of tiers) for (const w of tier.holders) await setRole(guild, w.discordUserId, tier.roleId, true);
         }
         done.push({ guildId: settings.guildId, week: due, winners, removed });
     }

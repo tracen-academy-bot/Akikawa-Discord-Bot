@@ -1,3 +1,4 @@
+import { guardRulesThread } from './lib/clubRulesThreads';
 import { Client, GatewayIntentBits, ThreadChannel, Events, MessageFlags } from 'discord.js';
 import 'dotenv/config';
 // Imported before the command modules: several of them read configuration at
@@ -14,9 +15,11 @@ import { startScheduler } from './lib/timer/scheduler';
 import { startFanScheduler } from './lib/fans/scheduler';
 import { startDashboard } from './web/server';
 import { registerCommands } from './lib/registerCommands';
+import { handleClubRoleDeleted, syncMemberRole, syncMemberRoles } from './lib/roleAssignment';
 import { connect } from './lib/startup';
 import { runMigrations } from './lib/migrate';
-import { handleTimerButton, isTimerButton } from './commands/timer';
+import { handleSpecialRead, handleTimerButton, handleTimerNoticeModal, isSpecialReadMenu, isTimerButton, isTimerNoticeModal } from './commands/timer';
+import { onChannelMessage } from './lib/timer/livePanel';
 import { handlePostModal, isPostModal } from './commands/post';
 import { handleClubModal, isClubModal } from './commands/club';
 import { handleProfileModal, isProfileModal } from './commands/clubProfile';
@@ -73,12 +76,19 @@ client.once(Events.ClientReady, async (readyClient) => {
 
         // Warm the member cache so display names resolve immediately. With the
         // GuildMembers intent the cache then stays current from gateway events.
-        // Not awaited: a large guild must not delay the rest of startup.
+        // Then put every member's Member role right, catching role changes
+        // missed while the bot was offline (a club role deleted during a
+        // deploy, say). Not awaited: a large guild must not delay the rest of
+        // startup.
         void Promise.all(
             [...readyClient.guilds.cache.values()].map((guild) =>
                 guild.members
                     .fetch()
-                    .then((members) => console.log(`Cached ${members.size} members for ${guild.name}.`))
+                    .then(async (members) => {
+                        console.log(`Cached ${members.size} members for ${guild.name}.`);
+                        const { added, removed } = await syncMemberRoles(members.values());
+                        console.log(`Member role sync for ${guild.name}: added to ${added}, removed from ${removed}.`);
+                    })
                     .catch((e) => console.warn(`Could not fetch members for ${guild.name}:`, e instanceof Error ? e.message : e)),
             ),
         );
@@ -108,12 +118,23 @@ client.on(Events.GuildMemberUpdate, (before, after) => {
     // An uncached `before` has no boost state; it could make any update of
     // a booster look like a new boost, so it is skipped.
     if (!before.partial && startedBoosting(before, after)) void thankBooster(after);
+    // The Member role follows the club roles, whoever changed them.
+    void syncMemberRole(after);
+});
+
+// A club role deleted (a club leaving): members it leaves with no club role lose Member.
+client.on(Events.GuildRoleDelete, (role) => {
+    void handleClubRoleDeleted(role);
 });
 
 client.on(Events.MessageCreate, (message) => {
     void handlePrefixMessage(message);
+    // Keeps the timer's sticky (board, panel, notice) under people's posts.
+    void onChannelMessage(message).catch((e) => console.error('Timer sticky check failed:', e));
     // An applicant replying with their trainer ID after being asked for it.
     void takeIdFromMessage(message);
+    // Only a club's staff may post in its Goals/Rules thread.
+    void guardRulesThread(message).catch((e) => console.error('Rules thread check failed:', e));
 });
 
 client.on(Events.InteractionCreate, async (interaction) => {
@@ -160,6 +181,16 @@ client.on(Events.InteractionCreate, async (interaction) => {
     }
 
     // The /help topic menu, routed by custom ID like the panel buttons.
+    // A trainer reading one of the specials they unlocked.
+    if (interaction.isStringSelectMenu() && isSpecialReadMenu(interaction.customId)) {
+        try {
+            await handleSpecialRead(interaction);
+        } catch (e) {
+            console.error('Error handling the special read menu:', e);
+        }
+        return;
+    }
+
     if (interaction.isStringSelectMenu() && isHelpSelect(interaction.customId)) {
         try {
             await handleHelpSelect(interaction);
@@ -181,7 +212,9 @@ client.on(Events.InteractionCreate, async (interaction) => {
                 ? handleClubModal
                 : isWelcomeModal(interaction.customId)
                   ? handleWelcomeModal
-                  : null;
+                  : isTimerNoticeModal(interaction.customId)
+                    ? handleTimerNoticeModal
+                    : null;
         if (!handler) return;
         try {
             await handler(interaction);

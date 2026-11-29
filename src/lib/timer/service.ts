@@ -1,5 +1,6 @@
 import type { TrainingTimer } from '@prisma/client';
 import { prisma } from '../../db/prisma';
+import { EARLY_START } from './openers';
 
 /**
  * Independent Training timer domain logic.
@@ -17,8 +18,16 @@ import { prisma } from '../../db/prisma';
 /** Length of one Independent Training run. Not configurable by design. */
 export const TRAINING_MINUTES = 50;
 
-/** How long an expiry ping stays in the channel before it is deleted. */
-export const NOTIFICATION_LIFETIME_MINUTES = 2;
+/**
+ * How long an expiry ping stays in the channel before it is deleted: time to
+ * finish picking in game and start the next run.
+ */
+export const NOTIFICATION_LIFETIME_MINUTES = 5;
+
+/** A run's real length in whole minutes: 50, or 49 for an early riser's. */
+function lengthMinutes(run: { startedAt: Date; completedAt: Date }): number {
+    return Math.max(0, Math.round((run.completedAt.getTime() - run.startedAt.getTime()) / 60_000));
+}
 
 /**
  * Timezone used to decide which calendar day a run belongs to, which in turn
@@ -140,27 +149,54 @@ export interface StartResult {
 }
 
 /**
+ * True when a new run (not a reset) starting at `now` is an early start:
+ * within `windowMinutes` of when the trainer's last ping was posted. The ping's time is the run's scheduled end
+ * plus its delivery lag, so a late ping (bot downtime) still gives the full
+ * window.
+ */
+export async function inEarlyWindow(guildId: string, discordUserId: string, now: Date, windowMinutes: number = EARLY_START.windowMinutes): Promise<boolean> {
+    const last = await prisma.trainingRun.findFirst({
+        where: { guildId, discordUserId },
+        orderBy: { completedAt: 'desc' },
+        select: { completedAt: true, deliveryLagS: true },
+    });
+    if (!last) return false;
+    const pingedAt = last.completedAt.getTime() + last.deliveryLagS * 1000;
+    const since = now.getTime() - pingedAt;
+    return since >= 0 && since <= windowMinutes * 60_000;
+}
+
+/**
  * Starts a run, or resets the trainer's existing one back to a full duration.
  *
  * Matches the established behaviour of pressing Start twice: a trainer never
  * accumulates two concurrent countdowns.
+ *
+ * A new run started inside the early-start window (shorter with
+ * `earlyRiser`, see `EARLY_START`) is marked `earlyStart`. A reset keeps the
+ * run's mark as it was.
  */
 export async function startTimer(
     guildId: string,
     channelId: string,
     panelMessageId: string | null,
     discordUserId: string,
+    minutes = TRAINING_MINUTES,
+    earlyRiser = false,
 ): Promise<StartResult> {
     const now = new Date();
-    const expiresAt = new Date(now.getTime() + TRAINING_MINUTES * 60_000);
+    const expiresAt = new Date(now.getTime() + minutes * 60_000);
 
     const existing = await prisma.trainingTimer.findUnique({
         where: { guildId_discordUserId: { guildId, discordUserId } },
     });
 
+    const window = earlyRiser ? EARLY_START.earlyRiserWindowMinutes : EARLY_START.windowMinutes;
+    const earlyStart = existing ? existing.earlyStart : await inEarlyWindow(guildId, discordUserId, now, window);
+
     const timer = await prisma.trainingTimer.upsert({
         where: { guildId_discordUserId: { guildId, discordUserId } },
-        create: { guildId, channelId, panelMessageId, discordUserId, startedAt: now, expiresAt },
+        create: { guildId, channelId, panelMessageId, discordUserId, startedAt: now, expiresAt, earlyStart },
         update: { channelId, panelMessageId, startedAt: now, expiresAt },
     });
 
@@ -249,12 +285,12 @@ export async function recordRun(timer: TrainingTimer, deliveredAt: Date): Promis
 // ─── Notifications ────────────────────────────────────────────────────────────
 
 /** Schedules an expiry ping for automatic deletion. */
-export async function scheduleNotificationDeletion(channelId: string, messageId: string): Promise<void> {
+export async function scheduleNotificationDeletion(channelId: string, messageId: string, minutes = NOTIFICATION_LIFETIME_MINUTES): Promise<void> {
     await prisma.timerNotification.create({
         data: {
             channelId,
             messageId,
-            deleteAt: new Date(Date.now() + NOTIFICATION_LIFETIME_MINUTES * 60_000),
+            deleteAt: new Date(Date.now() + minutes * 60_000),
         },
     });
 }
@@ -286,7 +322,7 @@ export async function getTrainerStats(guildId: string, discordUserId: string): P
 
     const runs = await prisma.trainingRun.findMany({
         where: { guildId, discordUserId },
-        select: { completedAt: true },
+        select: { startedAt: true, completedAt: true },
         orderBy: { completedAt: 'asc' },
     });
 
@@ -310,7 +346,7 @@ export async function getTrainerStats(guildId: string, discordUserId: string): P
         runsThisWeek: runs.filter((r) => r.completedAt >= weekAgo).length,
         currentStreakDays: currentStreak(keys, now),
         longestStreakDays: longestStreak(keys),
-        totalMinutes: runs.length * TRAINING_MINUTES,
+        totalMinutes: runs.reduce((sum, r) => sum + lengthMinutes(r), 0),
         rank: index === -1 ? null : index + 1,
         trainerCount: totals.length,
         firstRunAt: runs[0]?.completedAt ?? null,
@@ -333,10 +369,19 @@ export async function getLeaderboard(
         take: limit,
     });
 
+    // Time trained is each run's real length (an early riser's are 49
+    // minutes), so it is summed from the runs, not runs times 50.
+    const lengths = await prisma.trainingRun.findMany({
+        where: { guildId, discordUserId: { in: grouped.map((g) => g.discordUserId) }, ...(since ? { completedAt: { gte: since } } : {}) },
+        select: { discordUserId: true, startedAt: true, completedAt: true },
+    });
+    const minutes = new Map<string, number>();
+    for (const r of lengths) minutes.set(r.discordUserId, (minutes.get(r.discordUserId) ?? 0) + lengthMinutes(r));
+
     return grouped.map((row) => ({
         discordUserId: row.discordUserId,
         runs: row._count._all,
-        minutes: row._count._all * TRAINING_MINUTES,
+        minutes: minutes.get(row.discordUserId) ?? 0,
     }));
 }
 

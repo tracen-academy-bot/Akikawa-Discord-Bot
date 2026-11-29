@@ -34,7 +34,8 @@ async function main() {
     const h = await import('../src/lib/applications/history');
     const svc = await import('../src/lib/applications/service');
     const { renderApplicantCard, rankFileStem } = await import('../src/lib/image/renderApplicant');
-    const { renderClubPoster } = await import('../src/lib/image/renderClubPoster');
+    const { renderClubPoster, posterOrder, shortFans } = await import('../src/lib/image/renderClubPoster');
+    type PosterClub = import('../src/lib/image/renderClubPoster').PosterClub;
     const { prisma } = await import('../src/db/prisma');
     const bf = await import('../src/lib/applications/backfill');
     const tidyMod = await import('../src/lib/applications/tidy');
@@ -310,11 +311,26 @@ async function main() {
     });
     check('card: renders with no data', emptyCard.subarray(1, 4).toString(), 'PNG');
     const poster = await renderClubPoster([
-        { id: '1', name: 'Rose', tier: 'G3', rank: 'B_PLUS', headcount: 29, quotaText: '2.0M per day', monthlyRank: 722 },
-        { id: '2', name: 'Nameless Club With A Very Long Name Indeed', tier: 'DEBUT', rank: null, headcount: null, quotaText: 'Not set', monthlyRank: null },
-    ]);
-    check('poster: renders a PNG', poster.subarray(1, 4).toString(), 'PNG');
-    check('poster: renders with no clubs', (await renderClubPoster([])).subarray(1, 4).toString(), 'PNG');
+        { id: '1', name: 'Rose', group: 'B_PLUS', rank: 'B_PLUS', headcount: 29, quotaText: '2.0M/day', dailyRequirement: 2_000_000, monthlyRank: 722 },
+        { id: '2', name: 'Nameless Club With A Very Long Name Indeed', group: 'CASUAL', rank: null, headcount: null, quotaText: 'Not set', dailyRequirement: null, monthlyRank: null },
+        { id: '3', name: 'Full', group: 'S', rank: 'S', headcount: 30, quotaText: '90.0M/month', dailyRequirement: 3_000_000, monthlyRank: 12 },
+    ], { updatedAt: new Date('2026-11-21T00:00:00Z') });
+    const pc = (name: string, rank: PosterClub['rank'], dailyRequirement: number | null): PosterClub =>
+        ({ id: name, name, group: 'A', rank, headcount: 20, quotaText: 'x', dailyRequirement, monthlyRank: null });
+    check('poster: a tier orders by expected rank, then per day (none last), then name',
+        posterOrder([pc('d', null, 9), pc('c', 'A', null), pc('b', 'A', 1), pc('a', 'A', 1), pc('e', 'A_PLUS', 1)]).map((c) => c.name), ['e', 'a', 'b', 'c', 'd']);
+    const { splitColumns } = await import('../src/lib/image/renderClubPoster');
+    // The live poster on 2026-11-22: S 2 clubs, A+ 3, A 4, B+ 2, Casual 2, JP 1 (band 62, row 84, gap 26).
+    const live = [['S', 2], ['A+', 3], ['A', 4], ['B+', 2], ['Casual', 2], ['JP', 1]] as const;
+    const split = splitColumns(live.map(([, n]) => 62 + n * 84 + 26), live.map(([g]) => g));
+    check('poster: each group goes to the shorter column, so they end level', split, [['S', 'A', 'JP'], ['A+', 'B+', 'Casual']]);
+    check('poster: one group stays left', splitColumns([100], ['S']), [['S'], []]);
+    check('poster: short per-day figures', [shortFans(3_266_666), shortFans(533_333), shortFans(950)], ['3.3M', '533K', '950']);
+    check('poster: renders a JPEG', poster.subarray(0, 3).toString('hex'), 'ffd8ff');
+    check('poster: renders with no clubs', (await renderClubPoster([])).subarray(0, 3).toString('hex'), 'ffd8ff');
+    const { JP_SECTION } = await import('../src/lib/jpClubs');
+    check('poster: hand-written JP section renders, with no tracked clubs too',
+        [(await renderClubPoster([], { extra: [JP_SECTION] })).subarray(0, 3).toString('hex'), JP_SECTION.clubs.map((c) => c.name)], ['ffd8ff', ['風と風船']]);
 
     // ── Matching old posts ────────────────────────────────────────────────────
     const ourClubs = [

@@ -47,36 +47,51 @@ npm run dev                  # slash commands register themselves on start
 | **Start** | Begins a 50-minute run, or resets the one you have |
 | **Stop** | Cancels your run; it does not count |
 | **My Stats** | Your statistics card |
-| **Leaderboard** | This week's standings, live |
-| **Specials** | The special lines you have found, only to you |
+| **Leaderboard** | Last week's final standings, all time, and the specials board (points: 15 a new special, 3 a repeat, 100 a full set) |
+| **Specials** | Only to you, one set per page with Back and Next: Set 0 (the usual reminder lines), then each special set with the lines you have found, its On/Off button, and a menu to read them |
+| **Settings** | Your own settings, only to you: **DM Me Too** (the pings arrive here and in your DMs), **Early Riser** (notified after 49 minutes, pings cleared after 4 minutes), and **Boosts** (on or off) |
+| **Boosts** | Only to you: your base special chance (6%), each boost on your next ping (set boosts, unlocked-set bonuses, early start, seasonal events), the total, and a Boosts on/off button |
 
 Also available as `/timer stats [trainer]` and `/timer leaderboard [period]`
 (this week live, last week final, last 30 days, all time). The panel's
 **Specials** button shows, only to you, the special (rare) ping lines you
 have found, by name, with how many times each came up and when you first
-got it. `/timer specials` (Club Managers) shows the whole server's tally,
+got it, and a menu to read any special you unlocked in full.
+`/timer specials` (Club Managers) shows the whole server's tally,
 only to them, with who found each first. Pings
-are deleted 2 minutes after they post.
+are deleted 5 minutes after they post (4 for early risers).
 
 ### Rewards
 
 Weeks run Monday 00:00 to Sunday 24:00 JST. Club Managers set them up:
 
-- `/timer rewards top_role:<role> channel:<channel>`: the week's top 3 by
-  runs get the role about 15 minutes after the week ends, and last week's
-  holders lose it. The week's final leaderboard posts in the channel, pinging
-  the winners. With no options it shows the setup and the live top 3;
+- `/timer rewards top_role:<role> second_role:<role> channel:<channel>`:
+  about 15 minutes after the week ends, places 1–2 by runs get the top role
+  and places 3–5 the second role, and last week's holders who are no longer
+  in a role's places lose it. The week's final leaderboard posts in the
+  channel, pinging the top 5. With no options it shows the setup and the
+  live top 5;
   `off:true` stops it. The first setup awards last week straight away and
   posts its board, so set the role and the channel in the same command.
 - `/timer panel`: posts the live leaderboard (this week on the left, today
   on the right) with the timer panel under it, at the bottom of the channel.
   Running it again deletes the old pair and posts a fresh one there. The
   board redraws itself after runs finish (at most every 30 seconds) and at
-  midnight JST. When the weekly results or `/timer publish` post in the same
-  channel, the pair is reposted under them.
+  midnight JST. It is a sticky: when anyone posts in the channel, the board,
+  the panel and the notice move back under them once the channel has been
+  quiet for 30 seconds (3 minutes at most while people keep talking). Timer
+  pings stay below it: while one is up, the sticky waits until the ping is
+  deleted. The weekly results and `/timer publish` move it down straight away.
+- `/timer panel remove:true`: deletes the board, panel and notice in this
+  channel and stops keeping them there (no more sticky moves or scheduled
+  notices in it).
+- `/timer notice`: a form to write, edit or (left empty) remove the
+  announcement under the panel in this channel, shown as a box with a
+  "Notice" heading on top. Saving edits the message in
+  place; it moves with the sticky and never pings anyone.
 - `/timer publish [channel] [ping]`: posts last week's final leaderboard
   once, now: in the given channel, else the rewards channel, else where it
-  is used. It pings the top 3 unless `ping:false`. It does not change roles.
+  is used. It pings the top 5 unless `ping:false`. It does not change roles.
 - `/timer milestone add runs:<n> role:<role>`: a role earned at `n`
   completed runs, given the moment someone reaches it (and straight away to
   everyone already past it). `/timer milestone remove runs:<n>` stops it.
@@ -208,6 +223,16 @@ Visa roles are never it. If no role matches, or two do, nothing is changed
 and the staff member who resolved is told why. The bot's own role must sit
 above the club roles.
 
+The **Member** role (`MEMBER_ROLE_ID`, default `1567786901140807730`) is
+kept on exactly the members who hold a club role. On every member update
+the bot adds it to anyone with a club role and removes it from anyone with
+none, so a change by hand is put right. Deleting a club role (a club
+leaving) syncs every member, since Discord reports the deletion once rather
+than as a change on each member: its ex-members lose Member. Role changes
+made while the bot is offline are corrected when it next starts: it syncs
+every member once at startup. The bot's role must sit
+above the Member role.
+
 A locked post has no message box for the applicant, so the decision comes
 with a **Close post** button. Applicants use that button, not `/close`.
 
@@ -223,9 +248,24 @@ as an outlined label. Months uma.moe
 has no record of are left out of the averages, not counted as zero. The
 first month on record is also left out, because it may be partial.
 
-`/club poster [channel]` draws every club with a tier on one picture, for
-#club-bio. The picture shows tiers, avatars, expected ranks, quotas and open
-spots. It does not update itself; run it again after clubs change.
+The club directory (`/club directory channel:`, for #club-bio) runs, top to
+bottom: a thread per expected rank (S, A+, A, B+, Casual; S+ counts as S),
+each holding its clubs' posts (a plain message with banner, staff,
+requirements, rules and bio, like the server's old hand-made directory) and
+a "Directory" list of links; then a box per group, how to apply, and the
+club poster. Each club also gets a "<Club> Goals/Rules" thread (unless its
+Rules field already links to one), kept across reposts; only the club's
+staff and Club Managers may post there, and the bot removes anyone else's
+message. The bot needs Create Public Threads, Send Messages in Threads,
+Manage Threads and Manage Messages in that channel. The poster is last because
+Discord opens a channel at its newest message. It is a landscape JPEG: a
+banner, then the same groups in two columns, one row per club with expected
+rank, quota (as set and per day), members and open spots. JP clubs, which
+uma.moe does not track, come after the groups; they are written by hand in
+`src/lib/jpClubs.ts` and do not update themselves. A club with no expected
+rank is left out. The directory updates itself after club changes and after
+every fan sync, and edits only the messages that changed. `/club poster`
+shows the same picture in place, to preview it.
 
 ## Welcome message
 

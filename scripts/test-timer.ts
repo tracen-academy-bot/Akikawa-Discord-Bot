@@ -27,8 +27,9 @@ async function seed(user: string, daysAgo: number[]) {
     await prisma.trainingRun.deleteMany({ where: { guildId: G, discordUserId: user } });
     for (const d of daysAgo) {
         const at = new Date(now - d * DAY);
+        // A full 50-minute run, so time trained comes out at 50 a run.
         await prisma.trainingRun.create({
-            data: { guildId: G, discordUserId: user, startedAt: at, completedAt: at },
+            data: { guildId: G, discordUserId: user, startedAt: new Date(at.getTime() - 50 * 60_000), completedAt: at },
         });
     }
 }
@@ -53,6 +54,10 @@ async function main() {
     check('3 consecutive days -> streak', s.currentStreakDays, 3);
     check('3 consecutive days -> longest', s.longestStreakDays, 3);
     check('3 consecutive days -> minutes', s.totalMinutes, 150);
+    // An early riser's 49-minute run counts 49, not 50.
+    await prisma.trainingRun.create({ data: { guildId: G, discordUserId: 'u_early49', startedAt: new Date(Date.now() - 49 * 60_000), completedAt: new Date() } });
+    check('time trained uses the real run length (49)', (await getTrainerStats(G, 'u_early49')).totalMinutes, 49);
+    check('the leaderboard too', (await getLeaderboard(G, 'all')).find((r) => r.discordUserId === 'u_early49')?.minutes, 49);
 
     // Not yet trained today: yesterday must still anchor an unbroken streak.
     await seed('u_yesterday', [1, 2, 3]);
@@ -218,7 +223,7 @@ async function rewardChecks() {
             fetch: async () => null,
         },
     } as never;
-    const created = await rewards.saveTimerSettings(G2, { topRoleId: 'r-top' }, new Date('2026-10-20T00:00:00Z'));
+    const created = await rewards.saveTimerSettings(G2, { topRoleId: 'r-top', secondRoleId: 'r-2nd' }, new Date('2026-10-20T00:00:00Z'));
     check('turning rewards on leaves last week to award', created.lastAwardedWeek, '2026-10-05');
     const guildOf = async () => guild;
     const first = await rewards.runWeeklyAwards(guildOf, new Date('2026-10-20T00:01:00Z'));
@@ -226,31 +231,43 @@ async function rewardChecks() {
     check('and only once', (await rewards.runWeeklyAwards(guildOf, new Date('2026-10-20T01:00:00Z'))).length, 0);
     log.length = 0;
     // Stand-in holders for that week, to check the hand-off next Monday:
-    // zed loses the role, alice keeps it.
+    // zed loses the top role, alice keeps it; carol held the top role under
+    // the old top-3 rule and moves down to the second role.
     await prisma.timerWeeklyAward.deleteMany({ where: { guildId: G2, week: '2026-10-12' } });
     await prisma.timerWeeklyAward.createMany({
         data: [
             { guildId: G2, week: '2026-10-12', place: 1, discordUserId: 'zed', runs: 9 },
             { guildId: G2, week: '2026-10-12', place: 2, discordUserId: 'alice', runs: 8 },
+            { guildId: G2, week: '2026-10-12', place: 3, discordUserId: 'carol', runs: 7 },
         ],
     });
+    // The stand-ins replace that week's real result, so roles match them too.
+    heldRoles.clear();
+    for (const id of ['zed', 'alice', 'carol']) heldRoles.set(id, new Set(['r-top']));
     check('not awarded in the first quarter hour of the new week',
         (await rewards.runWeeklyAwards(guildOf, new Date('2026-10-25T15:10:00Z'))).length, 0);
     const [award] = await rewards.runWeeklyAwards(guildOf, new Date('2026-10-25T15:20:00Z'));
-    check('the top 3 are awarded', award?.winners.map((w) => w.discordUserId), ['alice', 'bob', 'carol']);
-    check('the role leaves last week\'s holders who did not place', award?.removed, ['zed']);
-    check('and goes to this week\'s', log, ['-zed:r-top', '+alice:r-top', '+bob:r-top', '+carol:r-top']);
+    check('the top 5 are awarded (4 ran)', award?.winners.map((w) => w.discordUserId), ['alice', 'bob', 'carol', 'dave']);
+    check('a role leaves last week\'s holders not in its places now', award?.removed, ['zed', 'carol']);
+    check('places 1-2 get the top role, 3-5 the second role', log, ['-zed:r-top', '-carol:r-top', '+alice:r-top', '+bob:r-top', '+carol:r-2nd', '+dave:r-2nd']);
+    check('who holds what afterwards', ['zed', 'alice', 'bob', 'carol', 'dave'].map((id) => [...(heldRoles.get(id) ?? [])].sort().join(',')), ['', 'r-top', 'r-top', 'r-2nd', 'r-2nd']);
     check('the places are kept for next week',
         (await prisma.timerWeeklyAward.findMany({ where: { guildId: G2, week: '2026-10-19' }, orderBy: { place: 'asc' } })).map((a) => a.discordUserId),
-        ['alice', 'bob', 'carol']);
+        ['alice', 'bob', 'carol', 'dave']);
+    check('the tiers line for the boards: role names where set, tier names otherwise', [rewards.weeklyRolesLine('Top Dogs', 'Enjoyers', 'Fans'), rewards.weeklyRolesLine(null, null)], [
+        '1–2 Top Dogs · 3–5 Enjoyers · 6–10 Fans',
+        '1–2 Abusers · 3–5 Enjoyers · 6–10 Regulars',
+    ]);
+    check('tier places', [rewards.placesLabel('top'), rewards.placesLabel('second'), rewards.placesLabel('third'), rewards.tierForPlace(5)?.name, rewards.tierForPlace(6)?.name, rewards.tierForPlace(11)], ['places 1–2', 'places 3–5', 'places 6–10', 'Enjoyers', 'Regulars', undefined]);
     check('a week is awarded once', (await rewards.runWeeklyAwards(guildOf, new Date('2026-10-25T16:00:00Z'))).length, 0);
     check('the week is marked done', (await rewards.getTimerSettings(G2))?.lastAwardedWeek, '2026-10-19');
 
     // ── The week's results post (Monday award and /timer publish) ─────────────
     const { weekResultsPost } = await import('../src/lib/timer/boardImage');
     const post = await weekResultsPost(guild, '2026-10-19', true);
-    check('the post names the week and its top 3', [post.content.split('\n')[0], post.content.includes('1. <@alice> · 3 runs')], ['**Top runners for Oct 19 – Oct 25**', true]);
-    check('it pings the top 3 when asked', post.allowedMentions.users, ['alice', 'bob', 'carol']);
+    check('the post names the week and its top 5', [post.content.split('\n')[0], post.content.includes('1. <@alice> · 3 runs'), post.content.includes('4. <@dave> · 1 run')], ['**Top runners for Oct 19 – Oct 25**', true, true]);
+    check('and who holds which role', post.content.split('\n').at(-1), "Places 1–2 hold <@&r-top>, places 3–5 hold <@&r-2nd> until next week's results.");
+    check('it pings the top 5 when asked', post.allowedMentions.users, ['alice', 'bob', 'carol', 'dave']);
     check('and attaches the final board', post.files.length, 1);
     check('a quiet publish pings nobody', (await weekResultsPost(guild, '2026-10-19', false)).allowedMentions.users, []);
 
@@ -261,18 +278,40 @@ async function rewardChecks() {
     const sent: string[] = [];
     const deleted: string[] = [];
     const edited: string[] = [];
+    /** What a notice was posted or edited with: its text and mentions. */
+    const noticeLog: { text: string; mentions: unknown }[] = [];
+    /** A message payload as the fake channel sees it; only the notice box has `flags` (Components V2). */
+    type NoticePayload = { flags?: number; components?: { toJSON(): unknown }[]; allowedMentions?: unknown };
+    /** A notice box read back: its text blocks joined, and its mentions. */
+    const noticeOf = (payload: NoticePayload) => ({
+        text: (payload.components ?? [])
+            .flatMap((c) => (c.toJSON() as { components: { content?: string }[] }).components.map((b) => b.content ?? ''))
+            .join('\n'),
+        mentions: payload.allowedMentions,
+    });
+    /** Ids the fake channel holds after the sticky's last message (for restoreSticky). */
+    let after: string[] = [];
     let next = 0;
     const channel = {
         id: 'c-timer',
         isTextBased: () => true,
-        send: async (payload: { files?: unknown[] }) => {
-            const id = `${payload.files ? 'board' : 'panel'}-${++next}`;
+        send: async (payload: NoticePayload & { files?: unknown[] }) => {
+            const id = `${payload.files ? 'board' : payload.flags ? 'notice' : 'panel'}-${++next}`;
+            if (payload.flags) noticeLog.push(noticeOf(payload));
             sent.push(id);
             return { id };
         },
         messages: {
             delete: async (id: string) => void deleted.push(id),
-            fetch: async (id: string) => ({ edit: async () => void edited.push(id) }),
+            fetch: async (q: string | { after: string }) =>
+                typeof q === 'string'
+                    ? {
+                          edit: async (payload: NoticePayload) => {
+                              edited.push(q);
+                              if (payload.flags) noticeLog.push(noticeOf(payload));
+                          },
+                      }
+                    : new Map(after.map((id) => [id, { author: { id: id.startsWith('owner-') ? live.STICKY_EXEMPT[0] : 'someone' } }])),
         },
     };
     const client = {
@@ -292,6 +331,73 @@ async function rewardChecks() {
     check('then the finished runs redraw it', edited, ['board-3']);
     await live.flushLiveBoards(client, Date.now() + 62_000);
     check('and nothing redraws until a run finishes again', edited, ['board-3']);
+
+    // ── The notice under the panel, and the sticky ────────────────────────────
+    check('notice: none without a panel in the channel', await live.setPanelNotice(client, guild, 'c-elsewhere', 'Hi'), 'no-panel');
+    sent.length = 0;
+    deleted.length = 0;
+    check('notice: the first one re-posts the sticky with it last', [await live.setPanelNotice(client, guild, 'c-timer', '  #OnlineSensations is up!  '), sent], ['saved', ['board-5', 'panel-6', 'notice-7']]);
+    check('notice: a box, Notice heading on top, trimmed, and it never pings', noticeLog.at(-1), { text: '### Notice\n#OnlineSensations is up!', mentions: { parse: [] } });
+    check('notice: remembered with its message', await prisma.timerPanel.findUnique({ where: { channelId: 'c-timer' }, select: { notice: true, noticeMessageId: true } }), { notice: '#OnlineSensations is up!', noticeMessageId: 'notice-7' });
+    sent.length = 0;
+    check('notice: editing it edits the message in place, nothing re-posted', [await live.setPanelNotice(client, guild, 'c-timer', 'Edited.'), edited.at(-1), sent, noticeLog.at(-1)?.text], ['saved', 'notice-7', [], '### Notice\nEdited.']);
+    await live.postPanelPair(client, guild, 'c-timer');
+    check('notice: a re-post deletes the old three and posts all three again', [deleted.slice(-3), sent], [['board-5', 'panel-6', 'notice-7'], ['board-8', 'panel-9', 'notice-10']]);
+    check('notice: kept text', noticeLog.at(-1)?.text, '### Notice\nEdited.');
+    check('notice: left empty, it is removed', [await live.setPanelNotice(client, guild, 'c-timer', '   '), deleted.at(-1), (await prisma.timerPanel.findUnique({ where: { channelId: 'c-timer' } }))?.noticeMessageId], ['removed', 'notice-10', null]);
+    sent.length = 0;
+    await live.postPanelPair(client, guild, 'c-timer');
+    check('notice: without one, the sticky is just board and panel', sent, ['board-11', 'panel-12']);
+
+    // Sticky decisions: pings stay at the bottom, everything else goes above the sticky.
+    check('sticky: nothing under it, nothing to do', live.stickyAction([], new Set()), 'none');
+    check('sticky: people posted under it, it moves', live.stickyAction(['m1', 'm2'], new Set()), 'repost');
+    check('sticky: a ping is still up under it, it waits', live.stickyAction(['m1', 'ping'], new Set(['ping'])), 'wait');
+    check('sticky: waits 30 s after the latest post', live.stickyDelay(1000, 1000), live.STICKY_QUIET_MS);
+    check('sticky: but at most 3 minutes after the first', [live.stickyDelay(0, 170_000), live.stickyDelay(0, 400_000)], [10_000, 0]);
+    sent.length = 0;
+    after = [];
+    check('sticky: at the bottom already, no re-post', [await live.restoreSticky(client, 'c-timer'), sent], ['none', []]);
+    after = ['m-1', 'ping-1'];
+    await prisma.timerNotification.create({ data: { channelId: 'c-timer', messageId: 'ping-1', deleteAt: new Date(Date.now() + 300_000) } });
+    check('sticky: a live ping under it, it waits for the ping', [await live.restoreSticky(client, 'c-timer'), sent], ['wait', []]);
+    await prisma.timerNotification.deleteMany({ where: { channelId: 'c-timer' } });
+    check('sticky: once the ping is gone, it moves under the posts', [await live.restoreSticky(client, 'c-timer'), sent], ['repost', ['board-13', 'panel-14']]);
+    check('sticky: no sticky in a channel, nothing happens', await live.restoreSticky(client, 'c-elsewhere'), 'skip');
+    // The owner's posts (STICKY_EXEMPT) may sit under the sticky (owner, 2026-11-15).
+    after = ['owner-1'];
+    sent.length = 0;
+    check('sticky: only the owner posted under it, it stays put', [await live.restoreSticky(client, 'c-timer'), sent], ['none', []]);
+    after = ['owner-1', 'm-9'];
+    check('sticky: someone else posts after the owner, it moves below both', await live.restoreSticky(client, 'c-timer'), 'repost');
+    // Removing a panel (owner, 2026-11-15): its messages go and the channel is forgotten.
+    await live.postPanelPair(client, guild, 'c-gone');
+    const gone = await prisma.timerPanel.findUnique({ where: { channelId: 'c-gone' } });
+    deleted.length = 0;
+    check('remove: deletes the board and panel, forgets the channel', [await live.removePanel(client, 'c-gone'), deleted.sort(), await prisma.timerPanel.findUnique({ where: { channelId: 'c-gone' } })], [true, [gone!.boardMessageId!, gone!.panelMessageId].sort(), null]);
+    check('remove: nothing to remove the second time; no sticky check there', [await live.removePanel(client, 'c-gone'), await live.restoreSticky(client, 'c-gone')], [false, 'skip']);
+    // Mentions in notices (owner, 2026-11-17): a bare @<id> becomes a role or member pill.
+    const rolesGuild = { roles: { cache: new Map([['1571417213028667393', {}]]) } };
+    check('notice mentions: a role id becomes a role pill, any other id a member pill; existing pills untouched', live.resolveNoticeMentions(rolesGuild, 'Hi @1571417213028667393 and @123456789012345678, not <@&1571417213028667393> or <@123456789012345678> or email@1571417213028667393'), 'Hi <@&1571417213028667393> and <@123456789012345678>, not <@&1571417213028667393> or <@123456789012345678> or email@1571417213028667393');
+    // A role's first win sets its notice under every panel of the server.
+    // Added under the panel's current notice (owner, 2026-11-25), not in place of it.
+    await live.setPanelNotice(client, guild, 'c-timer', "This week's notice.");
+    const winSet = await live.postRoleWinNotice(client, guild, 'second-love', { roleId: 'r-love', winnerId: 'w1' });
+    const winNotice = (await prisma.timerPanel.findUnique({ where: { channelId: 'c-timer' } }))?.notice;
+    check('role-win notice: added under the current notice, with the role filled in', [winSet, winNotice?.startsWith("This week's notice.\n\nTo Ramonu,"), winNotice?.endsWith('on the same beat. <@&r-love>'), winNotice?.includes('#OnlineSensations is now up')], [1, true, true, false]);
+    // The win takes the teaser's place (owner, 2026-11-28), keeping the rest.
+    await live.setPanelNotice(client, guild, 'c-timer', `Tent text.\n\n${live.RAMONU_TEASER}`);
+    await live.postRoleWinNotice(client, guild, 'second-love', { roleId: 'r-love', winnerId: 'w1' });
+    const replaced = (await prisma.timerPanel.findUnique({ where: { channelId: 'c-timer' } }))?.notice;
+    check('role-win notice: replaces the teaser, keeps the rest', [replaced?.startsWith('Tent text.\n\nTo Ramonu,'), replaced?.includes('Show up and perform'), replaced?.endsWith('<@&r-love>')], [true, false, true]);
+    check('role-win notice: an unknown key sets nothing', await live.postRoleWinNotice(client, guild, 'nope', { roleId: null, winnerId: 'w1' }), 0);
+    // Scheduled notices (owner, 2026-11-15): set by the bot at their time, once per panel.
+    const sched = [{ key: 'test-notice', at: new Date('2030-01-06T15:01:00Z'), text: 'Scheduled hello.' }];
+    check('scheduled notice: not before its time', await live.postScheduledNotices(client, new Date('2030-01-06T15:00:00Z'), sched), 0);
+    check('scheduled notice: set at its time', [await live.postScheduledNotices(client, new Date('2030-01-06T15:01:30Z'), sched), (await prisma.timerPanel.findUnique({ where: { channelId: 'c-timer' } }))?.notice, noticeLog.at(-1)?.text], [1, 'Scheduled hello.', '### Notice\nScheduled hello.']);
+    check('scheduled notice: only once', await live.postScheduledNotices(client, new Date('2030-01-06T16:00:00Z'), sched), 0);
+    check('scheduled notice: a new key is set again; none after a day', [await live.postScheduledNotices(client, new Date('2030-01-08T00:00:00Z'), [{ ...sched[0]!, key: 'late' }]), await live.postScheduledNotices(client, new Date('2030-01-06T16:00:00Z'), [{ ...sched[0]!, key: 'next' }])], [0, 1]);
+    check('scheduled notice: this week\'s, Monday 00:01 JST, with an en dash', [live.SCHEDULED_NOTICES[0]?.at.toISOString(), live.SCHEDULED_NOTICES[0]?.text.includes('victory \u2013 that')], ['2026-11-15T15:01:00.000Z', true]);
     await prisma.timerPanel.deleteMany({ where: { guildId: G2 } });
 
     // ── Milestones ────────────────────────────────────────────────────────────

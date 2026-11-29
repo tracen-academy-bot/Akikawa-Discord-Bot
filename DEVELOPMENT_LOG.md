@@ -26,6 +26,1175 @@ scene suited her usual outfit, not a cheerleader, so it is replaced.
   sits behind her skirt; not used yet.
 
 ---
+
+## 2026-11-28 — A Second Love win replaces the teaser
+
+- Bug (owner): after the reopen, a new first win added its paragraph under
+  the notice, but the pre-win teaser ("Show up and perform with Ramonu...")
+  stayed above it. `ROLE_WIN_REPLACES` names the paragraph a win replaces
+  (`RAMONU_TEASER`, now shared with the scheduled notices); without it the
+  win still goes under the notice.
+- Migration `20261128000000_second_love_notice_teaser` removes the teaser
+  from panels whose notice already has the win; they show it on their next
+  re-post.
+
+---
+
+## 2026-11-25 — Set 4 says which Matikanes to find
+
+- Owner: Set 4's page, for a trainer without the tent, adds "Locked: find
+  **Matikanetannhauser** and **Matikanefukukitaru** to open it." (only the
+  ones still missing), like Set 2's locked line. Nothing once both are found.
+- Note: #99 merged during a GitHub outage and Railway missed the deploy;
+  this merge is a fresh push to master.
+
+---
+
+## 2026-11-25 — Ramonu's Second Love reopened
+
+- Owner: 916564075301978112, the first Second Love, is disqualified (an
+  in-game cheater). Migration `20261125160000_second_love_reopened` deletes
+  their `TimerSecondLove` row, so: Ramonu's +2% (`endsOnSecondLove`) is
+  back; Set 3.5's First Victor line is gone; the next forced success is the
+  server's first again. Their role and `secondLove` flag are untouched.
+- The win notice is now added under the panel's current notice instead of
+  replacing it; its template lost the stale #OnlineSensations and Estate
+  lines.
+- Scheduled notice `2026-11-25-second-love-reopened` (16:00Z), "treat it as
+  usual" (owner): the tent paragraph, then the original Second Love
+  paragraph from the 2026-11-16 notice. No weekly-places line.
+- The disqualified trainer was kicked from the server (owner), so their role
+  and flag are left alone.
+
+---
+
+## 2026-11-22 — The tent's intro on Set 4, not counted
+
+- Owner: "add as intro but don't count". Set 4's page opens with an
+  unnumbered "**Intro.** Welcome to the Matikane Fortune Tent" row (??? until
+  seen; on the server list, shown once anyone has seen it). It is readable
+  from the read menu (`fortune:intro`) once seen. Never counted: "N of 13
+  drawn", the set's +100, the board and the totals are unchanged.
+- Also: the tent's opening notice (#97) went out late, 18:40Z, inside its
+  24h window.
+
+---
+
+## 2026-11-22 — Forced pings in one place; the tent waits for its intro; copy fixes
+
+- Owner: "the intro ping is guaranteed the same way your next forced lesson
+  is... put a `forced: yes` note", and set up future interactions the same
+  way. New `src/lib/timer/forced.ts`: `FORCED_SOURCES`, each `forced: true`
+  with a priority and a note; `nextForcedPing` returns the highest-priority
+  source that is due, the rest wait. Sources: 1 `guarantee` (lesson retry,
+  scheduled lesson, Helios's guest, one-time rig), 2 `tent-intro` (a scene).
+  The scheduler asks it once per ping instead of special-casing each.
+  Table and rules: docs/special-sets/forced-pings.md.
+- `hasTent` now needs the unlock recorded and the intro shown: the Fortune
+  button and draws wait for the intro.
+- Copy (owner: "fix everything"): Air Groove's last line split into two
+  speakers; Taiki's "dēsu" dropped; the intro no longer says the Matikanes
+  are roommates (unconfirmed): Fuku "...Not sisters, by the way!",
+  Machitan "Totally not sisters! I'm ordinary at everything, but...".
+
+---
+
+## 2026-11-22 — The tent's intro ping spends no boosts
+
+- Clash review (tent vs Ramonu, guests, the McQueen rig): a due guarantee
+  beats the intro (it waits; tested); a curse never blocks a guarantee
+  (guarantees skip the roll); a blessing cannot land on a held Ramonu. One
+  real clash: the intro ping rolls no special but still spent a run of
+  every running boost. Now it spends none (a scheduled lesson still counts
+  the run down).
+
+---
+
+## 2026-11-22 — Set 1.1 and Set 1.2; Machitan moves; her lock removed
+
+- Owner: Set 1 is now "Set 1.1: Lobby Loungers 1" (`number: '1.1'`, id
+  `set1` unchanged). Machitan moved to Set 1.2 with Fukukitaru, keeping her
+  id `set1.matikane` (finds are stored by id). Set 1.1 has 12 lines; Set 1.2
+  has 2 (Fukukitaru from TENT_OPENS), so its page shows from now.
+- Effect on points: nobody loses. Anyone who had every Set 1 line but
+  Machitan now has Set 1.1 complete (+100); its completion notice shows on
+  their next Set 1.1 find.
+- Owner: Machitan's `SPECIAL_LOCKS` entry for Tylina is removed (it ended
+  when she found it on 2026-11-08). The lock mechanism stays, unused; its
+  tests went with the entry.
+
+---
+
+## 2026-11-22 — Set 1.2: Lobby Loungers 2 (Fukukitaru's home)
+
+- Owner: rather than wake a finished Set 1, give new lobby lines their own
+  set. `set1.fukukitaru` became `set1-2.fukukitaru` (unfound by anyone, not
+  open yet) in "Set 1.2: Lobby Loungers 2". Also fixes a second bug: at
+  TENT_OPENS every Set 1 finisher would have lost the +100 set points
+  (a set counts as complete only with every open line found).
+- `SpecialSet.number` ("1", "1.2", "2", "3") names the pages; pages sort by
+  it; the tent is fixed as "Set 4". `SpecialSet.countsFrom` (12 for Set 1.2):
+  below it no completion notice or auto-off, no set points, not in the set
+  count; finds still score 15/3.
+- A set with no open line has no page (`pagesAt`, `pageOfSet` now take
+  `now`), so Set 1.2 appears at the opening and gives nothing away before.
+  The Boosts view's "all sets off" ignores such a set too.
+- Tests also run with the process clock moved past TENT_OPENS (a Node
+  preload shifting `Date`): both pass.
+
+---
+
+## 2026-11-22 — Finished sets wake for new lines (the tent's Fukukitaru)
+
+- Superseded for the tent by Set 1.2 (above); kept as a safety net for a
+  future line added to a finished set.
+
+- Found in the Set 4 review: Matikanefukukitaru is a new Set 1 line opening
+  at TENT_OPENS, and the tent needs her. Anyone who finished Set 1 had it
+  turned off by auto-off (`set1:all`), so she could never come up and the
+  tent could never unlock for them.
+- `wakeForNewLines` (rares.ts), run before each ping and the Boosts view:
+  a set auto-off turned off (not kept) that now has an open line the trainer
+  has not found is turned back on, resting (`<set>` kept, `<set>:all`
+  dropped). Found lines stay out; the new line is live; finding it completes
+  the set again, with its notice, and turns it off.
+
+## 2026-11-21 — #club-bio: the poster closes the directory, and is redesigned
+
+Asked: the poster should be part of the #club-bio directory, at the bottom
+(Discord opens a channel at its newest message), with the links at the top;
+then "redesign the poster itself".
+
+**Directory layout** (`src/lib/clubDirectory.ts`), top to bottom:
+
+- `index`: the jump links, now first. It links to messages posted after it,
+  so a fresh run posts it without links and, once every message ID is known,
+  edits in the links. The fill-in pass is generic: any part whose content
+  changes once every ID is known is edited.
+- Tier headings and club cards, unchanged.
+- `poster`: the poster, last, only when at least one club is listed.
+- The tier explainer (four embeds) is gone; the poster's tier bands say the
+  same thing.
+- The first refresh after deploy finds a different layout, so it deletes the
+  old run and posts the new one. Nothing in it pings.
+
+**Refreshes.** The poster shows headcounts and uma.moe ranks, which only the
+fan sync changes. `startFanScheduler` now calls `refreshDirectory` for every
+guild after an hourly or daily sync. The fingerprint check edits only messages
+that changed, so a sync that moves a rank edits the poster alone (tested).
+The footer prints the UTC date, so the poster is also edited once a day.
+
+**`/club poster`** no longer takes a channel. It previews the picture in
+place; the directory posts the real one. `clubHeadcount` and `posterClubs`
+moved to `clubDirectory.ts` so both share them. The tier definitions moved to
+`src/lib/clubTiers.ts` so the renderer and the directory do not import each
+other.
+
+**Poster redesign** (`src/lib/image/renderClubPoster.ts`). Same fonts, theme
+and tier colours as before; layout and emphasis changed:
+
+- Rows with aligned columns instead of a three-column card grid, so clubs
+  compare down a column: rank badge, quota as set, quota per day
+  (`clubDailyRequirement`, so weekly and monthly quotas compare), members
+  with a bar, open spots.
+- Open spots are a filled green pill ("3 OPEN"), the only filled shape;
+  full clubs get an outlined "FULL". They were small green text before.
+- Header totals: clubs, trainers, open spots.
+- Tier bands are tinted in the tier colour; estimated ranks are readable
+  text instead of a faint label.
+- Within a tier: expected rank, then per-day quota (highest first), then
+  name (`posterOrder`). Before, it was by name only.
+- 1200 layout px wide (was 1400), drawn at 2x.
+
+**Not verified.** How Discord scales a tall image in the chat preview. The
+poster is about 1:1.55 for 13 clubs. It reads at full size; I did not check
+it in the Discord client, inline or on a phone.
+
+**Tests.** `test-commands`: new directory order, the index filled in after
+posting, the poster last, and a rank-only change editing only the poster
+(308 pass). `test-applications`: poster with the new field, `posterOrder`,
+`shortFans` (141 pass).
+
+Same day: "no space with /". `describeQuota` now gives "102.3M/month" (was
+"102.3M / month"), so every place that shows a quota changes: club cards,
+`/club list`, reports, the dashboard and the poster; biweekly reads
+"150.0M/2wk". `/club list`'s daily
+column reads "533K/day", and the poster's "/day" sits against its figure.
+The old club fan count format already had no space.
+
+Same day: rank badges kept their proportions. `drawRankBadge` drew the
+badge art (310x360) into a 2r square, squashing it in every image that
+shows one (poster, `/club list`, club card, applicant card). It now fits
+the art in the box at its own ratio, so badges are a little narrower; the
+poster's grew from r 24 to 29 to make up for it.
+
+Same day: a JP section at the bottom of the poster. uma.moe does not track
+the Japanese server, so its clubs are written down by hand in
+`src/lib/jpClubs.ts` (`JP_SECTION`) and passed to `renderClubPoster` as
+`extra` sections, drawn after the tiers in the order given. Header totals
+count them. First entry, 風と風船: B+, no quota, 29 members, from its
+leader. Nothing about it updates itself.
+
+Later the same day, the user's design passes on the poster: a `beach`
+backdrop (their picture as a banner, blurred copy behind the page, rows
+see-through, figures on a panel), the uma.moe rank as a bare number beside
+the name, no tier blurbs, pills inset from the edge.
+
+Then: `beach` became the poster's default backdrop, and the three #ff4646
+candidates (darkRed, gradient, red) were removed. `dark` stays as the
+plain theme, and `beach` falls back to it if the picture file is missing.
+
+Then: 風と風船's avatar, cut from a chibi the user supplied, at
+`src/assets/clubs/kazetofuusen.png` (256, circle mask, like the others).
+Avatars are found from the words of a club's name, and `nameWords` keeps
+only a-z and 0-9, so a Japanese name finds nothing. Rather than change
+that matcher (it also matches staff roles), a poster entry can name its
+file with `avatar`; the JP entry uses `kazetofuusen`.
+
+Then, live: `/club directory` posted "0 clubs", with all 13 "with no tier
+yet". The tier is a separate field that only Club Managers set, in the
+`/club profile` dropdown, and none had been set; clubs were set up with an
+expected rank (required on `/club create`). The 10-05 design kept tier
+explicit because the rank ranges overlap. Now `effectiveTier`
+(`src/lib/clubTiers.ts`) uses the picked tier, else the expected rank's
+(`TIER_FOR_RANK`: S+/S G1, A+/A G2, B+ G3, Casual Debut; A and B+ sit in
+two published ranges, so they take the higher tier), else none. The
+directory, its cards' colours, the poster and the replies all use it. The
+dropdown's "Not listed" is now "From expected rank". The poster also posts
+when only the JP section has clubs.
+
+Same day, superseding that: "just separate back to S/A+/A/B+/casual for
+simplicity". The tiers are gone from the directory and the poster; clubs
+group by expected rank (`src/lib/clubGroups.ts`: S+ and S as S, then A+,
+A, B+, Casual), with headings "S Clubs" and so on, colours close to each
+badge's art. `clubTiers.ts` and `effectiveTier` are removed, and so is the
+tier dropdown in `/club profile` (the `tier` column stays in the database,
+unused). Also:
+
+- The poster's column labels (CLUB, RANK, QUOTA...) floated over the
+  picture with nothing under them; removed. Every value carries its unit.
+- The poster is landscape: two 1104 columns under a full-width banner
+  (760). `splitColumns` splits the groups, in order, where the taller
+  column is shortest. The title grew to 68.
+- It is JPEG (quality 92), `clubs.jpg`. As PNG the landscape version was
+  6.0 MB; as JPEG 1.3 MB, text still sharp.
+
+Not done: the user said to "read how the other bot actually made
+directory". All the repo holds is the 10-05 note ("Dia's tier posts, then
+per-club banner and card posts"); the session cannot read Discord, so the
+user was asked for screenshots.
+
+Then the screenshots came (the old directory, made by hand by staff and
+the Dia bot on 2026-05-24). Its club posts were plain messages, not
+embeds: the banner image, a bold "★ ─── Spica ─── ★" line, Trainers and
+Assistants on one line, Requirements, a rules link, the bio as a quote.
+The directory now copies that (`clubCard` returns content, not embeds):
+
+- Per rank group, `## __Current S Clubs__`, then each club's post. No
+  avatar thumbnail and no Expected rank line (the heading says it). A plain
+  message holds 2000 characters, not an embed's 4096, so text past that
+  continues in the follow-up messages that a rules file already used.
+- Then, as the old one ended: a rule of hyphens, `__**Directory**__`, and a
+  link to each post, one per line. It comes after the posts, so it is
+  posted with its links and needs no second edit.
+- Then the group boxes (the old tier boxes, retitled: S [Competitive], A+
+  [Semi Competitive+], A [Semi-Competitive], B+ [Semi-Casual], Casual; the
+  B+ text is new), then "How to apply" (pointing at `FORUM_CHANNEL_ID`),
+  then the poster.
+- `/club profile` replies "Saved..." and then shows the post as the
+  directory will.
+
+The old per-club symbols were hand-picked. Club staff now set theirs in
+`/club profile` (Symbol, up to 40 characters, so an emoji or a custom
+emoji's `<:name:id>` fits); empty shows ★. Migration
+`20261122000000_club_symbol` adds `TrackedCircle.symbol` and sets First's
+to 🤍, read off the screenshot (a solid white heart; Discord shows a plain
+♥ as a red emoji, so it is most likely 🤍). Spica's star is the default.
+The form is now five fields with Remove, Discord's limit.
+
+Then more screenshots: the old directory kept each tier in a **thread**
+("G1", started by a staff member), each thread holding its heading, posts
+and its own Directory list. Spica's rules were their own thread too
+("Spica Goals/Rules"). The directory now does the same:
+
+- A thread per rank group, named "S", "A+", "A", "B+", "Casual": the
+  heading, each club's post, then the Directory list of that thread's posts.
+- The channel itself holds the group boxes, how to apply, and the poster.
+- Club rules threads: "a thread only they can type" in. Discord has no
+  per-thread posting permission (threads inherit the channel's). A locked,
+  bot-written thread was tried first; the user preferred "let humans post
+  there, just set restrictions". So each listed club whose Rules field is
+  not already a link gets a "<Club> Goals/Rules" thread, made once and kept
+  across reposts (`TrackedCircle.rulesThreadId`, migration
+  `20261122010000_club_rules_thread`). Its first message says who may post.
+  `src/lib/clubRulesThreads.ts` (`guardRulesThread`, on every message)
+  deletes a post there by anyone but the club's staff or a Club Manager,
+  and DMs them why. A club whose Rules link points at a thread (Spica's
+  "Spica Goals/Rules") gets no new thread; that linked thread is guarded.
+  Rules files post after the club's post again.
+- Layout: group threads are stored as `thread:<place>` with the thread ID,
+  messages as `<place>|<key>`. A repost deletes the group threads (their
+  messages go with them) and the channel's own messages; rules threads are
+  not in the layout, so they survive. A missing rules thread is made only
+  on a fresh post, before everything else, so the poster stays last. A
+  thread archives after a week without new messages; an edit reopens it
+  first. Moving the directory leaves the old rules threads in the old
+  channel, unguarded, and opens new ones.
+- Needs the bot to have Create Public Threads, Send Messages in Threads,
+  Manage Threads (to reopen archived threads) and Manage Messages (to
+  remove posts in rules threads) in the directory channel. The guard needs
+  the Guild Messages intent, which the bot's fuller intent modes have.
+- Then: "lock is fine... just lock and still have guard". Every thread the
+  directory makes (group and rules) is locked when made, and a refresh
+  locks any rules thread it finds unlocked (group threads, when it next
+  edits in them). Locked threads stay readable to all; only members with
+  Manage Threads (and the bot) post there, so club staff without it cannot
+  post in their rules thread. Threads the bot did not make (Spica's) are
+  not locked, only guarded.
+- The group boxes' titles link to their group's thread, as the old tier
+  boxes' titles did ("did you forget to make the top lines links").
+- Poster columns: the live poster put S, A+ and A (9 clubs) left and the
+  rest (5) right, since `splitColumns` kept each column's groups in one
+  run. Now each group goes to whichever column is shorter so far; on the
+  live clubs that is S, A, JP | A+, B+, Casual, level to the pixel.
+- `/club list` (`renderClubList`) uses the same two columns: with more than
+  one rank group, groups go to the shorter column (`splitColumns`, imported
+  from the poster), worked out from the live clubs each time. On the live
+  clubs: S, A | A+, B+, Casual, 1960x724 instead of 1000 wide and tall.
+  One group stays a single column. It also shows the JP clubs ("where JP"), as a
+  "JP" group after the rank groups, from `jpClubs.ts`; on the live clubs
+  that makes S, A, JP | A+, B+, Casual, level.
+- Symbols from the screenshots in the migration: First and Rose 🤍, Cosmos
+  ☆, Primrose, Alkes, Canopus, Altair, Ascella, Lily and Umbra ୨୧; Spica
+  and Capella ★ (the default). Tempest was not in them.
+
+---
+
+## 2026-11-19 — The usual pool hunts guests too
+
+- Seen live: Tylina (Set 1 and #OnlineSensations complete and off, Estate
+  resting, Ramonu held for a lesson) had an empty usual pool, so her base,
+  personal and tier boosts had nothing to draw on and `/timer boosts` hid
+  them. Her only live chance was the guest slice.
+- Owner: "the pool should hunt for everything, extras included". Guests
+  join the usual pool (`rarePoolFor`); `trainerPool` leaves out locked
+  guests (not redirected) and `restingLines` rests found guests. The
+  Rehearsal stays out (lesson mechanics only); set-wide "any Mejiro line"
+  pools stay on the nine lines; the guest slice is unchanged.
+- `extraChances` leaves boosts on the usual pool whole (no per-line cut):
+  that pool is already the trainer's.
+- For everyone: 5 more lines in the usual pool once unlocked, so guests
+  also come from the base roll.
+- `/timer boosts` (owner: "if everything is actually turned off then say
+  so"): with nothing anywhere to find it leads with "**Nothing left to
+  find.**", shows 0%, and drops the Early Start tip. A boost with nothing to
+  land on is listed as "**0%** … (nothing to find right now)" instead of
+  hidden (e.g. Estate boosts while Ramonu is held).
+- Revised (owner, 2026-11-20): with every set they could have on turned
+  off, the view opens "**All sets have been disabled. Enable one to find
+  specials!**" and lists boosts on the usual pool (personal, tier, Fortune,
+  early start) as "(inactive)" at their own chance. A boost whose set is
+  turned off is listed the same way (`ExtraChance.inactive`, empty pool, so
+  it gives nothing; locked or paused sets still hide theirs). Live first,
+  then inactive.
+- Simplified (owner, 2026-11-20: "keep it simple for user"): "(inactive)"
+  only for what the trainer turned off (a set, or every set). A boost with
+  nothing to land on for other reasons (Ramonu held for a lesson) is a
+  hidden thing and is not shown. No "0% (nothing to find right now)".
+
+## 2026-11-19 — Boosts keep their rate per line
+
+- Bug (seen live): Ramonu's footwork outcome (+5%, "any Mejiro line") on a
+  resting Estate put the whole 5% on Ramonu, the only line left in the pool
+  (others rest; she stays until Second Love). Mejiro week's +2% and the
+  Rehearsal win's +3% did the same.
+- Fix (owner, 2026-11-19): `extraChances` narrows each boost's pool with
+  `trainerPool` and cuts its chance by the share of lines left out
+  (`perLine`). Footwork on a resting Estate is 5%/9 ≈ 0.56% on Ramonu.
+  Boosts on the trainer's own pool lose nothing; the guest slice keeps its
+  own math. `/timer boosts` shows the cut chance. No grandfathering: boosts
+  already held are cut on deploy.
+- Side effect: extras' pools now come back redirected (Grandmother for a
+  trainer who has not met her); the scheduler did this one step later anyway.
+- Unchanged (owner): Ramonu's outcomes still roll after Second Love when the
+  Estate is on.
+- Guarantees fire even when the trainer turned the set off (owner,
+  2026-11-19): an owed lesson is a debt from a roll already made, and
+  firing it ends Ramonu's hold (`heldUntilPassed`: out of every pool from
+  the scheduling hit until the Rehearsal is passed). They still wait while
+  the set is locked or paused, or the special is closed. `guaranteedOpener`
+  drops its `disabledSets` argument.
+
+---
+
+## 2026-11-19 — Completion wording; the Rehearsal is done only with the role
+
+- Owner's wording for auto-off notices (`completionNotice`):
+  - main lines done, extras left: "Congratulations on finishing the main
+    set in {set}! The main set has been disabled, but you can re-enable it
+    anytime. Enjoy the extras!";
+  - extras done after that: "Congratulations on finishing the extras in
+    {set}! The extras have been disabled, but you can re-enable them
+    anytime.";
+  - a set without extras, or one find finishing both: "Congratulations on
+    finishing {set}! The set has been disabled, but you can re-enable it
+    anytime."
+- Owner: the Remedial Rehearsal relies on Ramonu, so it is not done until
+  the trainer has earned Ramonu's Second Love. New
+  `TimerUserSettings.secondLove`, set by `grantSecondLove` (role set or
+  not). `doneSpecialIds` is the finds minus forced-success specials until
+  earned; `restingLines` (via `trainerPool`) and `completionNotice` use it.
+  So a resting Estate keeps Ramonu, and the extras notice waits, until the
+  role is won; then Ramonu rests too. This is the precedent for any later
+  extra with a role.
+- Migration `20261119000000_second_love_per_trainer` adds the column and
+  backfills each guild's first winner from `TimerSecondLove`. That is the
+  only per-trainer record; anyone else who won the role before this has
+  `secondLove = false` until their next forced success.
+
+## 2026-11-18 — Weekly tiers with boosts; Tylina's Forecast
+
+- Owner: weekly tiers by place, each with a special-chance boost held until
+  the next week's results: places 1–2 Abusers +5%, 3–5 Enjoyers +3%,
+  6–10 Regulars +1% (`WEEKLY_TIERS` in `rewards.ts`). The boost reads the
+  trainer's place in `TimerSettings.lastAwardedWeek` from
+  `TimerWeeklyAward` (`weeklyTierOf`), not the Discord role, so a role
+  given by hand gives no boost. It draws from the usual special pool and
+  pauses with Boosts off, like personal boosts.
+- The award now records the top 10 (`AWARD_PLACES` 5 → 10;
+  `SECOND_ROLE_PLACES` = 5). Places 6–10 get an optional third role
+  (`TimerSettings.thirdRoleId`, migration
+  `20261118100000_weekly_third_tier`, `/timer rewards third_role`). The
+  results post names and pings the top 10.
+- The boards' roles line is now always shown, without "take/hold":
+  "1–2 Abusers · 3–5 Enjoyers · 6–10 Regulars", with a role's name where
+  one is set.
+- Tylina: "Ei, Ei, Mun!" 3% → 4%, plus "Fuku-chan's Forecast" +4% (the
+  other Matikane). 8% personal; as an Abuser 6 + 8 + 5 = 19% raw, under
+  the 20% soft cap.
+- Not covered by a test: the third role's hand-off in `runWeeklyAwards`
+  (same slice code as the second role; the existing test has 4 runners).
+
+---
+
+## 2026-11-18 — Resting Estate: guest counterparts rest too
+
+- Review fix to the guest-unlock change: `restingLines` kept every found
+  line an unfound extra lists in `after`, so Palmer and McQueen stayed in a
+  resting Estate's pool for their guests. A guest comes from the guest
+  slice once its counterpart is found, not from rolling it, so guests no
+  longer keep lines. Only the Rehearsal keeps Ramonu.
+
+## 2026-11-18 — One-time McQueen; guarantees respect staging
+
+- Owner: trainer `801847462209126411` gets Mejiro McQueen on their next
+  possible ping. Migration `20261118000000_one_time_mcqueen_guarantee` sets
+  `TimerUserSettings.guaranteedSpecialId = 'mejiro.mcqueen'`,
+  `guaranteedInRuns = 1` in every guild where they have a `TrainingRun` or
+  `TrainingTimer` (INSERT ... SELECT DISTINCT guildId ... ON CONFLICT DO
+  UPDATE), only where no guarantee is pending (a Rehearsal owed is kept).
+  New rows get `updatedAt = NOW()` and the column defaults.
+- `guaranteedOpener` takes the trainer's closed specials (`closedSpecials`,
+  via `closedSpecialsFor` in the scheduler): a guaranteed special whose
+  `after` is not all found does not fire yet; it stays due (as it already
+  did while its set is locked, off or paused). So McQueen waits for
+  Grandmother if she has not been found.
+- Tests: the closed case (pure and from the database), and the migration's
+  SQL run as written on scratch guilds, twice (a pending guarantee is never
+  overwritten).
+
+---
+
+## 2026-11-18 — Guests unlock with their counterpart Mejiro
+
+- Owner: each guest's `after` is its counterpart, not the photo: Helios
+  after Palmer, the Symbolis after Ramonu, Satono & Kita, Gold Ship and
+  Teio after McQueen. The Rehearsal still waits on Ramonu.
+- Guest slice: open once at least one guest is unlocked (`unlockedGuests`
+  in `openers.ts`); its chance is still 4% x (guests not found, out of all
+  five) / 5; its pool is only the unlocked guests (found or not). No slice
+  with none unlocked or all five found. `GUEST_SLICE.requires` is gone;
+  `guestSliceChance`/`guestSlice` keep their signatures (they already take
+  the trainer's finds).
+- Helios's introductions (`applyOutcome`) pick among unlocked guests only
+  (unmet first, never Helios); nothing if no other guest is unlocked.
+- Side effect on auto-off: a resting Estate now keeps Palmer, McQueen and
+  Ramonu in the pool while their guests are unfound (`restingLines` follows
+  the extras' `after`); the photo rests.
+
+---
+
+## 2026-11-18 — The Family Photograph comes free
+
+- Owner: once a trainer has found Grandmother and the seven Mejiro (the
+  photo's `after`) and not the photo, every roll on a Mejiro Estate line
+  (not an extra) gives the photo: base pool, "any Mejiro line" outcome
+  boosts, Mejiro week, Ramonu's buff, anything through `trainerPool`. So
+  their next Estate roll is the photo, 100%.
+- `Special.claimsSet` (set on `mejiro.photo`) and `claimOpener` in
+  `openers.ts`; `trainerPool` applies it after `redirectOpener` and after
+  the `heldUntilPassed` filter, so a held Ramonu stays out instead of
+  becoming the photo. Once the photo is found, pools are as before.
+
+---
+
+## 2026-11-15 — Tylina meets Grandmother again
+
+- Owner: Tylina's Grandmother finds are reset. Migration
+  `20261116000000_first_finder_grandmother_reset` adds `TimerFirstFinder`
+  (guild, special: who found it first), copies her earliest Grandmother find
+  into it in every guild, then deletes all her Grandmother finds. Her own
+  tally and points have no Grandmother, so her Mejiro lines redirect to
+  Grandmother again (staging as usual).
+- The server's Specials list (`rareTally` without a trainer) takes "First
+  found by" from `TimerFirstFinder` when it is earlier than any remaining
+  find, or there is none (the row then shows by name, "—" for times).
+- `resetFinds` in `rares.ts` runs the same SQL (optionally for one guild);
+  tests run both it and the migration's own statements on scratch guilds.
+
+---
+
+## 2026-11-15 — First Victor on Set 3.5
+
+- Once a guild has a `TimerSecondLove` row, the Set 3.5 (Mejiro Estate
+  Extras) page, personal and server, adds under its table: "First Victor
+  (Ramonu's Second Love): @user, when". Nothing before anyone has won; not in
+  the Boosts view.
+
+---
+
+## 2026-11-15 — Set 4: Fuku-chan's Fortune Tent on the Specials pages
+
+- From `TENT_OPENS`, a last Specials page (`specialsView`, kind `fortune`)
+  lists the 13 fortunes (names in `fortuneLines.ts`), "???" until drawn,
+  with Times and First drawn (by) from `TimerFortuneDraw` (`fortuneTally`).
+  A read menu shows a drawn fortune's result box (`fortune:<id>` in
+  `readSpecial`). No On/Off, no auto-off.
+- Scoring like a set (owner): 15 a new fortune, 3 a repeat, +100 for all 13;
+  they count in "N of M" (personal and server) and on the specials board
+  (`specialsBoard` folds the draws in; its counts gain 13 and 1 set).
+- The fortunes' texts moved to `fortuneLines.ts` (no database), so the
+  Specials code can list them; `fortune.ts` re-exports them. The server
+  list is built by `serverSpecialsView`.
+
+---
+
+## 2026-11-15 — Specials not open yet are hidden
+
+- Owner: Matikanefukukitaru must not show before the tent opens. A special
+  with `opensAt` in the future is now left out of every Specials page
+  (personal and server), every "N of M" count, set completion and the
+  specials board (`specialsView`, `mySpecialsView` and `specialsBoard` take
+  `now`). From `opensAt` on she shows and counts like any line.
+- Tests pin the older Specials checks to a fixed time before the opening.
+
+---
+
+## 2026-11-15 — Guest names
+
+- The Mejiro Estate's guests are listed under new names (owner; `name`
+  only, ids unchanged): #MejiroAfterParty (`guest.helios`), Satono & Kita,
+  Golshi's Crashdown, The Symboli-cs, Teio's Tag-along. Finds follow the id.
+
+---
+
+## 2026-11-15 — Fuku-chan's Fortune Tent (opens 2026-11-22T15:00Z)
+
+- Design: `docs/special-sets/fortune-tent.md`, with the owner's decisions of
+  2026-11-15 at its top. Code: `src/lib/timer/fortune.ts`.
+- Matikanefukukitaru (`set1.fukukitaru`), a Lobby Loungers special right
+  after Machitan. `Special.opensAt` keeps her out of every pool before
+  `TENT_OPENS` (Monday 00:00 JST, Nov 23); until then she does not hold up
+  Set 1's completion or its board points either.
+- Unlock: both Matikanes found, from the opening. The ping that completes
+  the pair (or a trainer's first ping after the opening, if they had both)
+  adds "**Congrats!** Fuku-chan's Fortune Tent unlocked!". The next run's
+  ping is the introduction instead of an opener, once ever; a due guarantee
+  (Rehearsal, Helios guest) goes first and the intro waits.
+- Fortune button in the Boosts view: one omikuji per JST day, ephemeral
+  box, then "Drawn today". Seven tiers (1/4/15/25/25/20/10%), 13 lines
+  (Air Groove's 大凶 added, owner's final copy); never the previous line.
+- A blessing is an extra slice from the usual pool until the reset (soft
+  caps, paused with Boosts off); a curse lowers the base in `chooseOpener`
+  (`baseAdjust`), never paused; the Boosts view shows both and the total.
+- Migration `20261115230000_fortune_tent`: `TimerUserSettings.tentUnlocked`,
+  `tentIntroOwed`, and the `TimerFortuneDraw` table (guild, user, day).
+- Tests in `scripts/test-scheduler.ts`; existing counts updated for Set 1's
+  14th line.
+
+---
+
+## 2026-11-15 — Weekly events, auto-off, the extras page, and the last guests
+
+- Weekly events (owner): Curren Chan week extended to the reset of Nov 22
+  (15:00 UTC); Mejiro week, reset to reset: +2% on the invitation (Mejiro
+  Family) until the Estate opens, then +2% on its lines (`SeasonalBuff`
+  gains `setId`).
+- Auto-off (`TimerUserSettings.autoOffSets`, migration
+  `20261115200000_auto_off_sets`): finding every line of a set rests its
+  found lines, all but what its extras still need (`restingLines`); finding
+  its extras too turns the set off. The ping says so ("Complete!"); the
+  Specials button shows "Resting" and wakes the lines; a trainer who turns a
+  set back on keeps it ("<set>:kept").
+- Specials: a "Set <n>.5: <name> Extras" page right after a set with extras,
+  names only; the set page lists only its lines.
+- Guests: Helios's louder line and introductions (the next run is an unmet
+  guest; no Helios while a Rehearsal is owed; Ramonu's lesson overrides);
+  the Symboli visit's daggers footer; Teio's line, pose footer and credited
+  clip; Satono's dinner with McQueen.
+
+---
+
+## 2026-11-15 — The Mejiro Estate is live again
+
+- `paused: true` removed from `mejiro-estate`: the redesigned lines,
+  Ramonu's outcomes and Remedial Rehearsal, and the guests are all live.
+  `PAUSED_SETS` is empty; the pause mechanism stays for later use.
+- Tests that assumed the pause now check the live behaviour (the Estate
+  rolls once unlocked, finding Mejiro Family announces it, a due guarantee
+  fires, the guest slice is there); the guest tests no longer lift the
+  pause by hand.
+- The Symboli guest line is the owner's longer version: Ramonu walks in on
+  Sirius flirting with the trainer.
+
+---
+
+## 2026-11-15 — The Mejiro Estate's guests
+
+- Five guests (`guest.helios`, `guest.satono`, `guest.goldship`,
+  `guest.symboli`, `guest.teio`) in the `mejiro-estate` set, marked
+  `Special.guest` and `extra`, so they inherit every exclusion an extra
+  has: base pool, set-wide and unlock pools, "N of M" counts, set
+  completion. They still score 15 / 3 as finds.
+- Their only route is the guest slice (`guestSlice` / `guestSliceChance`
+  in openers.ts): after the Family Photograph, 4% x unfound / all guests,
+  drawn from all five, added in `extraChances` and counted toward the soft
+  caps. It is content, not a boost (`ExtraChance.content`): Boosts off
+  leaves it on, and the Boosts view counts it and never marks it paused.
+  Nothing while the set is paused (it still is), off or locked.
+- Specials page: guests listed last as "**Guest.**", "???" until found.
+
+---
+
+## 2026-11-15 — Ramonu's lesson is scheduled, not rolled; no stacking
+
+- Owner: the lesson should not stack, and should land on one run, not be a
+  chance. Ramonu's 75% outcome now schedules the Remedial Rehearsal on a
+  run picked at random from the next 25 (`SpecialOutcome.schedule`). It is
+  the only way to get it, and a second lesson while one is pending (or
+  during a losing streak) does nothing.
+- `TimerUserSettings.guaranteedInRuns` (migration
+  `20261115180000_guarantee_countdown`): runs until the guaranteed special;
+  `tickGuarantee` counts it down on every other ping, never below 1 (so a
+  guarantee whose set is off or paused waits). A loss sets it to 1.
+- Outcome boosts no longer stack: `grantOutcomeBoost` tops a repeat up to
+  its full runs instead of adding them.
+- No Ramonu until her lesson is passed: `Special.heldUntilPassed`;
+  `trainerPool` leaves a held line out of every pool (base and boosts)
+  while the trainer owes that special (scheduled, guaranteed, or mid
+  losing streak). A win or the forced success brings her back.
+
+---
+
+## 2026-11-15 — The owner's posts stay under the sticky
+
+- `STICKY_EXEMPT` (livePanel.ts): the owner's posts never move the sticky
+  (messageCreate ignores them, and `restoreSticky` does not count them),
+  so a sneak peek stays at the very bottom. The next post by anyone else
+  moves the sticky below both.
+
+---
+
+## 2026-11-15 — The Mejiro Estate's new lines; Ramonu's outcomes and Remedial Rehearsal
+
+- The eight Mejiro lines (Grandmother to Ramonu) are the owner's final copy
+  from `docs/special-sets/mejiro-estate-redesign.md` (ids, names and staging
+  unchanged, so finds are kept). Palmer's #SweetieSecrecies is her imitating
+  Helios; the no-hashtags test allows that one. The photo is unchanged (its
+  rework is not final). **The set stays paused**; nothing below can trigger
+  until the owner removes `paused`.
+- Outcomes (`Special.outcomes`, openers.ts): when a special with outcomes is
+  a ping's opener, `rollOutcome` picks one by weight from its own random
+  number; `pingText` puts its footer (a "-#" line) under the line, and the
+  channel ping and DM copy share that one text. The read view shows the line
+  alone. The roll odds are never shown to trainers.
+- Ramonu: 75% a lesson (one-time +10% Remedial Rehearsal for 25 runs, ended
+  by the Rehearsal coming up, by any route), 25% footwork (+5% any Mejiro
+  line for 50 runs).
+- Ramonu's Remedial Rehearsal (`mejiro.rehearsal`, `extra: true`, after
+  Ramonu): never in the base pool, set-wide boosts or the unlock bonus; only
+  through its boost or a guarantee. On the Specials page it is listed after
+  the 9 as "Extra." ("???" until found), outside the set's and the title's
+  counts; it scores find points (15/3) but not toward set completion (+100).
+  50% win (+3% any Mejiro line for 25 runs, streak reset), 50% lose: a
+  mishap (tail, dress, feet) not yet used in the losing streak, the streak
+  grows, and the trainer's next ping is the Rehearsal (a per-trainer
+  guarantee, after `SPECIAL_LOCKS`'s, only while the set is usable). At a
+  streak of 3 the next one is a forced success (`ForcedSuccess`): the line,
+  the paragraph, then `-# You obtained <@&role>.` (or "Ramonu's Second Love,
+  still."); no role set, or a refused grant, leaves the footer out and logs a
+  warning. Pings still allow only the trainer's mention.
+- Storage (migration `20261115120000_special_outcomes`): `TimerSpecialBoost`
+  gains `key` (in the primary key; '' is the old set boost), `specialId`,
+  `chance`, `endsOnHit`; `TimerUserSettings` gains `guaranteedSpecialId` and
+  `losingStreak` (the mishaps so far); `TimerSettings` gains
+  `secondLoveRoleId`, set by `/timer rewards second_love_role` (Club
+  Managers) and shown in its summary. `off` leaves it alone (it only stops
+  the weekly rewards).
+- Outcome boosts tick down with the others (only while Boosts are on) and
+  stack runs when granted again. Boosts view labels: "Ramonu's Remedial
+  Rehearsal, 25 runs left, until she has had her lesson." and "The Mejiro
+  Estate: any Mejiro line, 50 runs left."
+- Tests build the Mejiro pools directly (the set is paused); a hand-stored
+  boost on Set 1 covers the live path.
+
+---
+
+## 2026-11-11 — Personal boost: "Ei, Ei, Mun!" for Tylina
+
+- `PERSONAL_BOOSTS` (openers.ts): per-trainer extra special chance, drawn
+  from their usual pool, added in `extraChances` after early start. A boost
+  like the others: Boosts off pauses it; soft caps apply.
+- First entry (owner's request): Tylina (457773317739380738), +3%,
+  permanent, labelled "Ei, Ei, Mun!: Machitan cheers on her Leading
+  Mambologist" (Machitan wants to answer her fans' cheers, voice 91020).
+- Also on this branch: `docs/special-sets/fortune-tent.md`, the Fortune Tent
+  draft for review (not in code).
+
+---
+
+## 2026-11-11 — The notice is a box
+
+- Owner: the notice as a Components V2 box with a bold "Notice" on top.
+  `noticeBox` (pingBox.ts): accent box, "**Notice**", then the text; still
+  `allowedMentions: { parse: [] }`.
+- A notice posted as plain text before this cannot reliably be turned into a
+  V2 message by an edit; if the edit fails, `setPanelNotice` re-posts the
+  sticky, which posts the box. Any re-post does the same.
+
+---
+
+## 2026-11-11 — The timer sticky: board, panel, notice
+
+- Owner: the board and panel should stay at the bottom with an
+  announcement under them, editable without reposting by hand, and pings
+  always below.
+- `TimerPanel.notice` / `noticeMessageId` (migration
+  `20261110190000_timer_panel_notice`). `postPanelPair` posts board, panel,
+  then the notice, and deletes all three on a re-post. The notice is plain
+  text with `allowedMentions: { parse: [] }`: it is re-posted often, so it
+  must never ping.
+- `/timer notice` (Club Managers): a form prefilled with the current text.
+  `setPanelNotice` edits the message in place, posts the sticky again when
+  there is no notice message yet (so it lands under the panel), and removes
+  it when left empty.
+- Sticky (`livePanel.ts`): a post by anyone but the bot in a sticky channel
+  (`onChannelMessage`, from messageCreate) schedules `restoreSticky` after
+  30 s of quiet, at most 3 minutes after the first post
+  (`stickyDelay`). `restoreSticky` reads the messages after the sticky's
+  last one: none, nothing to do; a timer ping still up among them, wait
+  (pings stay at the bottom); otherwise re-post (`stickyAction`). Deleting a
+  ping and startup schedule the same check, so a sticky that waited moves
+  once the ping is gone, and posts made while offline are caught.
+- One move per channel at a time (`restoring`); a check that lands during a
+  move reschedules itself.
+- Needs the GuildMessages intent (the top rung of the intent ladder). Without
+  it the sticky only moves on the bot's own posts, as before.
+- Known gap: the bot's own public replies (e.g. `/timer stats` in that
+  channel) do not trigger a move by themselves; the next person's post does.
+
+---
+
+## 2026-11-10 — The Mejiro Estate paused: no new finds
+
+- The set went live with #65; the owner had not meant its lines to be
+  final. One trainer had found Grandmother. Owner: "just disable all new
+  finds."
+- `SpecialSet.paused` and `PAUSED_SETS` (openers.ts). A paused set is out
+  of `rarePoolFor` (every roll and the pools built from it), `boostPool`
+  and the boosts in `extraChances`; `setsUnlockedBy` skips it, so finding
+  "Mejiro Family" does not say "Congrats! The Mejiro Estate unlocked!".
+- Kept: its Specials page, the finds already made, their leaderboard
+  points, and the staging logic (its tests now build the set's pool
+  directly, so they still run while it is paused).
+- Not done: trainers who find "Mejiro Family" while it is paused get no
+  Congrats line, now or when it resumes. Their set simply opens.
+- To resume: remove `paused: true` from the set.
+
+---
+
+## 2026-11-10 — Every ping is a box
+
+- Owner: one layout, not two. Every expiry ping, its DM copy and the
+  special read view now post as the Components V2 box, with or without
+  media. A plain reminder is a box with its line, then a divider and the
+  extras when there are any.
+- `mediaMessage` became `pingBox` (src/lib/timer/pingBox.ts); `mediaPath`
+  is optional, and the media gallery and credit only appear with it.
+- `pingExtraLines` (scheduler.ts) builds the bold lines under the opener;
+  `buildPingContent` is that plus the opener, as text, for the tests. The
+  ping no longer slices the text to find its extras.
+- `specialEmbed` is gone; the read view uses the box for every special.
+- Tests: the fake channel reads a box's text blocks back as text, so the
+  existing ping checks still check the real message; new checks for a plain
+  box (line, divider, extras, no file).
+- Still to check once live: the mention inside the box pings.
+
+---
+
+## 2026-11-10 — Specials with media post as a Components V2 box
+
+- `mediaMessage` (src/lib/timer/mediaMessage.ts): a line with media is one
+  container: main text, its "-#" subtext, the media (gallery, video or
+  image), the credit as small text under it, then a divider and the ping's
+  extras (Milestone, Congrats...). The read view uses the same box with the
+  special's name on top. Plain lines stayed plain text (changed the same
+  day: see "Every ping is a box").
+- `Special.credit`: where the media comes from, kept out of the line's text
+  so it can sit under the media. #ChuChuChallenge's video credit moved there.
+- To check once live: the mention inside the box still pings.
+
+---
+
+## 2026-11-10 — The Mejiro Estate set; set finales
+
+- New special set `mejiro-estate`, "The Mejiro Estate", opened by Set 1's
+  "Mejiro Family" line: Grandmother's welcome and one line for each of the
+  seven Mejiro (McQueen, Ryan, Dober, Palmer, Ardan, Bright, Ramonu), each
+  built on their voice data (see `docs/special-sets/mejiro-estate.md`).
+  Fancy, no hashtags.
+- **Stages** (`Special.after`, owner's design): Grandmother's welcome
+  first, then the seven Mejiro in any order, then the Family Photograph,
+  later guests. A special whose `after` list is not all found is out of the
+  trainer's pool and boosts (`closedSpecials`, `trainerPool`). The lock is
+  never shown; the page says "???" as for any unfound line.
+- Closed specials redirect instead of dropping out (owner): a roll on one
+  gives the first special it waits on that the trainer has not found
+  (`redirectOpener`, applied by `trainerPool` to the pool and boost pools).
+  So Grandmother takes all 9 Mejiro slots until found, and a photo roll
+  gives an unmet family member.
+- #ChuChuChallenge credits its video: "-# Video: <https://youtu.be/hJ78i-6uwGM>"
+  (angle brackets so Discord adds no second embed).
+- Lines rewritten after a deeper read of each girl (owner: "more than a
+  primary analysis"): McQueen's desu wa and secret sports, Ryan's dress
+  panic instead of muscle, Dober's fear of men, Ramonu's escort and
+  "second love".
+- Tests: lock lists now include the new set; ids prefixed `mejiro.`.
+
+---
+
+## 2026-11-10 — 20 reminder lines, no back-to-back repeats
+
+- `PING_OPENERS` grows from 7 to 20 (13 new, picked and edited with the
+  owner from two drafts: a few Chairwoman/Tazuna lines, a few dry ones).
+- **No repeats:** a trainer's last 3 reminder lines
+  (`TimerUserSettings.recentOpeners`, `COMMON_NO_REPEAT`) are left out of
+  their next pick (`commonsFor`), so none comes up twice within 4 pings in
+  a row. The scheduler remembers each reminder it posts (`rememberCommon`).
+  Special lines are unaffected. Migration
+  `20261110090000_timer_recent_openers`.
+- Tests that named reminder lines by position now work from the list's
+  length.
+- **The mention sits where a person would say the name** (owner): before
+  any "you/your" it introduces ("{user}, your trainee..."), as "{user}-san",
+  or as "{user}'s" in a third-person line; at the end only when nothing
+  earlier says "you" ("That's another run logged, {user}."). All 20 lines
+  follow this; the test that matched lines by their start now compares the
+  whole filled-in line.
+
+---
+
+## 2026-11-10 — Base back to 6%
+
+- `RARE_OPENER_CHANCE` back to 0.06 (the owner had misread; 10% was not
+  wanted). The soft caps, stacking runs and the odds table stay; the table
+  is regenerated. Today's most is a raw 12%, well under the first cap.
+
+---
+
+## 2026-11-10 — Base 10%, soft caps, odds table; boost runs stack
+
+- **Base special chance 10%** (was 6%).
+- **Soft caps** (`effectiveChance`, owner, as in Uma's stat caps): raw
+  total up to 20% counts in full, raw 20% to 30% at half (reaching 25%),
+  beyond raw 30% at a quarter, and never more than 30% (reached at raw
+  50%). `chooseOpener` shrinks the boost slices in proportion so the total
+  is the effective chance; the base slice is never cut. Today's most is a
+  raw 16%, so the caps guard future sets and events.
+- The Boosts view shows the effective total, and when the caps bite a line
+  with the raw total and the rule ("raw over 20% counts at half...").
+- `docs/special-sets/odds.md`: the tables, generated by
+  `scripts/special-odds-table.ts` from the constants.
+- Boost runs stack (another Loves or #ChuChuChallenge adds 50 to what is
+  left); the +4% does not.
+
+---
+
+## 2026-11-10 — #ChuChuChallenge: a special with a video
+
+- `Special.media`: a file in `src/assets/specials/` posted with the line, on
+  the ping, its DM copy and the read view (`specialMediaPath`). The Docker
+  build already copies `src/assets` to `dist/assets`.
+- #OnlineSensations line 13, #ChuChuChallenge (owner's text). It grants the
+  collab boost like Loves and posts `chu-chu-challenge.mp4`: the owner's
+  17 s clip, re-encoded from 1080p60 (7.6 MB) to 720p30 (3.6 MB) so pings
+  load fast; well under Discord's 10 MB bot upload limit. A video shows as a
+  player (click to play, with sound); a GIF would autoplay but be silent.
+- Tests: the media path and file, size limit, the new line's boost and fill;
+  set-size counts now read the set instead of a hard-coded 12.
+- The collab boost now covers all of #OnlineSensations (owner: each line is
+  a collab with the trainer). Every line is tagged `collab`, and
+  `boostPool` no longer leaves out the lines that grant the boost; landing
+  on one adds 50 runs. The footers (Loves, #ChuChuChallenge) say
+  "a 4% chance of getting an entry in #OnlineSensations".
+- **Boost runs stack** (owner): getting a boost again adds its runs to what
+  is left (`grantBoost` increments), instead of restarting at 50. The
+  chance stays +4%.
+
+---
+
+## 2026-11-09 — Curren Chan week restored until unlock; Boosts wording; hashtag names
+
+- Correction to the entry below: the owner wanted Curren Chan week kept for
+  trainers who have not unlocked #OnlineSensations, and switched to the
+  set's unlock bonus once they have (I read "remove the Curren Chan one" as
+  deleting the event). Restored, 2026-11-08 11:00 to 11-15 11:00 UTC. A
+  seasonal buff on a set's prerequisite now stops once that set is unlocked.
+- Boosts view wording (owner's): "+1% Curren Chan: meet her in the lobby!
+  Ends in <countdown>.", "+1% #OnlineSensations: Curren ~~drags~~ invites
+  you for her #SpecialCollabs!" (`SpecialSet.unlockBonusLabel`), and the tip
+  "Early Start: start your next run quickly for +1% overall!".
+  The Start reply for an early start reads "**Early Start!** +1% on this
+  run!" (the +1% is on the ping that ends the run just started).
+- #OnlineSensations special names are hashtags (#TosenJordan,
+  #ForYourEyesOnly, ...). Display only; ids and finds are unchanged.
+
+---
+
+## 2026-11-09 — #OnlineSensations unlock bonus; Curren Chan week removed
+
+- `SpecialSet.unlockBonus`: once a trainer has unlocked a locked set, every
+  ping gets that much extra chance drawn only from the set's lines. A boost
+  like the others: shown in the Boosts view, off with Boosts, not while the
+  set is off. #OnlineSensations has 1%.
+- Curren Chan week (+1% Curren Chan, a seasonal buff) is removed, replaced
+  by the unlock bonus. `SEASONAL_BUFFS` stays, empty; `extraChances` and
+  `activeSeasonals` take the buff list, so tests use a sample buff.
+- Checked the first finds on the server: Curren Chan x4 (first 15 hours
+  in), no #OnlineSensations line yet. Expected: for an unlocked trainer the
+  set was 3% a ping (6% x 12/24), and only a few trainers had unlocked it.
+
+---
+
+## 2026-11-08 — Two weekly roles; Today shows 8
+
+- **Weekly roles in two tiers:** places 1-2 take the top role
+  (`topRoleId`), places 3-5 a new second role (`secondRoleId`, set with
+  `/timer rewards second_role:`). Constants `TOP_ROLE_PLACES = 2`,
+  `AWARD_PLACES = 5`; `TOP_PLACES = 3` now only means the boards' podium.
+  Each Monday a role comes off every last-week holder who is not in its
+  places now, whatever place they had, so the old top 3 (who all held the
+  top role) and anyone changing tier are handled. `setRole` no longer
+  counts removing a role the member does not hold.
+- The results post names the top 5, pings them, and says which places hold
+  which role. The boards' role line names both tiers ("1–2 take Abusers ·
+  3–5 take Enjoyers"). `/timer rewards` shows both roles and the live top 5.
+- **The live board's Today card is adaptive:** it shows as many trainers as
+  fit beside the week's card (`liveDayFit`), at least 5. Beside a full week
+  of 10 rows that is 8 (was a fixed 5), without making the image taller.
+- Migration `20261108150000_timer_second_role`.
+- **Set unlocks are announced:** when a ping's special is a locked set's
+  prerequisite (Curren Chan for #OnlineSensations), the ping adds
+  "**Congrats!** #OnlineSensations unlocked!" under the line, once
+  (`setsUnlockedBy`, from the trainer's locked sets before the ping).
+
+---
+
+## 2026-11-08 — Specials leaderboard
+
+- The Leaderboard button sends a third image: the specials board, all time
+  (`specialsBoard` in rares.ts, `renderSpecialsLeaderboard`).
+- Ranked by points (`SPECIAL_POINTS`): 15 a new special, 3 a repeat, 100 a
+  completed set; a tie goes to whoever found their latest new special first.
+  (First drafted as a plain sort by sets, then found, then pings; the owner
+  preferred one points number.) A full set is worth about 6.7 new finds;
+  five repeats make one. A full Set 1 (295) still sits just under 20 loose
+  finds (300), by choice: breadth counts too.
+- The image: the top 3 with points as the main number ("17/25 unique",
+  then "1 set, 31 total" under it), then everyone else up to 15 rows: a bar
+  of points against the leader, "0 sets", "12/25", "15 total", points. The
+  header says how points are scored.
+- Only finds of specials that still exist count (by `specialId`).
+
+---
+
+## 2026-11-08 — Boosts button, Curren Chan week, 6% base
+
+- **Base special chance is 6%** (`RARE_OPENER_CHANCE`, was 4%). Tests now
+  derive their expected counts from the constant.
+- **Seasonal buffs** (`SEASONAL_BUFFS` in openers.ts): a flat extra slice
+  that only draws one special, between `from` and `until`, for everyone.
+  They count as boosts (Boosts off turns them off) and skip a special whose
+  set is off or locked. First one: Curren Chan week, +1% Curren Chan,
+  2026-11-08 11:00 to 2026-11-15 11:00 UTC. Expired entries are ignored.
+- **Boosts button** on the panel (second row, next to Settings): only to
+  the trainer, the base chance, each boost on their next ping (set boosts
+  with runs left, early start on the current run, seasonal buffs with when
+  they end), the next ping's total, an early-start tip, and a Boosts On/Off
+  button. With Boosts off, boosts show as paused and the total is the base.
+- `extraChances` moved to `src/lib/timer/boosts.ts` (with the view), so the
+  view lists exactly what the ping uses; `scheduler.ts` re-exports it.
+
+---
+
+## 2026-11-08 — Stable special ids; Set 0; real run lengths; ping lifetimes
+
+- **Every special has a stable id** (`Special.id`, `<set>.<slug>`, e.g.
+  `set1.matikane`, `os.loves`). Finds store it in `RareOpenerHit.specialId`
+  (the posted text stays in `opener`, as history), and every lookup uses it:
+  tallies, reading a special, owner locks (`SPECIAL_LOCKS[].id`), set
+  prerequisites (`requires: 'set1.curren'`), and the read menu's values (no
+  longer list positions). Rewording a line is now just editing its text.
+  Migration `20261108140000_special_ids` adds the column and backfills it by
+  matching each find's text to the current specials; it is generated by
+  `scripts/gen-special-ids-migration.ts`. Checked on a scratch database:
+  25 of 25 seeded finds got the right id, a find of a removed line stayed
+  NULL. Tests check ids are unique, prefixed by their set, that every lock
+  and prerequisite names a real id, and that a find survives rewording.
+- **Set 0: Reminders**, the first page of Specials: the usual ping lines in
+  full (they are not secret), mention shown as "@trainer", always on.
+  Specials still opens on Set 1; pages are titled "Set <n>: <name>".
+- **Set 1 is named "Lobby Loungers"** (display only; its id stays `set1`,
+  which trainers' saved toggles use).
+- **Ping lifetimes:** pings are deleted after 5 minutes, 4 for early risers
+  (was 3 and 2), so there is time to finish picking in game. An early
+  riser's 4 is 3 minutes past a normal run's end.
+- **Time trained** (My Stats, leaderboard) sums each run's real length
+  (end minus start). It was runs times 50, so early risers' 49-minute runs
+  were over-counted by a minute each.
+
+---
+
+## 2026-11-08 — Specials: locked sets, boosts, #OnlineSensations
+
+- **Sets can be locked.** `SpecialSet.requires` names a special in another
+  set; until the trainer has found it (`lockedSetsFor`, from their
+  `RareOpenerHit` rows), the set is out of their pool, its Settings button
+  is disabled ("Locked"), and their Specials list shows one Locked row.
+  The server-wide `/timer specials` shows every set as usual.
+- **Boosts.** A special can carry `boost: { tag, chance, runs }`. Getting
+  it gives the trainer that boost (`TimerSpecialBoost`, one row per trainer
+  and set) for `runs` pings: extra `chance` drawn from the same set's lines
+  with `tag`, never the granting line itself. Getting it again resets the
+  count. Each ping with Boosts on spends one run; the granting ping's
+  boost starts after it.
+- **Early start** (`EARLY_START`). A new run started soon after the
+  trainer's last ping (scheduled end plus delivery lag, so downtime does not
+  cost it) is marked `TrainingTimer.earlyStart`: within 3 minutes, or 4 with
+  Early Riser on. Its ping gets +1% special chance from the usual pool. A
+  reset keeps the mark. The Start reply says so.
+- **Boosts toggle** (`TimerUserSettings.boosts`, default on). Off: no boost
+  applies and set boosts do not tick down.
+- **Odds add.** `chooseOpener` cuts the random range into one slice per
+  extra (width = its chance), then the usual 4%, then the common lines,
+  stretching only the common part. So a ping is special with probability
+  $\sum_i c_i + 0.04$; Loves plus an early start gives $0.04 + 0.01 + 0.04 = 0.09$.
+  The lock (Matikanetannhauser) still works inside the usual 4%, and a
+  locked special never comes from an extra.
+- **Text fill.** `fillOpener` replaces every `{user}` (it was only the
+  first) and `{set_name}`; the ping and the read view both use it.
+- **Specials list is paged**, one set per page (`specialsView`): Back and
+  Next, numbers within the set, the trainer's boosts and the page number in
+  the footer. A trainer's own page also has the set's On/Off button
+  (disabled and "Locked" while locked, rows hidden) and a read menu for that
+  set's finds, so the 25-option menu limit is per set now. Managers' `/timer
+  specials` pages too (Back/Next re-check the role). Set toggles left the
+  Settings screen, which keeps DM Me Too, Early Riser and Boosts.
+- New set `online-sensations` (#OnlineSensations, 12 lines) and Set 1's
+  13th line, "Curren Chan", which unlocks it. Text source:
+  `docs/special-sets/online-sensations.md`.
+- Matikanetannhauser's line reworded. Migration
+  `20261108130000_reword_matikane_special` moves her existing finds to the
+  new text (checked on a scratch database).
+- Migrations `20261108120000_add_special_boosts`,
+  `20261108130000_reword_matikane_special`.
+- Limit to know: finds are keyed by the line's text, so rewording a live
+  special needs a migration like Matikane's, or its finds are lost (and for
+  "Curren Chan", #OnlineSensations re-locks).
+
+---
+
+## 2026-11-08 — Uma reference from the JP master data
+
+- `scripts/uma-reference/extract_umas.py` reads a JP `master.mdb` into one
+  JSON per character (173: 145 umas, 135 playable, plus 28 NPCs): profile
+  text categories, voice lines (`character_system_text`), cards and
+  aptitudes, event titles, home-screen scene casts, voice-line mentions,
+  affinity. Event dialogue is not in the mdb (asset bundles), only titles.
+- Mentions first matched short names as plain substrings. The checking
+  agents found false hits (グランマ as Gran Alegria, カフェテリア as
+  Manhattan Cafe, サングラス as Grass Wonder). Short names now count only
+  before an honorific or punctuation, and the speaker's own name is removed
+  first (シュヴァル、グラン). Edges fell from 1,285 to 1,105.
+- Briefs in `docs/uma-reference/briefs/`: written per batch, then checked
+  by a separate refuting agent per batch (455 corrections), then
+  `validate_briefs.py`. One batch (1056-1060) was written by its checker
+  because the writer left no files, so it got a third, independent check.
+  One checker wrongly removed Sakura Chitose O (1126) as "not in the data";
+  restored by hand.
+- `groups.json`: families, units, teams, top home-scene pairs and trios,
+  and 6 suggested next sets after Mejiro.
+- Viewer page source in `docs/uma-reference/index.html`, published as a
+  private artifact. Dark by default, as asked.
+
+---
+
+## 2026-11-05 — Timer Settings, special sets, a special lock
+
+- **Settings button** on the panel (second row; a row holds five). It
+  shows the trainer's own settings, hidden, as buttons that flip in place
+  (`TimerUserSettings`):
+  - DM me too: the ping is also sent to their DMs. The DM pings nobody and
+    is not deleted; closed DMs are logged and skipped.
+  - Early riser: 49-minute runs (`startTimer` takes the length) and pings
+    cleared after 2 minutes instead of 3.
+  - Each special set on or off.
+- **Ping deletion:** 3 minutes, or 2 for early risers. Asked to be 3/2.
+- **Special sets** (`SPECIAL_SETS`): the 12 specials are Set 1. A new set
+  of umas is a new entry with its own id. The roll draws only from the
+  trainer's enabled sets (`rarePoolFor`). With none enabled, a rare roll
+  falls back to a common line; the first version read past the end of the
+  common list there, and a test caught it.
+- **Special lock** (`SPECIAL_LOCKS`): Matikanetannhauser is locked to
+  457773317739380738 until they have found it. Nobody else can get it:
+  when anyone else rolls it, it becomes another of their specials. The owner
+  gets it at 2% per ping, and the other 2% of their 4% is spread evenly over
+  the other specials; everyone else's 4% is spread evenly over those too, so
+  nobody's total changes. One roll picks the opener with the lock applied
+  (`chooseOpener`). It went through two
+  readings first (95% per ping for the owner; then a 95% lock against
+  others at normal owner odds) before the owner settled on "a higher rate,
+  locked to me". The lock ends by itself once the owner has it.
+- Tests: sets and the empty-pool fallback, the lock as exact sweeps of the
+  random range (owner 2% + 2% even, others 0% + 4% even, then 4% over all
+  12), each setting, run and ping times,
+  the Settings button.
+
+---
+
+## 2026-11-05 — Read the specials you unlocked
+
+Asked by a member: a way to read the actual text of the specials they have
+unlocked. The personal Specials list (panel button) now carries a "Read a
+special" menu of the specials that trainer has had. Picking one shows its
+full text, only to them, with the mention filled in as them (no ping).
+`readSpecial` checks the choice against their own recorded finds, so a
+forged choice cannot reveal a line they have not had. Only finds since
+recording began count. Tests: menu lists only unlocked, full text as you,
+another's special and forged choices stay locked.
+
+---
+
 ## 2026-11-05 — Re-read open posts that were stored with no ID
 
 Zix's post opens with `647176684566`, yet it read "no ID yet". The row was
@@ -2874,3 +4043,74 @@ After `prisma migrate deploy`, both originally failing queries succeed.
 `in: header, name: X-API-Key`. The old header would have been ignored and every
 call rejected with `403 browser_proof_required`. Not the cause of this outage —
 nothing calls this module yet — but the same class of latent bug.
+
+## 2026-11-05: `/role give-club-members`
+
+- New subcommand `/role give-club-members role:<role>`, Club Managers only.
+  It adds the role to every member who holds any club role (`CLUB_ROLE_IDS`).
+  It only adds: no role is removed, members who already have it and bots are skipped.
+- Refuses a club role or the default role (it would break the one-club-role rule),
+  and a role above the actor's or the bot's highest role.
+- Loads the full member list, so it needs the Server Members intent.
+- Selection logic: `membersToGrant` in `src/lib/roleAssignment.ts`; tests in `scripts/test-roles.ts`.
+
+## 2026-11-05: Member role sync; `/role give-club-members` removed
+
+- The bulk run gave Member to 448 club members, so the one-off command is gone.
+- `syncMemberRole` (`src/lib/roleAssignment.ts`) runs on every GuildMemberUpdate:
+  a club role means Member is added, no club role means it is removed. The change it makes fires
+  another update that needs nothing, so it does not loop.
+- `MEMBER_ROLE_ID` overrides the role (default 1567786901140807730); empty turns it off.
+  With `CLUB_ROLE_IDS` empty, nothing is removed.
+- Changes made while the bot is offline are fixed at the member's next update, not at startup.
+- `/help`: the timer page now lists the Specials and Settings buttons; the tools page explains the Member role.
+
+## 2026-11-07: Leaderboard button shows last week and all time
+
+- The timer panel's Leaderboard button now replies (only to the presser) with two images:
+  last week's final board and the all-time board. This week is already on the live board above the panel.
+- `/help` updated to match.
+- Note: one local run of `test:timer` failed "delivery lag recorded (~1800s)" twice; reruns on this
+  branch and on master passed 84/84. That test looks timing-sensitive; unrelated to this change.
+
+## 2026-11-08: Matikanetannhauser guaranteed for Tylina
+
+- `SPECIAL_LOCKS` entry now has `ownerChance: 1`; `chooseOpener` treats 1 or more as a guarantee:
+  the owner's next ping is the locked special on any roll. Nobody else can get it meanwhile.
+- The find is recorded on that ping, which lifts the lock; then it is a normal special (4% over all 12).
+- Test-scheduler: the 2% sweep checks became one guarantee check; the other lock checks stand.
+
+## 2026-11-08: Member sync on club role deletion (Rigil leaving)
+
+- Deleting a role sends one GuildRoleDelete event, not a member update per holder, so the
+  per-member sync never ran for ex-members. `handleClubRoleDeleted` (`src/lib/roleAssignment.ts`)
+  now runs on GuildRoleDelete for a club role: it fetches every member fresh and syncs them all
+  (`syncMemberRoles`). Ex-members with no club role left lose Member.
+- No Tracen Applicant role is given (staff: not wanted).
+- Tests: `scripts/test-roles.ts`, fake guild and members.
+- Rigil's role is 1393416636136161340; staff should drop it from `CLUB_ROLE_IDS` in Railway after deleting it.
+
+## 2026-11-08: Member role sync at startup
+
+- On ClientReady, after the member cache is warmed, every guild's members go through
+  `syncMemberRoles` once. This fixes role changes missed while the bot was offline, including a
+  club role deleted during a deploy (Rigil may have been deleted before #53 deployed).
+- Risk: a club role missing from `CLUB_ROLE_IDS` makes its members lose Member at every start.
+  Keep the variable in step with the real club roles.
+
+## 2026-11-10: Club directory image grouped by expected rank
+
+- `renderClubList` groups clubs under section headers in rank order S+, S, A+, A, B+, Casual,
+  then "Rank not set"; names are sorted within a group (`groupByRank`, tested in test-commands).
+- Casual now wears the C badge artwork (`C.png`); before, it was a drawn "C" circle.
+- `drawRankBadge` saves and restores canvas state; the drawn badges left `textBaseline = middle`,
+  which pushed the next club name a few pixels down.
+- The SS, B, C+, D+ and D badges are in-game ranks for the applicant card; expected ranks have no such values.
+- Same day: quotas read "102.3M / month" everywhere (`describeQuota`). The directory image has an
+  EFF. DAILY column (`clubDailyRequirement`: monthly quota over the current game month's days,
+  weekly over 7, 2-weekly over 14), and clubs sort by it within a rank, highest first.
+  Short figures ("533K") keep the column from running into the quota.
+- Same day: `/club` commands accept a club name typed and sent without picking a suggestion
+  (`findClubByIdOrName`: ID, then exact name ignoring case, then a single partial match).
+  Staff hit "That club could not be found." twice (Rigil, Ascella) from pressing Enter on a typed name.
+  test-metrics expected the old "per 2 weeks" wording; updated.

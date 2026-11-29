@@ -4,6 +4,222 @@ Decisions that changed project direction. Newest first.
 
 ---
 
+## 2026-11-21 — #club-bio: poster at the bottom, links at the top; poster redesigned
+
+- Settles the open question from 2026-11-04: the poster is part of the
+  directory, not a one-off. The user put it at the bottom (newest message,
+  where readers land) and the links at the top.
+- The rest of the directory: the user had no preference. I dropped the tier
+  explainer (the poster covers it) and kept the club cards, which clubs edit
+  themselves. The poster refreshes after each fan sync. `/club poster` is now
+  preview-only.
+- "Redesign the poster itself": no direction given. I went with a board of
+  aligned rows, open spots as the most visible item, and per-day quotas. Open
+  to change.
+- Then: no spaces around "/" in quotas ("102.3M/month", "150.0M/2wk"); a
+  beach picture the user supplied as the poster's backdrop (red versions
+  tried first); numbers instead of small text.
+- JP clubs go at the bottom, written down by hand in `src/lib/jpClubs.ts`:
+  "it will be written down whereas everything else have to follow uma.moe".
+- "People already set up", but the directory listed none: no tiers had
+  been picked. Reverses the 10-05 "tiers are set explicitly" decision: an
+  unpicked tier now follows the expected rank (A goes to G2, B+ to G3, my
+  call). A picked tier still wins.
+- Then reversed again: group by expected rank only, S/A+/A/B+/Casual, "for
+  simplicity". Tiers are gone. The poster goes landscape ("horizontal"),
+  without the floating column labels.
+- Open: match the directory to how "the other bot" made it. Needs
+  screenshots; the repo has no record beyond "tier posts, then per-club
+  banner and card posts".
+- Screenshots came. Order in #club-bios: the old-style club posts and their
+  Directory list, then the group boxes and a how-to-apply note, then the
+  poster. Headings stay S/A+/A/B+/Casual. The B+ box text and the
+  how-to-apply wording are Claude's drafts, to be checked.
+- The old directory used a thread per tier; the new one uses a thread per
+  rank group. Club rules: "a thread only they can type" in, and "let
+  humans post there, just set restrictions". Discord cannot limit posting
+  per thread, so the bot removes posts in a club's Goals/Rules thread from
+  anyone but its staff and Club Managers, and DMs them why.
+- Then: lock the threads too, keeping the guard. Told: locking stops club
+  staff without Manage Threads from posting in their own rules thread.
+
+---
+
+## 2026-11-15 — Mejiro lines final; Ramonu's Rehearsal built (still paused)
+
+- The owner's eight Mejiro lines are in. Ramonu now rolls an outcome, and her
+  Remedial Rehearsal (an extra; its role, "Ramonu's Second Love", comes
+  after three lessons failed in a row) is built. Footers may show boost sizes, but
+  never the roll odds. The Estate stays paused until the owner releases it.
+- Club Managers set the role with `/timer rewards second_love_role`.
+
+---
+
+## 2026-11-11 — Tylina's +3%, and the Fortune Tent draft
+
+- Tylina gets a permanent personal +3% special chance, "Ei, Ei, Mun!"
+  (Machitan answering her Leading Mambologist). Pauses with Boosts off.
+- Fuku-chan's Fortune Tent (a member's idea): drafted in
+  `docs/special-sets/fortune-tent.md` for review; bigger blessings, curses
+  that lower the base, and a 1% Shiraoki-sama's Oracle at +5%.
+
+---
+
+## 2026-11-11 — Timer sticky with a notice
+
+- The board, panel and a notice (`/timer notice`) stay together at the
+  bottom of the timer channel. People's posts push them back down after a
+  quiet spell; timer pings always stay below them.
+
+---
+
+## 2026-11-10 — The Mejiro Estate paused
+
+- #65 put the whole Estate set live; I read "merge it and leave it alone"
+  as the set going live with only the photo rework held back, and did not
+  ask plainly first. The owner wants the lines redesigned first.
+- Decision: no new finds from the set until then. Existing finds stay.
+
+---
+
+## 2026-11-10 — Every ping is a box
+
+- Owner: "it should always be a box if that is the approach." Every timer
+  ping (and its DM copy, and the special read view) posts as the same
+  Components V2 box, not only lines with media.
+
+---
+
+## 2026-11-10 — The Mejiro Estate
+
+- New set, unlocked by Set 1's Mejiro Family line: Grandmother and the
+  seven Mejiro, fancy and without hashtags.
+- Its finale, The Family Photograph, appears only after the other eight are
+  found. A light mechanic by request, nothing forced.
+
+---
+
+## 2026-11-10 — More reminder lines, no repeats
+
+- 20 everyday reminder lines (was 7), less uniformly upbeat.
+- The same reminder line never comes up twice within 4 pings in a row.
+
+---
+
+## 2026-11-10 — Base special chance back to 6%
+
+- The base stays 6%; the soft caps (20% / 25% / 30%) remain for later.
+
+---
+
+## 2026-11-10 — 10% specials with soft caps
+
+- Base special chance is 10%. Totals past raw 20% count at half, past raw
+  30% at a quarter, with a 30% hard cap (owner's design). Odds tables:
+  `docs/special-sets/odds.md`.
+- Boost runs stack; the chance does not.
+
+---
+
+## 2026-11-10 — #ChuChuChallenge, with its video
+
+- #OnlineSensations gets a 13th line, #ChuChuChallenge, which posts the
+  owner's dance clip with the ping and grants the collab boost.
+- Song lyrics are not put in the bot's text; the clip carries the song.
+
+---
+
+## 2026-11-09 — Curren Chan week back, until you unlock
+
+- Curren Chan week stays for trainers who have not had Curren Chan; once
+  they have, it switches to +1% #OnlineSensations. (It was removed by
+  mistake in the previous change.)
+- Boosts view lines reworded by the owner; #OnlineSensations specials are
+  named as hashtags.
+
+---
+
+## 2026-11-09 — Unlocked sets get a bonus; Curren Chan week ends early
+
+- Once #OnlineSensations is unlocked, each ping has an extra 1% chance of
+  one of its lines.
+- Curren Chan week is removed: the unlock bonus replaces it.
+
+---
+
+## 2026-11-08 — Two weekly roles for more coverage
+
+- Places 1-2 each week get Autorun Abusers, places 3-5 the new Autorun
+  Enjoyers. Set the second role with `/timer rewards second_role:`.
+- The live board's Today list fills the space beside the week: 8 when the
+  week has 10 rows, never fewer than 5.
+- The ping that unlocks a set says "Congrats! <set> unlocked!".
+
+---
+
+## 2026-11-08 — A specials leaderboard
+
+- Leaderboard now has a third image: the specials board, by points. 15 a
+  new special, 3 a repeat, 100 a completed set (owner's numbers). Points
+  are the main number; preferred over a three-way sort.
+
+---
+
+## 2026-11-08 — 6% specials, Curren Chan week, a Boosts button
+
+- The special chance is 6% (was 4%).
+- Curren Chan week: +1% chance of Curren Chan for everyone for 7 days
+  (until 2026-11-15 11:00 UTC). Seasonal buffs like it are one line each.
+- A Boosts button shows a trainer what is raising their odds and the total
+  for their next ping.
+
+---
+
+## 2026-11-08 — Specials get ids; Set 0; longer pings
+
+- Specials have stable ids, so a line can be reworded without losing finds.
+- Specials starts with Set 0, the usual reminder lines, before the special
+  sets. Set 1 is renamed "Lobby Loungers".
+- Pings stay 5 minutes (4 for early risers), to finish picking in game.
+  The early-start window stays 3 minutes (4 for early risers).
+- Time trained counts real run lengths.
+
+---
+
+## 2026-11-08 — #OnlineSensations set; specials redesigned
+
+- The Curren Chan collab set is final: `docs/special-sets/online-sensations.md`,
+  now in code.
+- Its opener (line 0) belongs to Set 1 and unlocks this set.
+- Specials are redesigned for it: locked sets (prerequisites), a Boosts
+  toggle, set boosts (Loves: +4% on the collab lines for 50 runs), early
+  start for everyone (+1% when the next run starts within 3 minutes of the
+  ping, 4 for early risers), `{set_name}`, and every `{user}` filled.
+- The Specials list pages through sets with Back/Next, and each set's
+  On/Off lives on its page instead of in Settings.
+- Matikanetannhauser's special is reworded ("Wasshoi~ ... *tears up,
+  sniffles*, I'm okay"); her finds carry over.
+- `#SpecialCollab` means a collab line of the set; the 4% boost draws only
+  on those.
+- Curren keeps her flirty lines; that is the character. #PillowPrincess
+  was dropped.
+
+---
+
+## 2026-11-08 — Special sets will grow; a reference to write them from
+
+- More special sets are planned. Mejiro Family is next; others follow.
+- Set 1 leans on well-known umas because the staff know few of the
+  others. The JP `master.mdb` (supplied by the owner) is the source for a
+  reference covering every character, so later sets can cover more of the
+  roster.
+- The Global mdb is not needed: JP data already has English names for all
+  but 22 (mostly NPCs).
+- The mdb and the full voice dump stay out of git; the English briefs and
+  the scripts are in. The viewer is dark by default.
+
+---
+
 ## 2026-11-04 — #recruitment is a board; pings are per tier
 
 - #recruitment shows only who is available (30-day pace, time open, post)
@@ -55,7 +271,7 @@ Open:
   call).
 - Whether the forum has a "Rejected" tag. Without one, or without
   `TAG_REJECTED_ID`, rejected posts are locked but not tagged.
-- Whether the poster should replace or head the #club-bio directory.
+- Whether the poster should replace or head the #club-bio directory. (Settled 2026-11-21: it closes the directory, at the bottom.)
 
 ---
 
@@ -291,3 +507,22 @@ club fan tracker plus a self-hosted dashboard.
    Shame Score) over a daily fan chart.
 3. `/benchmark` — Top 10/30/100 entry-vs-average fans/member/day, plus a
    14-day growth chart.
+
+## 2026-11-05: Role for every club member
+
+- Request: give a new role (1567786901140807730) to everyone holding any of the 15 club roles.
+- The cloud session has no bot token, so it ships `/role give-club-members` for a manager to run.
+- Follow-up: the bulk run worked (448 members). The staff asked to remove the command and to keep
+  Member synced live. Rule chosen: club roles drive Member. A hand change to Member is reverted;
+  removing Member never strips a club role.
+
+## 2026-11-08: Tylina's special
+
+- Staff: "just make the next run give Mambo guaranteed." Tylina's next timer ping is the
+  Matikanetannhauser line; after that the lock lifts. Staff asked for auto-merge on green CI.
+
+## 2026-11-08: Rigil left Tracen
+
+- Plan: staff delete the Rigil role in Discord, after this change deploys; the bot then removes Member
+  from anyone left with no club role. No Tracen Applicant role (staff: "doesn't matter").
+- Staff to remove 1393416636136161340 from CLUB_ROLE_IDS and Rigil from tracked clubs if tracked.

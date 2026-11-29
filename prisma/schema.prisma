@@ -85,6 +85,9 @@ model TrainingTimer {
     discordUserId  String
     startedAt      DateTime @default(now())
     expiresAt      DateTime
+    /// Started within the Early Riser window after the trainer's last ping,
+    /// with Early Riser on: this run's ping gets the Early Riser boost.
+    earlyStart     Boolean  @default(false)
 
     /// One active timer per trainer per guild. Pressing Start again resets the
     /// existing row rather than stacking a second countdown.
@@ -115,13 +118,20 @@ model TrainingRun {
 /// end-of-week leaderboard posts. One row per guild, made by `/timer rewards`.
 model TimerSettings {
     guildId           String   @id
-    /// Role held by the week's top 3 runners until the next week is awarded.
+    /// Role held by the week's places 1-2 until the next week is awarded.
     topRoleId         String?
+    /// Role held by the week's places 3-5 until the next week is awarded.
+    secondRoleId      String?
+    /// Role held by the week's places 6-10 until the next week is awarded.
+    thirdRoleId       String?
     /// Channel or thread for the end-of-week leaderboard. Null: not posted.
     announceChannelId String?
     /// The last week awarded, as its Monday's `YYYY-MM-DD` (JST). A new row
     /// starts at the week before last, so the first setup awards last week.
     lastAwardedWeek   String?
+    /// "Ramonu's Second Love": given for a forced success at Ramonu's
+    /// Remedial Rehearsal (`ForcedSuccess` in openers.ts). Null: not given.
+    secondLoveRoleId  String?
     updatedAt         DateTime @updatedAt
 }
 
@@ -134,6 +144,12 @@ model TimerPanel {
     panelMessageId String
     /// The live board image above the panel; null if it could not be posted.
     boardMessageId String?
+    /// The announcement under the panel (`/timer notice`); null when there is none.
+    notice          String?
+    /// Its message, posted right under the panel; null when there is no notice.
+    noticeMessageId String?
+    /// The last scheduled notice set here (`SCHEDULED_NOTICES` key), so each is set once.
+    noticeKey       String?
     updatedAt      DateTime @updatedAt
 
     @@index([guildId])
@@ -159,6 +175,80 @@ model TimerMilestoneSettings {
     updatedAt DateTime @updatedAt
 }
 
+/// A trainer's own timer settings, from the panel's Settings button.
+model TimerUserSettings {
+    guildId       String
+    discordUserId String
+    /// The expiry ping also goes to their DMs.
+    dmPing        Boolean  @default(false)
+    /// 49-minute runs instead of 50; their pings are cleared sooner.
+    earlyRiser    Boolean  @default(false)
+    /// Special sets they turned off (ids from `SPECIAL_SETS`).
+    disabledSets  String[] @default([])
+    /// Boosts (a set's boost, the Early Riser boost) apply. Off pauses them.
+    boosts        Boolean  @default(true)
+    /// Their latest reminder (common) lines, newest last; these can't come
+    /// up again yet (`COMMON_NO_REPEAT`).
+    recentOpeners String[] @default([])
+    /// A special their next ping is guaranteed to be (a lost Remedial
+    /// Rehearsal); cleared when it comes up. Null: none.
+    guaranteedSpecialId String?
+    /// Runs until that special comes up: 1 is the next ping (a lost
+    /// Rehearsal); a scheduled one counts down from 1 to 25. Null: 1.
+    guaranteedInRuns    Int?
+    /// Their current Remedial Rehearsal losing streak: the mishaps so far, in
+    /// order (its length is the streak). Empty after a win.
+    losingStreak  String[] @default([])
+    /// Sets whose completion was handled (auto-off, owner 2026-11-15): "<set>"
+    /// once every line is found (found lines rest), "<set>:all" once its
+    /// extras are too (the set turns off), "<set>:kept" once the trainer
+    /// turned it back on themselves (no more auto-off for it).
+    autoOffSets   String[] @default([])
+    /// Earned "Ramonu's Second Love" (a forced success at her Remedial
+    /// Rehearsal). Until then the Rehearsal is not done for auto-off: a
+    /// resting Estate keeps Ramonu, and its extras are not finished.
+    secondLove    Boolean  @default(false)
+    /// Fuku-chan's Fortune Tent: its unlock was announced ("Congrats!") on a ping.
+    tentUnlocked  Boolean  @default(false)
+    /// The tent's introduction is owed: it is the trainer's next run's ping
+    /// (after any guarantee due on it). Set once, with `tentUnlocked`.
+    tentIntroOwed Boolean  @default(false)
+    updatedAt     DateTime @updatedAt
+
+    @@id([guildId, discordUserId])
+}
+
+/// Who found a special first in a guild, kept when their finds were removed
+/// (owner, 2026-11-15: Tylina meets Grandmother again). The server's
+/// Specials list shows it as "First found by" when it is earlier than any
+/// remaining find, or there is none.
+model TimerFirstFinder {
+    guildId       String
+    specialId     String
+    discordUserId String
+    at            DateTime
+
+    @@id([guildId, specialId])
+}
+
+/// One omikuji from Fuku-chan's Fortune Tent: one per trainer per day (the
+/// streak timezone's day), so a redeploy cannot give a second draw. Its
+/// effect lasts until the daily reset.
+model TimerFortuneDraw {
+    guildId       String
+    discordUserId String
+    /// `YYYY-MM-DD` in the streak timezone (`dayKey`).
+    day           String
+    /// The tier's id (`FORTUNE_TIERS`), e.g. "great".
+    tier          String
+    /// The result line's id, e.g. "great.tea".
+    lineId        String
+    drawnAt       DateTime @default(now())
+
+    @@id([guildId, discordUserId, day])
+    @@index([guildId, discordUserId, drawnAt])
+}
+
 /// A rare timer-ping opener that came up: who got it, which line, when.
 /// `/timer rares` tallies them. `opener` is the line's template text, so a
 /// line keeps its tally if the list is reordered.
@@ -166,10 +256,35 @@ model RareOpenerHit {
     id            String   @id @default(cuid())
     guildId       String
     discordUserId String
+    /// The line's text as posted, for history. Lookups use `specialId`.
     opener        String
+    /// The special's stable id (`Special.id` in openers.ts). Null only for a
+    /// find of a line that no longer exists.
+    specialId     String?
     at            DateTime @default(now())
 
     @@index([guildId])
+    @@index([guildId, specialId])
+}
+
+/// A boost a trainer holds, for `runsLeft` more pings. With `key` empty, a
+/// set boost: extra chance on that set's tagged lines (see `SpecialBoost` in
+/// openers.ts). Otherwise an outcome boost (`OutcomeBoost`, stored by its
+/// key): `chance` on one special (`specialId`) or, without one, on the set's
+/// lines; `endsOnHit` ends it once its special comes up. Getting the same
+/// boost again adds to `runsLeft`.
+model TimerSpecialBoost {
+    guildId       String
+    discordUserId String
+    setId         String
+    key           String   @default("")
+    specialId     String?
+    chance        Float?
+    endsOnHit     Boolean  @default(false)
+    runsLeft      Int
+    updatedAt     DateTime @updatedAt
+
+    @@id([guildId, discordUserId, setId, key])
 }
 
 /// Who placed 1st to 3rd in a week, so the role comes off exactly the people
@@ -275,8 +390,14 @@ model TrackedCircle {
     createdAt       DateTime  @default(now())
     updatedAt       DateTime  @updatedAt
 
-    /// Directory tier; null keeps the club out of the directory.
+    /// Directory tier. Unused since 2026-11-21: the directory groups by `rank`.
     tier            ClubTier?
+    /// The symbol either side of the name in the club's directory post
+    /// ("★ ─── Spica ─── ★"). Null shows ★.
+    symbol          String?
+    /// The club's "Goals/Rules" thread the directory made, kept across
+    /// reposts. Only the club's staff (and Club Managers) may post in it.
+    rulesThreadId   String?
     /// The club's own description, shown on its directory card.
     bio             String?
     /// The club's rules: text, or a link to a rules post.
@@ -504,4 +625,13 @@ model WelcomeSettings {
     /// A thank-you in the same channel when a member starts boosting.
     boosts    Boolean  @default(true)
     updatedAt DateTime @updatedAt
+}
+
+/// The first trainer on a server to earn Ramonu's Second Love (a forced
+/// success at her Remedial Rehearsal). Ends Ramonu's own buff (owner,
+/// 2026-11-15); the role stays earnable.
+model TimerSecondLove {
+    guildId     String   @id
+    firstUserId String
+    firstAt     DateTime @default(now())
 }

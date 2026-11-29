@@ -1,4 +1,8 @@
-import { rareTally, raresEmbed } from '../lib/timer/rares';
+import type { StringSelectMenuInteraction } from 'discord.js';
+import { SETTINGS_PREFIX, getUserSettings, runMinutes, settingsView, toggleSetting } from '../lib/timer/userSettings';
+import { READ_MENU_ID, SPECIALS_FIRST_PAGE, SPECIALS_PAGE_PREFIX, SPECIALS_SET_PREFIX, lockedSetsFor, mySpecialsView, pageOfSet, readSpecial, serverSpecialsView } from '../lib/timer/rares';
+import { EARLY_START } from '../lib/timer/openers';
+import { pingBox } from '../lib/timer/pingBox';
 import {
     SlashCommandBuilder,
     ChatInputCommandInteraction,
@@ -7,12 +11,21 @@ import {
     AttachmentBuilder,
     ChannelType,
     GuildMember,
+    ActionRowBuilder,
+    ModalBuilder,
+    TextInputBuilder,
+    TextInputStyle,
+    type ModalSubmitInteraction,
 } from 'discord.js';
 import { isOfficer } from '../lib/permissions';
 import { errorEmbed, infoEmbed, successEmbed } from '../lib/embeds';
+import { BOOSTS_TOGGLE_ID, boostsView } from '../lib/timer/boosts';
+import { FORTUNE_BUTTON_ID, drawFortune, fortuneBox } from '../lib/timer/fortune';
 import {
+    BUTTON_BOOSTS,
     BUTTON_LEADERBOARD,
     BUTTON_SPECIALS,
+    BUTTON_SETTINGS,
     BUTTON_START,
     BUTTON_STATS,
     BUTTON_STOP,
@@ -30,7 +43,8 @@ import {
     stopTimer,
 } from '../lib/timer/service';
 import {
-    TOP_PLACES,
+    AWARD_PLACES,
+    placesLabel,
     milestoneLadder,
     syncMilestones,
     getBoard,
@@ -44,8 +58,8 @@ import {
     weekLabel,
     type BoardPeriod,
 } from '../lib/timer/rewards';
-import { displayName, renderBoardFor, weekResultsPost } from '../lib/timer/boardImage';
-import { keepPanelAtBottom, postPanelPair } from '../lib/timer/livePanel';
+import { displayName, renderBoardFor, renderSpecialsBoardFor, weekResultsPost } from '../lib/timer/boardImage';
+import { NOTICE_MAX_LENGTH, keepPanelAtBottom, postPanelPair, removePanel, setPanelNotice } from '../lib/timer/livePanel';
 import { prisma } from '../db/prisma';
 import { renderTimerStats } from '../lib/image/renderTimerStats';
 
@@ -78,7 +92,15 @@ export const data = new SlashCommandBuilder()
     .addSubcommand((sub) =>
         sub
             .setName('panel')
-            .setDescription('Post the Trainer Timer control panel in this channel. Club Managers only.'),
+            .setDescription('Post the Trainer Timer control panel in this channel. Club Managers only.')
+            .addBooleanOption((opt) =>
+                opt.setName('remove').setDescription('Remove the board, panel and notice here, and stop keeping them in this channel').setRequired(false),
+            ),
+    )
+    .addSubcommand((sub) =>
+        sub
+            .setName('notice')
+            .setDescription('Write or edit the announcement under the timer panel in this channel. Club Managers only.'),
     )
     .addSubcommand((sub) =>
         sub
@@ -106,8 +128,13 @@ export const data = new SlashCommandBuilder()
     .addSubcommand((sub) =>
         sub
             .setName('rewards')
-            .setDescription("Set the weekly top-runner role and where the week's final board posts. Club Managers only.")
-            .addRoleOption((opt) => opt.setName('top_role').setDescription(`Role for the week's top ${TOP_PLACES} by runs`).setRequired(false))
+            .setDescription("Set the weekly roles and where the week's final board posts. Club Managers only.")
+            .addRoleOption((opt) => opt.setName('top_role').setDescription(`Role for the week's ${placesLabel('top')} by runs`).setRequired(false))
+            .addRoleOption((opt) => opt.setName('second_role').setDescription(`Role for the week's ${placesLabel('second')} by runs`).setRequired(false))
+            .addRoleOption((opt) => opt.setName('third_role').setDescription(`Role for the week's ${placesLabel('third')} by runs`).setRequired(false))
+            .addRoleOption((opt) =>
+                opt.setName('second_love_role').setDescription("Role \"Ramonu's Second Love\", earned at her Remedial Rehearsal (a Mejiro Estate special)").setRequired(false),
+            )
             .addChannelOption((opt) =>
                 opt
                     .setName('channel')
@@ -130,7 +157,7 @@ export const data = new SlashCommandBuilder()
                     .setRequired(false)
                     .addChannelTypes(...ANNOUNCE_CHANNEL_TYPES),
             )
-            .addBooleanOption((opt) => opt.setName('ping').setDescription('Ping the top 3 (default yes)').setRequired(false)),
+            .addBooleanOption((opt) => opt.setName('ping').setDescription(`Ping the top ${AWARD_PLACES} (default yes)`).setRequired(false)),
     )
     .addSubcommandGroup((group) =>
         group
@@ -174,6 +201,9 @@ export async function execute(interaction: ChatInputCommandInteraction) {
         case 'panel':
             await handlePanel(interaction);
             break;
+        case 'notice':
+            await handleNotice(interaction);
+            break;
         case 'stats':
             await handleStats(interaction);
             break;
@@ -199,8 +229,7 @@ async function handleSpecials(interaction: ChatInputCommandInteraction) {
         });
         return;
     }
-    const tally = await rareTally(interaction.guildId!);
-    await interaction.reply({ embeds: [raresEmbed(tally, false)], allowedMentions: { parse: [] }, flags: MessageFlags.Ephemeral });
+    await interaction.reply({ ...(await serverSpecialsView(interaction.guildId!, SPECIALS_FIRST_PAGE)), allowedMentions: { parse: [] }, flags: MessageFlags.Ephemeral });
 }
 
 /** Posts a fresh control panel. */
@@ -214,10 +243,23 @@ async function handlePanel(interaction: ChatInputCommandInteraction) {
         return;
     }
 
+    await interaction.deferReply({ flags: MessageFlags.Ephemeral });
+    // remove:true: take the sticky out of this channel for good (no more reposts or notices here).
+    if (interaction.options.getBoolean('remove')) {
+        const removed = await removePanel(interaction.client, interaction.channelId);
+        await interaction.editReply({
+            embeds: [
+                removed
+                    ? successEmbed('Panel removed', 'The live board, the panel and the notice are gone from this channel, and I no longer keep them here.')
+                    : errorEmbed('There is no timer panel in this channel.'),
+            ],
+        });
+        return;
+    }
+
     // The live board and the panel are posted as normal channel messages,
     // not the interaction reply, so they are permanent and can be pinned. An
     // old pair in this channel is deleted, so this also moves it to the bottom.
-    await interaction.deferReply({ flags: MessageFlags.Ephemeral });
     const posted = await postPanelPair(interaction.client, interaction.guild!, interaction.channelId);
     await interaction.editReply({
         embeds: [
@@ -226,6 +268,61 @@ async function handlePanel(interaction: ChatInputCommandInteraction) {
                 : errorEmbed('The panel can only be posted in a text channel I can send messages in.'),
         ],
     });
+}
+
+// ─── Notice ───────────────────────────────────────────────────────────────────
+
+/** Custom ID of the `/timer notice` form. */
+const NOTICE_MODAL_ID = 'timer-notice';
+
+/** True for the `/timer notice` form's submit. */
+export function isTimerNoticeModal(customId: string): boolean {
+    return customId === NOTICE_MODAL_ID;
+}
+
+/**
+ * `/timer notice`: a form with the channel's current notice, to write, edit
+ * or (left empty) remove the announcement under the panel.
+ */
+async function handleNotice(interaction: ChatInputCommandInteraction) {
+    if (!isOfficer(interaction.member as GuildMember)) {
+        await interaction.reply({ embeds: [errorEmbed('Only Club Managers can change the timer notice.')], flags: MessageFlags.Ephemeral });
+        return;
+    }
+    const panel = await prisma.timerPanel.findUnique({ where: { channelId: interaction.channelId } });
+    if (!panel) {
+        await interaction.reply({ embeds: [errorEmbed('There is no timer panel in this channel. Post one with `/timer panel` first.')], flags: MessageFlags.Ephemeral });
+        return;
+    }
+    const input = new TextInputBuilder()
+        .setCustomId('text')
+        .setLabel('Notice (shown under the panel)')
+        .setStyle(TextInputStyle.Paragraph)
+        .setMaxLength(NOTICE_MAX_LENGTH)
+        .setRequired(false)
+        .setPlaceholder('Leave empty to remove the notice.');
+    if (panel.notice) input.setValue(panel.notice);
+    await interaction.showModal(
+        new ModalBuilder().setCustomId(NOTICE_MODAL_ID).setTitle('Timer notice').addComponents(new ActionRowBuilder<TextInputBuilder>().addComponents(input)),
+    );
+}
+
+/** Saves the `/timer notice` form: edits the notice in place, posts it, or removes it. */
+export async function handleTimerNoticeModal(interaction: ModalSubmitInteraction) {
+    if (!interaction.inCachedGuild() || !interaction.channelId) return;
+    if (!isOfficer(interaction.member as GuildMember)) {
+        await interaction.reply({ embeds: [errorEmbed('Only Club Managers can change the timer notice.')], flags: MessageFlags.Ephemeral });
+        return;
+    }
+    await interaction.deferReply({ flags: MessageFlags.Ephemeral });
+    const result = await setPanelNotice(interaction.client, interaction.guild, interaction.channelId, interaction.fields.getTextInputValue('text'));
+    const reply = {
+        saved: successEmbed('Notice saved', 'It is under the panel and stays with it at the bottom. It never pings anyone.'),
+        removed: successEmbed('Notice removed', 'The panel has no notice now.'),
+        'no-panel': errorEmbed('There is no timer panel in this channel any more. Post one with `/timer panel`.'),
+        failed: errorEmbed('I could not post in this channel. Check that I can send messages here.'),
+    }[result];
+    await interaction.editReply({ embeds: [reply] });
 }
 
 /** Renders a trainer's statistics card. */
@@ -275,37 +372,50 @@ async function requireManager(interaction: ChatInputCommandInteraction): Promise
 
 /**
  * `/timer rewards`: sets the weekly role and the board's channel, or with no
- * options shows the setup, when the week ends, and the live top 3.
+ * options shows the setup, when the week ends, and the live top 10.
  */
 async function handleRewards(interaction: ChatInputCommandInteraction) {
     if (!(await requireManager(interaction))) return;
     const guild = interaction.guild!;
     const role = interaction.options.getRole('top_role');
+    const second = interaction.options.getRole('second_role');
+    const third = interaction.options.getRole('third_role');
+    const secondLove = interaction.options.getRole('second_love_role');
     const channel = interaction.options.getChannel('channel');
     const off = interaction.options.getBoolean('off') ?? false;
 
-    if (role) {
-        const problem = await roleProblem(guild, role.id);
+    for (const r of [role, second, third, secondLove]) {
+        if (!r) continue;
+        const problem = await roleProblem(guild, r.id);
         if (problem) {
             await interaction.reply({ embeds: [errorEmbed(problem)], flags: MessageFlags.Ephemeral });
             return;
         }
     }
-    const changed = off || role !== null || channel !== null;
+    const changed = off || role !== null || second !== null || third !== null || secondLove !== null || channel !== null;
     // The first setup awards last week at the next minute's check.
     const firstSetup = changed && !off && (await getTimerSettings(guild.id)) === null;
     const settings = off
-        ? await saveTimerSettings(guild.id, { topRoleId: null, announceChannelId: null })
+        ? await saveTimerSettings(guild.id, { topRoleId: null, secondRoleId: null, thirdRoleId: null, announceChannelId: null })
         : changed
-          ? await saveTimerSettings(guild.id, { ...(role ? { topRoleId: role.id } : {}), ...(channel ? { announceChannelId: channel.id } : {}) })
+          ? await saveTimerSettings(guild.id, {
+                ...(role ? { topRoleId: role.id } : {}),
+                ...(second ? { secondRoleId: second.id } : {}),
+                ...(third ? { thirdRoleId: third.id } : {}),
+                ...(secondLove ? { secondLoveRoleId: secondLove.id } : {}),
+                ...(channel ? { announceChannelId: channel.id } : {}),
+            })
           : await getTimerSettings(guild.id);
 
     const milestones = await getMilestoneRoles(guild.id);
-    const live = (await getBoard(guild.id, 'thisweek', TOP_PLACES)).rows;
+    const live = (await getBoard(guild.id, 'thisweek', AWARD_PLACES)).rows;
     const ends = Math.floor(nextWeekStart().getTime() / 1000);
     const lines = [
-        `Weekly top ${TOP_PLACES} role: ${settings?.topRoleId ? `<@&${settings.topRoleId}>` : 'not set'}`,
+        `Weekly role, ${placesLabel('top')}: ${settings?.topRoleId ? `<@&${settings.topRoleId}>` : 'not set'}`,
+        `Weekly role, ${placesLabel('second')}: ${settings?.secondRoleId ? `<@&${settings.secondRoleId}>` : 'not set (`second_role`)'}`,
+        `Weekly role, ${placesLabel('third')}: ${settings?.thirdRoleId ? `<@&${settings.thirdRoleId}>` : 'not set (`third_role`)'}`,
         `End-of-week board: ${settings?.announceChannelId ? `<#${settings.announceChannelId}>` : 'not posted'}`,
+        `Ramonu's Second Love: ${settings?.secondLoveRoleId ? `<@&${settings.secondLoveRoleId}>` : 'not set (`second_love_role`)'}`,
         `This week ends <t:${ends}:F> (<t:${ends}:R>); it is awarded about 15 minutes later.`,
         ...(firstSetup
             ? [
@@ -315,7 +425,7 @@ async function handleRewards(interaction: ChatInputCommandInteraction) {
               ]
             : []),
         '',
-        `Live top ${TOP_PLACES}: ${live.length > 0 ? live.map((r, i) => `${i + 1}. <@${r.discordUserId}> (${r.runs})`).join(' · ') : 'no runs yet this week'}`,
+        `Live top ${AWARD_PLACES}: ${live.length > 0 ? live.map((r, i) => `${i + 1}. <@${r.discordUserId}> (${r.runs})`).join(' · ') : 'no runs yet this week'}`,
         '',
         `Milestones: ${milestones.length > 0 ? milestones.map((m) => `${m.runs} runs → <@&${m.roleId}>`).join(' · ') : 'none yet (`/timer milestone add`)'}`,
     ];
@@ -352,7 +462,7 @@ async function handlePublish(interaction: ChatInputCommandInteraction) {
     }
     // Keep the timer panel below the results when they share a channel.
     await keepPanelAtBottom(interaction.client, guild, channelId).catch((e) => console.error('Timer panel repost failed:', e));
-    await interaction.editReply({ embeds: [successEmbed('Published', `Posted the final board for ${weekLabel(week)} in <#${channelId}>${ping ? ', pinging the top 3' : ''}.`)] });
+    await interaction.editReply({ embeds: [successEmbed('Published', `Posted the final board for ${weekLabel(week)} in <#${channelId}>${ping ? `, pinging the top ${AWARD_PLACES}` : ''}.`)] });
 }
 
 /** The guild's milestones as one line: "50 → @Veteran · 150 → @Ace". */
@@ -455,27 +565,93 @@ export async function handleTimerButton(interaction: ButtonInteraction) {
 
     const guildId = interaction.guildId!;
 
+    // A setting flipped on the Settings screen: redraw it in place.
+    if (interaction.customId.startsWith(SETTINGS_PREFIX)) {
+        const settings = await toggleSetting(guildId, interaction.user.id, interaction.customId.slice(SETTINGS_PREFIX.length));
+        await interaction.update(settingsView(settings));
+        return;
+    }
+
+    // The Boosts view's On/Off: flip it and redraw the view in place.
+    if (interaction.customId === BOOSTS_TOGGLE_ID) {
+        await toggleSetting(guildId, interaction.user.id, 'boosts');
+        await interaction.update(await boostsView(guildId, interaction.user.id));
+        return;
+    }
+
+    // Fortune (Fuku-chan's Fortune Tent): today's omikuji, only to the trainer.
+    // The Boosts view redraws with "Drawn today"; a forged press without the
+    // tent changes nothing, and a second press shows today's draw again.
+    if (interaction.customId === FORTUNE_BUTTON_ID) {
+        const result = await drawFortune(guildId, interaction.user.id);
+        await interaction.update(await boostsView(guildId, interaction.user.id));
+        if (result) await interaction.followUp(fortuneBox(result.draw, interaction.user.id));
+        return;
+    }
+
+    // Back/Next in a Specials list: the trainer's own (`mine`), or the
+    // server's (`all`, Club Managers only, as for /timer specials).
+    if (interaction.customId.startsWith(SPECIALS_PAGE_PREFIX)) {
+        const [mode, page] = interaction.customId.slice(SPECIALS_PAGE_PREFIX.length).split(':');
+        if (mode === 'all') {
+            if (!isOfficer(interaction.member as GuildMember)) {
+                await interaction.reply({ content: 'Only Club Managers can see the whole server\'s specials.', flags: MessageFlags.Ephemeral });
+                return;
+            }
+            await interaction.update({ ...(await serverSpecialsView(guildId, Number(page))), allowedMentions: { parse: [] } });
+        } else {
+            await interaction.update({ ...(await mySpecialsView(guildId, interaction.user.id, Number(page))), allowedMentions: { parse: [] } });
+        }
+        return;
+    }
+
+    // A set's On/Off on the trainer's own Specials page. A locked set's
+    // button is disabled; a forged press on one changes nothing.
+    if (interaction.customId.startsWith(SPECIALS_SET_PREFIX)) {
+        const setId = interaction.customId.slice(SPECIALS_SET_PREFIX.length);
+        if (!(await lockedSetsFor(guildId, interaction.user.id)).includes(setId)) await toggleSetting(guildId, interaction.user.id, `set:${setId}`);
+        await interaction.update({ ...(await mySpecialsView(guildId, interaction.user.id, pageOfSet(setId))), allowedMentions: { parse: [] } });
+        return;
+    }
+
     switch (interaction.customId) {
+        case BUTTON_SETTINGS: {
+            await interaction.reply({ ...settingsView(await getUserSettings(guildId, interaction.user.id)), flags: MessageFlags.Ephemeral });
+            break;
+        }
+
+        case BUTTON_BOOSTS: {
+            await interaction.reply({ ...(await boostsView(guildId, interaction.user.id)), flags: MessageFlags.Ephemeral });
+            break;
+        }
+
         case BUTTON_SPECIALS: {
             // The same hidden list as /timer specials: your own finds only.
-            const tally = await rareTally(guildId, interaction.user.id);
-            await interaction.reply({ embeds: [raresEmbed(tally, true)], allowedMentions: { parse: [] }, flags: MessageFlags.Ephemeral });
+            await interaction.reply({ ...(await mySpecialsView(guildId, interaction.user.id, SPECIALS_FIRST_PAGE)), allowedMentions: { parse: [] }, flags: MessageFlags.Ephemeral });
             break;
         }
 
         case BUTTON_START: {
+            const settings = await getUserSettings(guildId, interaction.user.id);
+            const minutes = runMinutes(settings);
             const { timer, wasReset } = await startTimer(
                 guildId,
                 interaction.channelId,
                 interaction.message.id,
                 interaction.user.id,
+                minutes,
+                settings.earlyRiser,
             );
 
             const endsAt = `<t:${Math.floor(timer.expiresAt.getTime() / 1000)}:R>`;
+            const early =
+                !wasReset && timer.earlyStart && settings.boosts
+                    ? `\n**Early Start!** +${EARLY_START.chance * 100}% on this run!`
+                    : '';
             await interaction.reply({
                 content: wasReset
-                    ? `Timer reset. Your ${TRAINING_MINUTES}-minute run now ends ${endsAt}.`
-                    : `Timer started. Your ${TRAINING_MINUTES}-minute run ends ${endsAt}.`,
+                    ? `Timer reset. Your ${minutes}-minute run now ends ${endsAt}.`
+                    : `Timer started. Your ${minutes}-minute run ends ${endsAt}.${early}`,
                 flags: MessageFlags.Ephemeral,
             });
             await refreshFromInteraction(interaction, guildId);
@@ -511,10 +687,21 @@ export async function handleTimerButton(interaction: ButtonInteraction) {
         }
 
         case BUTTON_LEADERBOARD: {
+            // This week is on the live board above the panel already, so the
+            // button shows what it does not: last week's final standings, all
+            // time, and the specials board.
             await interaction.deferReply({ flags: MessageFlags.Ephemeral });
-            const buffer = await renderBoardFor(interaction.guild!, 'thisweek');
+            const [lastWeek, allTime, specials] = await Promise.all([
+                renderBoardFor(interaction.guild!, 'lastweek'),
+                renderBoardFor(interaction.guild!, 'all'),
+                renderSpecialsBoardFor(interaction.guild!),
+            ]);
             await interaction.editReply({
-                files: [new AttachmentBuilder(buffer, { name: 'training-leaderboard.png' })],
+                files: [
+                    new AttachmentBuilder(lastWeek, { name: 'training-last-week.png' }),
+                    new AttachmentBuilder(allTime, { name: 'training-all-time.png' }),
+                    new AttachmentBuilder(specials, { name: 'specials-leaderboard.png' }),
+                ],
             });
             break;
         }
@@ -525,4 +712,22 @@ export async function handleTimerButton(interaction: ButtonInteraction) {
 async function refreshFromInteraction(interaction: ButtonInteraction, guildId: string) {
     const [timers, context] = await Promise.all([listActiveTimers(guildId), getPanelContext(guildId)]);
     await refreshPanel(interaction.client, interaction.channelId, interaction.message.id, timers, context);
+}
+
+/** True for the "Read a special" menu under a trainer's Specials list. */
+export function isSpecialReadMenu(customId: string): boolean {
+    return customId === READ_MENU_ID;
+}
+
+/** Shows the chosen special in full, only to the trainer, if they unlocked it. */
+export async function handleSpecialRead(interaction: StringSelectMenuInteraction) {
+    if (!interaction.inGuild()) return;
+    const special = await readSpecial(interaction.guildId, interaction.user.id, interaction.values[0] ?? '');
+    if (!special) {
+        await interaction.reply({ content: 'You have not unlocked that special yet.', allowedMentions: { parse: [] }, flags: MessageFlags.Ephemeral });
+        return;
+    }
+    // The same box as the ping: name, line, subtext, media and credit if any.
+    const box = pingBox({ heading: special.name, text: special.text, mediaPath: special.media, credit: special.credit });
+    await interaction.reply({ ...box, allowedMentions: { parse: [] }, flags: box.flags | MessageFlags.Ephemeral });
 }

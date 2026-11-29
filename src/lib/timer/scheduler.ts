@@ -9,12 +9,18 @@ import {
     scheduleNotificationDeletion,
     type CompletionSummary,
 } from './service';
+import { prisma } from '../../db/prisma';
 import { refreshPanel } from './panel';
-import { awardMilestone, getTimerSettings, runWeeklyAwards, type WeeklyAward } from './rewards';
+import { awardMilestone, getTimerSettings, grantSecondLove, runWeeklyAwards, type WeeklyAward } from './rewards';
 import { weekResultsPost } from './boardImage';
-import { isRareOpener, recordRareOpener } from './rares';
-import { pickOpener } from './openers';
-import { currentPanelMessageId, flushLiveBoards, keepPanelAtBottom, markAllLiveBoardsDirty, markLiveBoardsDirty } from './livePanel';
+import { applyOutcome, chooseOpener, wakeForNewLines, completionNotice, endBoostsHitBy, tickGuarantee, grantBoost, trainerPool, isRareOpener, lockedSetsFor, outcomeState, recentCommons, recordRareOpener, rememberCommon, spendBoosts } from './rares';
+import { extraChances, fortuneBaseAdjust } from './boosts';
+import { tentUnlockNotice } from './fortune';
+import { nextForcedPing } from './forced';
+import { commonsFor, fillOpener, outcomeLines, pickOpener, rarePoolFor, rollOutcome, setsUnlockedBy, specialByText, specialCredit, specialMediaPath, type RolledOutcome } from './openers';
+import { pingBox } from './pingBox';
+import { getUserSettings, pingMinutes } from './userSettings';
+import { checkAllStickies, currentPanelMessageId, postRoleWinNotice, postScheduledNotices, flushLiveBoards, keepPanelAtBottom, markAllLiveBoardsDirty, markLiveBoardsDirty, noteChannelActivity } from './livePanel';
 
 /**
  * Drives timer expiry and notification cleanup.
@@ -42,23 +48,27 @@ const LATE_DELIVERY_THRESHOLD_S = 120;
 const AWARD_CHECK_MS = 60_000;
 
 export { PING_OPENERS, RARE_PING_OPENERS, RARE_OPENER_CHANCE, pickOpener } from './openers';
+export { extraChances } from './boosts';
 
 /**
- * Builds the message body for an expiry ping: an opener (a rare one 4% of
- * the time), then a bold-led line for each thing worth celebrating
- * (the run's number, a streak, a new milestone role). `milestoneRoleId` is
- * a role the run just earned; it is mentioned but, with only the user
- * allowed to be pinged, does not notify the role. `random` is injectable
- * for tests.
+ * The bold-led lines under an expiry ping's opener, one for each thing worth
+ * celebrating: a special set it unlocked, a late delivery, the run's number,
+ * a streak, a new milestone role. `milestoneRoleId` is a role the run just
+ * earned; it is mentioned but, with only the user allowed to be pinged, does
+ * not notify the role. `unlockedSets` are the names of sets this ping's
+ * special just unlocked.
  */
-export function buildPingContent(
-    discordUserId: string,
+export function pingExtraLines(
     summary: CompletionSummary,
     lagSeconds: number,
     milestoneRoleId: string | null = null,
-    random: () => number = Math.random,
-): string {
-    const lines = [pickOpener(random()).replace('{user}', `<@${discordUserId}>`)];
+    unlockedSets: readonly string[] = [],
+    notices: readonly string[] = [],
+): string[] {
+    const lines: string[] = [];
+    for (const name of unlockedSets) lines.push(`**Congrats!** ${name} unlocked!`);
+    // A set completed by this ping (auto-off; see `completionNotice`).
+    lines.push(...notices);
 
     if (lagSeconds > LATE_DELIVERY_THRESHOLD_S) {
         const minutes = Math.round(lagSeconds / 60);
@@ -78,8 +88,35 @@ export function buildPingContent(
         lines.push(`**Persistence!** **${summary.currentStreakDays} days** straight! Keep it going!`);
     }
     if (milestoneRoleId) lines.push(`**Promotion!** **${summary.totalRuns} runs** reached, and <@&${milestoneRoleId}> is yours!`);
+    return lines;
+}
 
-    return lines.join('\n');
+/**
+ * The whole expiry ping as text: the opener (a rare one 6% of the time),
+ * then `pingExtraLines`. The ping itself posts as a box (`pingBox`); this
+ * text form is what the tests read. `random` is injectable for tests.
+ */
+export function buildPingContent(
+    discordUserId: string,
+    summary: CompletionSummary,
+    lagSeconds: number,
+    milestoneRoleId: string | null = null,
+    random: () => number = Math.random,
+    opener?: string,
+    unlockedSets: readonly string[] = [],
+): string {
+    const filled = fillOpener(opener ?? pickOpener(random()), discordUserId);
+    return [filled, ...pingExtraLines(summary, lagSeconds, milestoneRoleId, unlockedSets)].join('\n');
+}
+
+/**
+ * A ping's main text: the filled opener, then what its outcome adds (its
+ * footer, or a forced success's paragraph and role footer). The channel ping
+ * and its DM copy both use this one text, so they show the same outcome.
+ */
+export function pingText(opener: string, discordUserId: string, rolled: RolledOutcome | null = null, role: { roleId: string; had: boolean } | null = null): string {
+    const added = rolled ? outcomeLines(rolled, discordUserId, role) : '';
+    return [fillOpener(opener, discordUserId), ...(added ? [added] : [])].join('\n');
 }
 
 /** A guild the bot is in, from the cache or Discord; null when it is not. */
@@ -137,15 +174,89 @@ async function processExpiredTimers(client: Client): Promise<void> {
 
             const channel = await client.channels.fetch(timer.channelId);
             if (channel?.isTextBased() && 'send' in channel) {
-                // One draw picks the opener, so the line posted is the one recorded.
-                const draw = Math.random();
-                const message = await channel.send({
-                    content: buildPingContent(timer.discordUserId, summary, lagSeconds, milestoneRoleId, () => draw),
-                    allowedMentions: { users: [timer.discordUserId] },
-                });
-                await scheduleNotificationDeletion(timer.channelId, message.id);
-                const opener = pickOpener(draw);
-                if (isRareOpener(opener)) await recordRareOpener(timer.guildId, timer.discordUserId, opener);
+                // The opener is picked once, from the sets the trainer has on,
+                // so the line posted is the one recorded.
+                // A set auto-off turned off wakes (resting) when it gains a line they have not found.
+                await wakeForNewLines(timer.guildId, timer.discordUserId).catch((e) => console.warn('Timer: waking sets failed:', e));
+                const settings = await getUserSettings(timer.guildId, timer.discordUserId);
+                const lockedSets = await lockedSetsFor(timer.guildId, timer.discordUserId);
+                // Specials that wait on others (Special.after) stay out of the pool and the boosts until then.
+                const pool = await trainerPool(timer.guildId, timer.discordUserId, rarePoolFor(settings.disabledSets, lockedSets));
+                const extras = await Promise.all(
+                    (await extraChances(timer.guildId, timer.discordUserId, settings, lockedSets, timer.earlyStart, pool)).map(async (e) => ({
+                        ...e,
+                        pool: await trainerPool(timer.guildId, timer.discordUserId, e.pool),
+                    })),
+                );
+                // Reminder lines don't repeat within 4 pings in a row (see COMMON_NO_REPEAT).
+                const commons = commonsFor(await recentCommons(timer.guildId, timer.discordUserId));
+                // Forced pings (forced.ts): a guaranteed special (a lesson, a guest, a rig),
+                // then the tent's intro. The highest priority due fires; the rest wait.
+                const state = await outcomeState(timer.guildId, timer.discordUserId);
+                const forced = await nextForcedPing({ guildId: timer.guildId, discordUserId: timer.discordUserId, state, lockedSets, now });
+                const guaranteed = forced?.opener;
+                // A forced scene (no special): the tent's intro.
+                const intro = forced !== null && forced.opener === undefined;
+                // A Fortune Tent curse lowers the base for the day, Boosts on or off.
+                const baseAdjust = await fortuneBaseAdjust(timer.guildId, timer.discordUserId, now);
+                const opener = intro ? '' : await chooseOpener(timer.guildId, timer.discordUserId, Math.random(), pool, extras, commons, guaranteed, baseAdjust);
+                // A special with outcomes rolls one, once; a forced success gives its role first, so the footer can say so.
+                const special = intro ? undefined : specialByText(opener);
+                const rolled = special ? rollOutcome(special, Math.random(), state.losingStreak) : null;
+                // The server's first Second Love also sets its win notice under every panel (ROLE_WIN_NOTICES).
+                const firstLove = rolled?.forced ? !(await prisma.timerSecondLove.findUnique({ where: { guildId: timer.guildId } })) : false;
+                const loveGuild = rolled?.forced ? await guildOf(client, timer.guildId) : null;
+                const role = rolled?.forced ? await grantSecondLove(loveGuild, timer.guildId, timer.discordUserId) : null;
+                if (firstLove && loveGuild) {
+                    const loveRoleId = (await getTimerSettings(timer.guildId).catch(() => null))?.secondLoveRoleId ?? null;
+                    await postRoleWinNotice(client, loveGuild, 'second-love', { roleId: loveRoleId, winnerId: timer.discordUserId }).catch((e) =>
+                        console.warn(`Ramonu's Second Love: the win notice failed for ${timer.guildId}:`, e instanceof Error ? e.message : e),
+                    );
+                }
+                const text = intro ? forced!.text! : pingText(opener, timer.discordUserId, rolled, role);
+                // The first time a trainer gets a set's prerequisite, the ping says the set opened.
+                const unlocked = setsUnlockedBy(opener, lockedSets).map((s) => s.name);
+                // Completing a set rests it (or turns it off), said on this ping; saved after the find.
+                const completion = isRareOpener(opener) ? await completionNotice(timer.guildId, timer.discordUserId, opener) : null;
+                // Both Matikanes found (from the tent's opening): the ping says the tent opened.
+                const tent = await tentUnlockNotice(timer.guildId, timer.discordUserId, opener, now);
+                // Every ping posts as one Components V2 box: line, subtext, the
+                // media and its credit when the line has them, then the extras.
+                const payload = () =>
+                    pingBox({
+                        text,
+                        mediaPath: specialMediaPath(opener),
+                        credit: specialCredit(opener),
+                        extraLines: pingExtraLines(summary, lagSeconds, milestoneRoleId, unlocked, [...(tent ? [tent.line] : []), ...(completion ? [completion.line] : [])]),
+                    });
+                const message = await channel.send({ ...payload(), allowedMentions: { users: [timer.discordUserId] } });
+                await scheduleNotificationDeletion(timer.channelId, message.id, pingMinutes(settings));
+                // Boosts tick down only while on (off pauses them). A boost
+                // this ping grants starts after it, with its full count. The
+                // tent's intro ping rolls nothing, so it spends nothing either.
+                if (settings.boosts && !intro) await spendBoosts(timer.guildId, timer.discordUserId);
+                // A scheduled guarantee (Ramonu's lesson) counts down one run on every other ping.
+                await tickGuarantee(timer.guildId, timer.discordUserId, opener);
+                await tent?.record();
+                await forced?.shown?.();
+                if (intro) {
+                    // A scene: no find, no common line to remember.
+                } else if (!isRareOpener(opener)) await rememberCommon(timer.guildId, timer.discordUserId, opener);
+                if (isRareOpener(opener)) {
+                    await recordRareOpener(timer.guildId, timer.discordUserId, opener);
+                    await completion?.record();
+                    await grantBoost(timer.guildId, timer.discordUserId, opener);
+                    // One-time boosts on this special end; then its outcome applies (boost, streak, guarantee).
+                    await endBoostsHitBy(timer.guildId, timer.discordUserId, opener);
+                    await applyOutcome(timer.guildId, timer.discordUserId, opener, rolled);
+                }
+                if (settings.dmPing) {
+                    // A copy in their DMs; it pings nobody else and is not deleted.
+                    await client.users
+                        .fetch(timer.discordUserId)
+                        .then((user) => user.send({ ...payload(), allowedMentions: { parse: [] } }))
+                        .catch((e) => console.warn(`Timer DM to ${timer.discordUserId} failed (DMs closed?):`, e instanceof Error ? e.message : e));
+                }
             }
 
             // The channel's current panel, which may have been reposted since
@@ -174,6 +285,8 @@ async function processExpiredTimers(client: Client): Promise<void> {
 /** Removes expiry pings that have outlived their display time. */
 async function processExpiredNotifications(client: Client): Promise<void> {
     const due = await claimExpiredNotifications(new Date());
+    if (due.length === 0) return;
+    const stickies = new Set((await prisma.timerPanel.findMany({ select: { channelId: true } })).map((p) => p.channelId));
 
     for (const notification of due) {
         try {
@@ -184,6 +297,8 @@ async function processExpiredNotifications(client: Client): Promise<void> {
             // Already deleted by a moderator, or the channel is gone. The row is
             // claimed either way, so this never retries forever.
         }
+        // A sticky that waited for this ping (stickyAction 'wait') may move now.
+        if (stickies.has(notification.channelId)) noteChannelActivity(client, notification.channelId);
     }
 }
 
@@ -213,6 +328,8 @@ export function startScheduler(client: Client): () => void {
             if (Date.now() - lastAwardCheck >= AWARD_CHECK_MS) {
                 lastAwardCheck = Date.now();
                 await processWeeklyAwards(client);
+                // Notices scheduled for after the week's results (e.g. Monday 00:01 JST).
+                await postScheduledNotices(client).catch((e) => console.error('Timer scheduled notices failed:', e));
             }
             // A new day: every live board's "today" starts over.
             const today = dayKey(new Date());
@@ -229,6 +346,8 @@ export function startScheduler(client: Client): () => void {
     };
 
     void tick();
+    // Posts made while the bot was offline may sit under a sticky.
+    void checkAllStickies(client).catch((e) => console.error('Timer sticky check failed:', e));
     const handle = setInterval(() => void tick(), TICK_INTERVAL_MS);
     return () => clearInterval(handle);
 }
