@@ -6,6 +6,27 @@ Newest first. Each entry records what changed and, more importantly, why.
 
 
 
+## 2026-11-29 — Almond Eye and Bouquetd'or: fuller scenes, their chibis
+
+Fwoxie: Bouquet still looked empty; Almond Eye needed more ("why not find
+and use JP Cup date"). Then sent each one's chibis.
+
+- **Almond Eye**: the big screen now reads "JAPAN CUP · 2018.11.25 /
+  2:20.6 REC" (race date from umamusu.wiki's IRL page). Added four
+  searchlights from the stands (blue, reddening with mood), a packed
+  grandstand of phone lights, and her fans at the rail (`seatedAudience`
+  with the `mambo-crowd` chibis) holding `ALMOND_SIGNS`: ALMOND EYE!,
+  アーモンドアイ!, 九冠!, QUEEN ★9, アイ!, JAPAN CUP!. Stars are bigger.
+- **Curren Bouquetd'or**: trees beyond the hedge, a glasshouse with
+  plants, a stone path up to the cards under a climbing-rose arch,
+  butterflies, a watering can by the stall.
+- Chibis (shrunk with `scripts/shrink_chibis.py`): Almond Eye smiling when
+  calm, pouting when uneasy, blank-eyed shock at worst; Bouquet with an
+  open smile when calm, a soft smile when uneasy, a pout at worst.
+- Both themes are still hidden from the menu.
+
+---
+
 ## 2026-11-29 — Almond Eye and Curren Bouquetd'or backgrounds; Dream Journey removed
 
 Fwoxie: design Almond Eye and Curren Bouquetd'or (replacing Dream Journey),

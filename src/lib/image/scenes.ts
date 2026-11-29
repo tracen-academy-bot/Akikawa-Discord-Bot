@@ -255,7 +255,7 @@ export async function withScene(
     else if (scene === 'stillinlove') moonlight = drawStillInLove(ctx, w, h, hero, await stillInLovePose(mood), mood, race, await stillInLoveArt());
     else if (scene === 'mambo') drawMambo(ctx, w, h, hero, await mamboPose(mood), mood, race, await sceneArtFolder('mambo-crowd'));
     else if (scene === 'nature') drawNature(ctx, w, h, hero, await naturePose(mood), mood, race, await sceneArtFolder('mambo-crowd'));
-    else if (scene === 'almond') drawAlmond(ctx, w, h, hero, await moodPose('almond', mood), mood, race);
+    else if (scene === 'almond') drawAlmond(ctx, w, h, hero, await moodPose('almond', mood), mood, race, await sceneArtFolder('mambo-crowd'));
     else if (scene === 'bouquet') drawBouquet(ctx, w, h, hero, await moodPose('bouquet', mood), mood, race);
     else drawOguri(ctx, w, h, hero, await sceneArt(scene), await sceneArt(`${scene}-run`), race, await foodArt());
     ctx.drawImage(report, offsetX, offsetY, reportW, reportH);
@@ -3807,11 +3807,22 @@ function cucumber(ctx: SKRSContext2D, x: number, y: number, s: number) {
     ctx.restore();
 }
 
+/** Signs her fans hold up: her name, her nine crowns, her nickname. */
+const ALMOND_SIGNS: readonly [string, string, string][] = [
+    ['ALMOND EYE!', '#69a9e9', '#ffffff'],
+    ['アーモンドアイ!', '#ffffff', '#cc3300'],
+    ['九冠!', '#cc3300', '#ffffff'],
+    ['QUEEN ★9', '#ffd23a', '#1b2a4a'],
+    ['アイ!', '#ffffff', '#3f78b8'],
+    ['JAPAN CUP!', '#1b2a4a', '#ffd23a'],
+];
+
 /**
  * Almond Eye at Tokyo racecourse by night, the Japan Cup's finish: "Peerless
- * Eyes". A night sky, the grandstand with the big screen showing her 2018
- * record, 2:20.6, the turf down the whole image, the white rail and the
- * finish post.
+ * Eyes". A night sky with searchlights, a packed grandstand of phone
+ * lights, the big screen with the race and her record (Japan Cup,
+ * 2018-11-25, 2:20.6), her fans at the rail with signs, the turf down the
+ * whole image, the white rail and the finish post.
  *
  * The rank band is her nine crowns: nine stars arched across the sky (the
  * nine stars in her eyes, one per G1), lit gold up to the club's place and
@@ -3822,7 +3833,7 @@ function cucumber(ctx: SKRSContext2D, x: number, y: number, s: number) {
  * the screen turns red, and her lines harden: "Even a legend. We'll win." /
  * "…I hate losing. Again." / "We go again. Until we win."
  */
-function drawAlmond(ctx: SKRSContext2D, w: number, h: number, hero: number, art: Image | null, mood: number, race: SceneRace | null) {
+function drawAlmond(ctx: SKRSContext2D, w: number, h: number, hero: number, art: Image | null, mood: number, race: SceneRace | null, crowdArt: Image[] = []) {
     const floor = hero - 10;
     const wide = w > 1200;
     const horizon = Math.round(hero * 0.6);
@@ -3837,6 +3848,28 @@ function drawAlmond(ctx: SKRSContext2D, w: number, h: number, hero: number, art:
         ctx.fillStyle = `rgba(235, 244, 255, ${0.25 + dust() * 0.55})`;
         ctx.fillRect(dust() * w, dust() * horizon * 0.85, 1.2, 1.2);
     }
+    // Searchlights sweeping up from the stands, in her blue (red as she turns).
+    ctx.save();
+    ctx.globalCompositeOperation = 'screen';
+    for (const [fx, angle] of [[0.2, -0.35], [0.4, 0.2], [0.78, -0.15], [0.92, 0.3]] as const) {
+        const bx = w * fx;
+        const by = horizon - 30;
+        const len = horizon * 1.4;
+        const tx = bx + Math.sin(angle) * len;
+        const ty = by - Math.cos(angle) * len;
+        const beam = ctx.createLinearGradient(bx, by, tx, ty);
+        beam.addColorStop(0, rgba(mix('#9fd0ff', '#ff6b5e', mood), 0.28));
+        beam.addColorStop(1, rgba(mix('#9fd0ff', '#ff6b5e', mood), 0));
+        ctx.fillStyle = beam;
+        ctx.beginPath();
+        ctx.moveTo(bx - 3, by);
+        ctx.lineTo(tx - 26, ty);
+        ctx.lineTo(tx + 26, ty);
+        ctx.lineTo(bx + 3, by);
+        ctx.closePath();
+        ctx.fill();
+    }
+    ctx.restore();
 
     // The grandstand under a long roof in her blue, lit, with the big screen on it.
     ctx.fillStyle = mix('#1c2436', '#241418', mood * 0.6);
@@ -3851,11 +3884,17 @@ function drawAlmond(ctx: SKRSContext2D, w: number, h: number, hero: number, art:
     ctx.fill();
     ctx.fillStyle = '#cc3300';
     ctx.fillRect(w * 0.05, horizon - 34, w * 0.9, 2);
-    ctx.fillStyle = 'rgba(255, 236, 190, 0.55)';
+    // A packed house: phone lights twinkling in every tier.
     const win = seeded(31);
-    for (let x = w * 0.07; x < w * 0.93; x += 9) for (let r = 0; r < 3; r += 1) if (win() < 0.6) ctx.fillRect(x, horizon - 30 + r * 9, 5, 4);
+    for (let x = w * 0.07; x < w * 0.93; x += 4.5) {
+        for (let r = 0; r < 5; r += 1) {
+            if (win() < 0.45) continue;
+            ctx.fillStyle = win() < 0.2 ? 'rgba(255, 255, 255, 0.95)' : `rgba(${win() < 0.5 ? '159, 208, 255' : '255, 220, 160'}, ${0.35 + win() * 0.4})`;
+            ctx.fillRect(x, horizon - 31 + r * 6, 1.6, 1.6);
+        }
+    }
     const sw = wide ? 150 : 110;
-    bigScreen(ctx, w * (wide ? 0.62 : 0.6) - sw / 2, horizon - 64, sw, 40, 'JAPAN CUP · 2400m', '2:20.6', mood);
+    bigScreen(ctx, w * (wide ? 0.62 : 0.6) - sw / 2, horizon - 64, sw, 40, 'JAPAN CUP · 2018.11.25', '2:20.6 REC', mood);
 
     // Turf down the whole image, round the cards.
     const turf = ctx.createLinearGradient(0, horizon, 0, h);
@@ -3866,6 +3905,14 @@ function drawAlmond(ctx: SKRSContext2D, w: number, h: number, hero: number, art:
     ctx.fillRect(0, horizon + 2, w, h - horizon);
     ctx.fillStyle = 'rgba(255, 255, 255, 0.05)';
     for (let x = -50; x < w; x += 100) ctx.fillRect(x, horizon + 2, 50, hero - horizon);
+
+    // Her fans at the rail with their signs.
+    const x0c = SIDE + 26;
+    const x1c = w - SIDE - 26;
+    seatedAudience(ctx, x0c + 60, x1c - 60, [
+        { seat: horizon + 18, h: 32, gap: wide ? 22 : 21 },
+        { seat: horizon + 36, h: 40, gap: wide ? 27 : 26 },
+    ], [], dailyPick(crowdArt, 70), ALMOND_SIGNS);
 
     // The rail and the finish post.
     const railY = floor - 22;
@@ -3886,22 +3933,22 @@ function drawAlmond(ctx: SKRSContext2D, w: number, h: number, hero: number, art:
         const y = arc(x);
         const lit = race !== null && x <= herX + 2;
         if (lit) {
-            const halo = ctx.createRadialGradient(x, y, 0, x, y, 22);
+            const halo = ctx.createRadialGradient(x, y, 0, x, y, 26);
             halo.addColorStop(0, `rgba(255, 214, 90, ${0.55 - mood * 0.3})`);
             halo.addColorStop(1, 'rgba(255, 214, 90, 0)');
             ctx.fillStyle = halo;
             ctx.beginPath();
-            ctx.arc(x, y, 22, 0, Math.PI * 2);
+            ctx.arc(x, y, 26, 0, Math.PI * 2);
             ctx.fill();
-            starPath(ctx, x, y, 11);
+            starPath(ctx, x, y, 13);
             ctx.fillStyle = mix('#ffd23a', '#c9a24a', mood * 0.6);
             ctx.fill();
             ctx.strokeStyle = '#fff3c4';
             ctx.lineWidth = 1;
             ctx.stroke();
         } else {
-            starPath(ctx, x, y, 10);
-            ctx.strokeStyle = 'rgba(200, 220, 245, 0.45)';
+            starPath(ctx, x, y, 12);
+            ctx.strokeStyle = 'rgba(200, 220, 245, 0.5)';
             ctx.lineWidth = 1.2;
             ctx.stroke();
         }
@@ -4055,11 +4102,122 @@ function teaCup(ctx: SKRSContext2D, x: number, base: number) {
     steam(ctx, x - 2, base - 12, 12);
 }
 
+/** A garden arch of climbing roses over (x, base), `w` wide. */
+function roseArch(ctx: SKRSContext2D, x: number, base: number, w: number, hgt: number, wilt: number) {
+    ctx.strokeStyle = '#f4efe8';
+    ctx.lineWidth = 3.5;
+    ctx.beginPath();
+    ctx.moveTo(x - w / 2, base);
+    ctx.lineTo(x - w / 2, base - hgt + w / 2);
+    ctx.arc(x, base - hgt + w / 2, w / 2, Math.PI, 0);
+    ctx.lineTo(x + w / 2, base);
+    ctx.stroke();
+    const rand = seeded(Math.round(x));
+    for (let t = 0; t <= 1; t += 0.05) {
+        let px: number;
+        let py: number;
+        if (t < 0.33) {
+            px = x - w / 2;
+            py = base - (t / 0.33) * (hgt - w / 2);
+        } else if (t < 0.67) {
+            const a = Math.PI + ((t - 0.33) / 0.34) * Math.PI;
+            px = x + Math.cos(a) * (w / 2);
+            py = base - hgt + w / 2 + Math.sin(a) * (w / 2);
+        } else {
+            px = x + w / 2;
+            py = base - hgt + w / 2 + ((t - 0.67) / 0.33) * (hgt - w / 2);
+        }
+        ctx.fillStyle = '#4f8a42';
+        ctx.beginPath();
+        ctx.ellipse(px + (rand() - 0.5) * 6, py, 5, 3, rand() * 3, 0, Math.PI * 2);
+        ctx.fill();
+        if (rand() < 0.7) {
+            const rose: readonly [string, string] = rand() < 0.5 ? BOUQUET_FLOWERS[0]! : ['#e2566f', '#f6a7b5'];
+            flowerHead(ctx, px + (rand() - 0.5) * 7, py + (rand() - 0.5) * 5, 4.5, rose, wilt, Math.round(px * 7 + py));
+        }
+    }
+}
+
+/** A small glasshouse at (x, base): a white frame, panes catching the sun. */
+function glasshouse(ctx: SKRSContext2D, x: number, base: number, w: number, hgt: number) {
+    ctx.fillStyle = 'rgba(210, 236, 245, 0.8)';
+    ctx.beginPath();
+    ctx.moveTo(x, base);
+    ctx.lineTo(x, base - hgt * 0.6);
+    ctx.lineTo(x + w / 2, base - hgt);
+    ctx.lineTo(x + w, base - hgt * 0.6);
+    ctx.lineTo(x + w, base);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    for (let i = 1; i < 4; i += 1) {
+        ctx.beginPath();
+        ctx.moveTo(x + (w * i) / 4, base);
+        ctx.lineTo(x + (w * i) / 4, base - hgt * (0.6 + 0.4 * (1 - Math.abs(i - 2) / 2)));
+        ctx.stroke();
+    }
+    ctx.beginPath();
+    ctx.moveTo(x, base - hgt * 0.3);
+    ctx.lineTo(x + w, base - hgt * 0.3);
+    ctx.stroke();
+    // Green plants inside, and a glint on the glass.
+    ctx.fillStyle = 'rgba(79, 138, 66, 0.55)';
+    for (let i = 0; i < 5; i += 1) {
+        ctx.beginPath();
+        ctx.arc(x + w * (0.12 + i * 0.19), base - 4, 6, Math.PI, 0);
+        ctx.fill();
+    }
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.7)';
+    ctx.fillRect(x + w * 0.08, base - hgt * 0.55, w * 0.05, hgt * 0.2);
+}
+
+/** A butterfly at (x, y), `s` across, wings in `colour`. */
+function butterfly(ctx: SKRSContext2D, x: number, y: number, s: number, colour: string, tilt: number) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(tilt);
+    ctx.fillStyle = colour;
+    for (const side of [-1, 1]) {
+        ctx.beginPath();
+        ctx.ellipse(side * s * 0.5, -s * 0.2, s * 0.55, s * 0.4, side * 0.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.ellipse(side * s * 0.4, s * 0.35, s * 0.35, s * 0.28, -side * 0.4, 0, Math.PI * 2);
+        ctx.fill();
+    }
+    ctx.fillStyle = '#3a2a22';
+    ctx.fillRect(-0.8, -s * 0.5, 1.6, s);
+    ctx.restore();
+}
+
+/** A green watering can standing at (x, base). */
+function wateringCan(ctx: SKRSContext2D, x: number, base: number, s: number) {
+    ctx.fillStyle = '#5aa06a';
+    ctx.beginPath();
+    ctx.roundRect(x - s * 0.5, base - s * 0.8, s, s * 0.8, 3);
+    ctx.fill();
+    ctx.strokeStyle = '#5aa06a';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(x + s * 0.4, base - s * 0.5);
+    ctx.lineTo(x + s * 1.1, base - s * 1.0);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(x - s * 0.1, base - s * 0.85, s * 0.35, Math.PI, 0);
+    ctx.stroke();
+    ctx.fillStyle = '#3f7a50';
+    ctx.fillRect(x + s * 1.0, base - s * 1.12, s * 0.22, s * 0.22);
+}
+
 /**
  * Curren Bouquetd'or in a flower garden, always sunny ("the days traveled
  * with her mother are always sunny"): "A Brilliant Bouquet for You". A
- * clear sky, a flower stall with a striped awning in her colours, beds of
- * flowers, a tiara on a stool and her chamomile milk tea.
+ * clear sky over trees, a glasshouse, a flower stall with a striped awning
+ * in her colours, beds of flowers, a stone path under a rose arch,
+ * butterflies, a watering can, a tiara on a stool and her chamomile milk
+ * tea.
  *
  * The rank band is the bouquet she is making: a ribbon-bound garland of
  * flowers across the band, tied in up to the club's place, and past it tin
@@ -4086,7 +4244,8 @@ function drawBouquet(ctx: SKRSContext2D, w: number, h: number, hero: number, art
     const cl = seeded(212);
     for (let i = 0; i < (wide ? 4 : 3); i += 1) cloud(ctx, w * (0.25 + cl() * 0.7), 18 + cl() * horizon * 0.3, 18 + cl() * 10, cl);
 
-    // A hedge at the back, then the stall.
+    // Trees beyond the garden, then a hedge, then the stall.
+    for (let x = 20; x < w; x += 70 + ((x * 13) % 40)) tree(ctx, x, horizon - 12, 14 + ((x * 7) % 6));
     ctx.fillStyle = '#5e9a52';
     for (let x = -10; x < w + 20; x += 26) {
         ctx.beginPath();
@@ -4108,12 +4267,41 @@ function drawBouquet(ctx: SKRSContext2D, w: number, h: number, hero: number, art
     lawn.addColorStop(1, '#4f8a42');
     ctx.fillStyle = lawn;
     ctx.fillRect(0, horizon - 2, w, h - horizon + 2);
+    // A glasshouse on the left, and a stone path up to the cards.
+    glasshouse(ctx, w * 0.26, horizon + 4, wide ? 96 : 72, 50);
+    const pathX = w * (wide ? 0.47 : 0.46);
+    ctx.fillStyle = '#ddd2bf';
+    ctx.beginPath();
+    ctx.moveTo(pathX - 11, horizon + 4);
+    ctx.lineTo(pathX + 11, horizon + 4);
+    ctx.lineTo(pathX + 40, hero);
+    ctx.lineTo(pathX - 40, hero);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(150, 130, 110, 0.35)';
+    ctx.lineWidth = 1;
+    for (let y = horizon + 12, step = 6; y < hero; y += step, step += 1.5) {
+        const half = 11 + ((y - horizon - 4) / (hero - horizon - 4)) * 29;
+        ctx.beginPath();
+        ctx.moveTo(pathX - half, y);
+        ctx.lineTo(pathX + half, y);
+        ctx.stroke();
+    }
     // Flowerbeds along the back of the lawn.
     const bed = seeded(613);
     for (let x = 8; x < w; x += 9 + bed() * 10) {
         if (x > stallX0 - 6 && x < stallX1 + 6) continue;
+        if (Math.abs(x - pathX) < 16) continue;
         flowerHead(ctx, x, horizon + 4 + bed() * 6, 3 + bed() * 2, BOUQUET_FLOWERS[Math.floor(bed() * BOUQUET_FLOWERS.length)]!, wilt, 1000 + Math.floor(x));
     }
+    // The rose arch over the path, butterflies, a watering can by the stall.
+    roseArch(ctx, pathX, horizon + 8, 46, 70, wilt);
+    const flutter = seeded(88);
+    const wings = ['#f7d35a', '#f2a7bd', '#ffffff', '#9fd0ff'];
+    for (let i = 0; i < (wide ? 7 : 5); i += 1) {
+        butterfly(ctx, w * (0.08 + flutter() * 0.84), 30 + flutter() * (horizon - 10), 5 + flutter() * 2.5, wings[i % 4]!, (flutter() - 0.5) * 0.8);
+    }
+    wateringCan(ctx, stallX1 + 22, horizon + 30, 14);
     // By the stall: the tiara on its stool and her tea.
     tiaraStool(ctx, stallX0 - 34, horizon + 34);
     teaCup(ctx, stallX0 - 8, horizon + 30);
