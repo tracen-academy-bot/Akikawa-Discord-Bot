@@ -4,6 +4,38 @@ Newest first. Each entry records what changed and, more importantly, why.
 
 ---
 
+
+## 2026-11-29 — Nice Nature theme: cheer Nature at the track
+
+Fwoxie wanted Nice Nature in her Cheerleader outfit, not the normal one, and
+supplied a picture (cheer Nature, startled face, pom-pom in hand). The bar
+scene suited her usual outfit, not a cheerleader, so it is replaced.
+
+- `drawNature`: the track at dusk. Sky from orange dusk into night as she
+  turns, floodlight towers that light up, the grandstand, the seated
+  crowd from `mambo-crowd/` with her signs ("NATURE!", "ネイチャ!", "3RD IS
+  FINE!", "NATIE ♥"…; `seatedAudience` now takes its signs), a white
+  rail, and the crane garland across the top, folded up to the club's
+  place. She stands big at the club's place. Lines unchanged.
+- `nature.png` is her picture for every mood until calm/uneasy/worst
+  faces arrive. The bar-only helpers (lantern, oden pot, menu tags,
+  bottles, bowl, clippings, snowy window) are removed.
+- No longer hidden: Nice Nature is in the `/club reports` theme menu.
+  Dream Journey stays hidden.
+- Her pom-pom was cut out to replace Mambo's drawn ones, but part of it
+  sits behind her skirt; not used yet.
+- Then her faces (Fwoxie): `nature-calm.png` (happy, eyes closed),
+  `nature-uneasy.png` (deadpan), `nature-yandere.png` (pouting), and
+  `nature.png` now the bright smile as the fallback. The sky is a blue race
+  day like Mambo's ("try another w blue sky"): sun and clouds, greying as
+  she turns, floodlights coming on only past mood 0.3. Faces then
+  reordered (Fwoxie): calm is the shocked face ("Since when are we this
+  good?"), uneasy the happy closed-eyes one, worst the pout. Shown both
+  skies, Fwoxie chose the sunset: dusk into night with stars, floodlights
+  brightening as she turns.
+
+---
+
 ## 2026-11-28 — A Second Love win replaces the teaser
 
 - Bug (owner): after the reopen, a new first win added its paragraph under

@@ -526,7 +526,6 @@ export const PALETTES: Record<string, Palette> = {
     nature: {
         id: 'nature',
         label: 'Nice Nature',
-        hidden: true,
         origin: "Nice Nature's family bar after hours: dark wood, lantern light, her green and red, bronze for third.",
         light: false,
         frame: '#1a120d',
