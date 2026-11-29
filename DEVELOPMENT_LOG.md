@@ -5,6 +5,43 @@ Newest first. Each entry records what changed and, more importantly, why.
 ---
 
 
+
+## 2026-11-29 — Almond Eye and Curren Bouquetd'or backgrounds; Dream Journey removed
+
+Fwoxie: design Almond Eye and Curren Bouquetd'or (replacing Dream Journey),
+backgrounds first; their pictures come later. Both are hidden from the
+theme menu until then (`hidden: true`). Research: umamusu.wiki and GameTora
+for each, and the wiki's IRL pages. Neither lists a unique skill name or a
+catchphrase, so their lines are written to fit their profiles.
+
+- **Almond Eye** (`drawAlmond`, palette `almond`): Tokyo racecourse at
+  night, the Japan Cup finish. Grandstand under a roof in her blue with a
+  red-orange trim (image colours `#69A9E9`, `#CC3300`); the big screen shows
+  "JAPAN CUP · 2400m 2:20.6", her 2018 record (the two wiki pages disagree
+  on the winning margin, so it is not shown). Rank band: her nine crowns,
+  nine stars arched across the sky (the nine stars in her eyes, one per
+  G1), lit gold up to the club's place, outlines beyond, a shooting star at
+  the club's spot. Finish post, white rail, a cucumber on the rail (fans'
+  "Cucumber", 九冠 kyūkan). She hates losing, so her mood turns fierce:
+  stars dim, screen and sky redden; "Even a legend. We'll win." / "…I hate
+  losing. Again." / "We go again. Until we win." Palette: midnight cards.
+- **Curren Bouquetd'or** (`drawBouquet`, palette `bouquet`): a sunny
+  flower garden ("the days traveled with her mother are always sunny"),
+  a flower stall with an awning in her taupe (`#8E8180`, `#473D3C`), beds
+  of flowers, a flower tiara on a stool (she makes them for Kawakami
+  Princess) and chamomile milk tea. Rank band: the bouquet she is making,
+  flowers bound with a satin ribbon and bows up to the club's place, tin
+  buckets of loose stems beyond. Her mood wilts the flowers, never the
+  sky: "Let me make a bouquet for you." / "Um… it's okay. Really." / "I'll
+  arrange one for each of you… so please." Palette: warm taupe cards,
+  flower pink, and silver `#a3b6cc` for #2, her "Silver Collector" nod
+  (a paler silver failed the distinctness check against the text).
+- Pictures: `almond(-calm|-uneasy|-yandere).png`,
+  `bouquet(-calm|-uneasy|-yandere).png` (`moodPose`); without them the
+  scenes draw no character.
+- Dream Journey's scene, palette and helpers are removed.
+
+---
 ## 2026-11-29 — Nice Nature theme: cheer Nature at the track
 
 Fwoxie wanted Nice Nature in her Cheerleader outfit, not the normal one, and
