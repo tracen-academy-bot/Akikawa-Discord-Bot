@@ -3943,8 +3943,8 @@ function grandstand(ctx: SKRSContext2D, x0: number, x1: number, base: number, he
  * green and red up to the club's place, flat paper beyond. She stands big
  * at the club's place, the supporting cast cheering the club on.
  *
- * Her picture is `nature-calm/uneasy/yandere.png` by mood (happy, deadpan,
- * pouting), else `nature.png`. Her mood clouds the sky over and lights the
+ * Her picture is `nature-calm/uneasy/yandere.png` by mood (shocked at how
+ * well it's going, happy, pouting), else `nature.png`. Her mood clouds the sky over and lights the
  * towers: "Huh. Since when are we
  * this good?" when all is well, "Third's not bad… right?" in between, and
  * "Eat something first. Then we fight." at her worst.

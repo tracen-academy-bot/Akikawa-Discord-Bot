@@ -28,7 +28,9 @@ scene suited her usual outfit, not a cheerleader, so it is replaced.
   `nature-uneasy.png` (deadpan), `nature-yandere.png` (pouting), and
   `nature.png` now the bright smile as the fallback. The sky is a blue race
   day like Mambo's ("try another w blue sky"): sun and clouds, greying as
-  she turns, floodlights coming on only past mood 0.3.
+  she turns, floodlights coming on only past mood 0.3. Faces then
+  reordered (Fwoxie): calm is the shocked face ("Since when are we this
+  good?"), uneasy the happy closed-eyes one, worst the pout.
 
 ---
 
