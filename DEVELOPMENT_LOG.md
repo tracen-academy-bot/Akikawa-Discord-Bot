@@ -4,6 +4,28 @@ Newest first. Each entry records what changed and, more importantly, why.
 
 ---
 
+
+## 2026-11-29 — Nice Nature theme: cheer Nature at the track
+
+Fwoxie wanted Nice Nature in her Cheerleader outfit, not the normal one, and
+supplied a picture (cheer Nature, startled face, pom-pom in hand). The bar
+scene suited her usual outfit, not a cheerleader, so it is replaced.
+
+- `drawNature`: the track at dusk. Sky from orange dusk into night as she
+  turns, floodlight towers that light up, the grandstand, the seated
+  crowd from `mambo-crowd/` with her signs ("NATURE!", "ネイチャ!", "3RD IS
+  FINE!", "NATIE ♥"…; `seatedAudience` now takes its signs), a white
+  rail, and the crane garland across the top, folded up to the club's
+  place. She stands big at the club's place. Lines unchanged.
+- `nature.png` is her picture for every mood until calm/uneasy/worst
+  faces arrive. The bar-only helpers (lantern, oden pot, menu tags,
+  bottles, bowl, clippings, snowy window) are removed.
+- No longer hidden: Nice Nature is in the `/club reports` theme menu.
+  Dream Journey stays hidden.
+- Her pom-pom was cut out to replace Mambo's drawn ones, but part of it
+  sits behind her skirt; not used yet.
+
+---
 ## 2026-11-05 — Re-read open posts that were stored with no ID
 
 Zix's post opens with `647176684566`, yet it read "no ID yet". The row was
