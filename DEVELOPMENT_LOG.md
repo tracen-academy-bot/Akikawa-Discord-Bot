@@ -4,6 +4,19 @@ Newest first. Each entry records what changed and, more importantly, why.
 
 ---
 
+## 2026-11-28 — A Second Love win replaces the teaser
+
+- Bug (owner): after the reopen, a new first win added its paragraph under
+  the notice, but the pre-win teaser ("Show up and perform with Ramonu...")
+  stayed above it. `ROLE_WIN_REPLACES` names the paragraph a win replaces
+  (`RAMONU_TEASER`, now shared with the scheduled notices); without it the
+  win still goes under the notice.
+- Migration `20261128000000_second_love_notice_teaser` removes the teaser
+  from panels whose notice already has the win; they show it on their next
+  re-post.
+
+---
+
 ## 2026-11-25 — Set 4 says which Matikanes to find
 
 - Owner: Set 4's page, for a trainer without the tent, adds "Locked: find

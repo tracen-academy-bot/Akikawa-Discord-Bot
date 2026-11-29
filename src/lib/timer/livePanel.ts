@@ -130,6 +130,10 @@ export async function keepPanelAtBottom(client: Client, guild: Guild, channelId:
     if (await prisma.timerPanel.findUnique({ where: { channelId } })) await postPanelPair(client, guild, channelId);
 }
 
+/** Ramonu's Second Love before anyone has won it: the line a win replaces (owner, 2026-11-28). */
+export const RAMONU_TEASER =
+    '*"To offer a perfect and complete victory \u2013 that is the proof of my love."* Show up and perform with Ramonu, or be made to try again. After all, it\'s a special day at the Estate, and Ramonu accepts nothing less than perfection.';
+
 /**
  * Notices the bot sets under every panel by itself at a given time (owner,
  * 2026-11-15): each once per panel (`TimerPanel.noticeKey`), at `at` or,
@@ -145,7 +149,7 @@ export const SCHEDULED_NOTICES: readonly { key: string; at: Date; text: string }
             '#OnlineSensations is now up! Join Curren Chan as she ~~kidnaps~~ recruits you as her #FavoriteManager and gets on #SpecialCollabs with other umas!',
             'The Mejiros have formally extended an invitation to their esteemed Estate. Please arrive with haste.',
             '',
-            '*"To offer a perfect and complete victory \u2013 that is the proof of my love."* Show up and perform with Ramonu, or be made to try again. After all, it\'s a special day at the Estate, and Ramonu accepts nothing less than perfection.',
+            RAMONU_TEASER,
         ].join('\n'),
     },
     {
@@ -166,7 +170,7 @@ export const SCHEDULED_NOTICES: readonly { key: string; at: Date; text: string }
         text: [
             "**Fuku-chan's Fortune Tent is open!** Find both Matikanes in **Set 1.2: Lobby Loungers 2** to unlock it, then draw one omikuji a day from **Boosts**. Blessings raise your special chance for the day; curses lower it. Shiraoki-sama decides!",
             '',
-            '*"To offer a perfect and complete victory \u2013 that is the proof of my love."* Show up and perform with Ramonu, or be made to try again. After all, it\'s a special day at the Estate, and Ramonu accepts nothing less than perfection.',
+            RAMONU_TEASER,
         ].join('\n'),
     },
 ];
@@ -249,6 +253,9 @@ export function resolveNoticeMentions(guild: { roles?: { cache?: { has(id: strin
  * special roles is won there (owner, 2026-11-17). `{role}` becomes the role
  * mention, `{winner}` the winner's. One entry per special role.
  */
+/** For a role-win notice: the paragraph it replaces in the panel's notice, when there (else it is added under). */
+export const ROLE_WIN_REPLACES: Record<string, string> = { 'second-love': RAMONU_TEASER };
+
 export const ROLE_WIN_NOTICES: Record<string, string> = {
     // Added under the panel's current notice (owner, 2026-11-25), not in place of it.
     'second-love': "To Ramonu, she's always cared about the track. That's how she ended up recruiting you too. And yet, as her eyes waver for just a moment, trying to meet yours... you feel your heart swaying on the same beat. {role}",
@@ -261,8 +268,10 @@ export async function postRoleWinNotice(client: Client, guild: Guild, key: strin
     const text = template.replaceAll('{role}', fill.roleId ? `<@&${fill.roleId}>` : '').replaceAll('{winner}', `<@${fill.winnerId}>`).trim();
     let set = 0;
     for (const panel of await prisma.timerPanel.findMany({ where: { guildId: guild.id } })) {
-        // Added under what the panel already says (owner, 2026-11-25), so the week's notice stays.
-        const combined = panel.notice?.trim() ? `${panel.notice.trim()}\n\n${text}` : text;
+        // The win takes the teaser's place (owner, 2026-11-28); without one it goes under what the panel says.
+        const current = panel.notice?.trim() ?? '';
+        const replaces = ROLE_WIN_REPLACES[key];
+        const combined = replaces && current.includes(replaces) ? current.replace(replaces, text) : current ? `${current}\n\n${text}` : text;
         const result = await setPanelNotice(client, guild, panel.channelId, combined).catch((e) => {
             console.error(`Timer role-win notice ${key} failed in ${panel.channelId}:`, e instanceof Error ? e.message : e);
             return 'failed' as const;
