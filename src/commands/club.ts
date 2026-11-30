@@ -19,7 +19,7 @@ import {
 import { prisma } from '../db/prisma';
 import { canManageClubStats, isOfficer } from "../lib/permissions";
 import { guildClubs, listToStore, matchedStaffRoleIds, staffRolesOf, type LinkableGuild, type Links } from '../lib/clubLinks';
-import { autoCompleteClubName } from "../lib/clubAutocomplete";
+import { ALL_CLUBS, autoCompleteClubName } from "../lib/clubAutocomplete";
 import { successEmbed, errorEmbed, infoEmbed } from "../lib/embeds";
 import { renderClubList, type ClubSummary } from "../lib/image/renderClubList";
 import { renderClubView } from "../lib/image/renderClubView";
@@ -196,8 +196,7 @@ export const data = new SlashCommandBuilder()
         sub
             .setName('trend')
             .setDescription('The T30 to T3000 cutoff points this month, day by day.')
-            .addStringOption((opt) => opt.setName('club').setDescription('Show how far this club is from each cutoff').setAutocomplete(true))
-            .addBooleanOption((opt) => opt.setName('all_clubs').setDescription("Show every tracked club's distance from each cutoff"))
+            .addStringOption((opt) => opt.setName('club').setDescription('Show how far this club, or all clubs, is from each cutoff').setAutocomplete(true))
     )
 
     .addSubcommandGroup((group) =>
@@ -238,7 +237,7 @@ export const data = new SlashCommandBuilder()
 
 export async function autocomplete(interaction: AutocompleteInteraction) {
     const focused = interaction.options.getFocused(true);
-    if (focused.name === 'club') await autoCompleteClubName(interaction);
+    if (focused.name === 'club') await autoCompleteClubName(interaction, interaction.options.getSubcommand(false) === 'trend');
 }
 
 // ================================================================================
@@ -1064,8 +1063,10 @@ const QUOTA_FROM_MONTH = 'month';
  * far a named club, or every tracked club, is from each. Anyone may run it.
  */
 async function handleTrend(interaction: ChatInputCommandInteraction) {
-    const all = interaction.options.getBoolean('all_clubs') ?? false;
-    const named = all ? null : interaction.options.getString('club');
+    const value = interaction.options.getString('club');
+    // "All clubs" from the list, or typed as "all" (or "all clubs") without picking.
+    const all = value !== null && [ALL_CLUBS, 'all', 'all clubs'].includes(value.trim().toLowerCase());
+    const named = all ? null : value;
     const club = named ? await findClubOrReply(interaction, named) : null;
     if (named && !club) return;
     await interaction.deferReply();
