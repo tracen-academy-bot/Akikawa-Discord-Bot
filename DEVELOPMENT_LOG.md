@@ -37,6 +37,22 @@ days for now".
   - points that fell, which monthly points never do: a data problem.
   A cutoff flagged on the latest day gets a red "!" in the table. The
   thresholds are a first guess, to tune on real history.
+- **Validation** (this container, 2026-11-30). The full-ranking rebuild
+  (depth 650) against uma.moe's exact points:
+  - November 28: T30 −0.13%, T100 +0.05%, T500 −0.18%.
+  - October 31: T30 −0.21%, T100 −1.23% (one of October's top 100 not
+    found), T500 −0.03%.
+
+  The band median against that rebuild, November 22–28:
+  - T30: 0.00% every day.
+  - T100: points within ±0.2%; daily gains off by up to 4%.
+  - T500: points 0.4% (day 28) to 2.5% (day 22) high, growing further
+    back; daily gains mostly low, by up to 12%. Today's band holds circles
+    that are falling: a week ago they sat above the true 500th.
+
+  T1000 and T3000 are untested (they need the 4-hour run). More churn there
+  suggests at least T500's error. Far inside the flag thresholds either
+  way.
 - **Fix, reading day**: uma.moe's monthly points update at the reset and
   are through the day before the one in progress, so readings were stored a
   day late. `pointsDay` gives the right day (on day 1, the previous month's
