@@ -9,7 +9,7 @@
  *   DATABASE_URL=postgresql://... npm run test:fans
  */
 import { assertDatabaseReady, prisma } from '../src/db/prisma';
-import { loadCircleProgress } from '../src/lib/fans/ingest';
+import { loadCircleProgress, quotaChangesFor, recordQuotaChange } from '../src/lib/fans/ingest';
 import { buildTrainerReport } from '../src/lib/fans/reports';
 import { normalizeMember } from '../src/lib/fans/ingest';
 import { parseQuota } from '../src/commands/fans';
@@ -182,11 +182,70 @@ async function main() {
         absent?.dailyGains.map((d) => d.gain),
         [3_000_000, 3_000_000, 0, 0]);
 
+    await carryChecks();
+    await quotaChangeChecks();
+
     await prisma.trackedCircle.deleteMany({ where: { guildId: GUILD } });
     await prisma.$disconnect();
 
     console.log(`\n${pass} passed, ${fail} failed`);
     process.exit(fail === 0 ? 0 : 1);
+}
+
+/**
+ * Streaks carry on from last month: August all at 2M a day, then ten days of
+ * September. One member fell short on August 31, which ends their run there.
+ */
+async function carryChecks() {
+    const club = await prisma.trackedCircle.create({
+        data: { guildId: GUILD, circleId: BigInt(999002), name: 'Streakers', quota: BigInt(30_000_000) },
+    });
+    const BASE = 1_000_000_000;
+    const write = async (viewerId: number, month: number, gains: number[]) => {
+        // Stored day 1 is the month's start; stored day d + 1 is through game day d.
+        let total = BASE;
+        await prisma.fanSnapshot.create({ data: { trackedCircleId: club.id, viewerId: BigInt(viewerId), year: YEAR, month, day: 1, cumulativeFans: BigInt(total) } });
+        for (let d = 0; d < gains.length; d += 1) {
+            total += gains[d]!;
+            await prisma.fanSnapshot.create({ data: { trackedCircleId: club.id, viewerId: BigInt(viewerId), year: YEAR, month, day: d + 2, cumulativeFans: BigInt(total) } });
+        }
+    };
+    const august = new Array<number>(31).fill(2_000_000);
+    await write(1, 8, august);
+    await write(2, 8, [...august.slice(0, 30), 500_000]);
+    await write(1, 9, new Array<number>(10).fill(2_000_000));
+    await write(2, 9, new Array<number>(10).fill(2_000_000));
+
+    const sept = await loadCircleProgress(club, YEAR, 9);
+    const streakOf = (id: number) => sept?.members.find((m) => m.viewerId === id)?.streak;
+    check('a streak through all of August carries into September', streakOf(1), 41);
+    check('a miss on August 31 ends the carried streak there', streakOf(2), 10);
+    const aug = await loadCircleProgress(club, YEAR, 8);
+    check('with no July data, August stands alone', aug?.members.find((m) => m.viewerId === 1)?.streak, 31);
+}
+
+/** `/club fancount` changes: from today, or the whole month. */
+async function quotaChangeChecks() {
+    const club = await prisma.trackedCircle.create({
+        data: { guildId: GUILD, circleId: BigInt(999003), name: 'Changer', quota: BigInt(30_000_000) },
+    });
+    // Mid-September (game day 14).
+    const now = new Date('2026-09-15T12:00:00Z');
+    await recordQuotaChange(club.id, { quota: club.quota, period: 'MONTH' }, { quota: BigInt(60_000_000), period: 'MONTH' }, 11, now);
+    const sept = await quotaChangesFor(club.id, YEAR, 9);
+    check('September: the old quota from day 1, the new from day 11',
+        sept?.map((c) => `${c.fromDay}:${c.quota}`).join(' '), '1:30000000 11:60000000');
+    check('August keeps the quota it had',
+        (await quotaChangesFor(club.id, YEAR, 8))?.map((c) => `${c.fromDay}:${c.quota}`).join(' '), '1:30000000');
+    check('October starts on the new quota',
+        (await quotaChangesFor(club.id, YEAR, 10))?.map((c) => `${c.fromDay}:${c.quota}`).join(' '), '1:60000000');
+
+    // Over the whole month instead: the day-11 change goes, the new quota is from day 1.
+    await recordQuotaChange(club.id, { quota: BigInt(60_000_000), period: 'MONTH' }, { quota: BigInt(45_000_000), period: 'MONTH' }, 1, now);
+    const whole = await quotaChangesFor(club.id, YEAR, 9);
+    check('whole month: the day-11 change is replaced', whole?.some((c) => c.fromDay === 11), false);
+    check('whole month: only the new quota, from day 1', whole?.map((c) => `${c.fromDay}:${c.quota}`).join(' '), '1:45000000');
+    check('a club with no changes has no schedule', await quotaChangesFor('no-such-club', YEAR, 9), undefined);
 }
 
 main();

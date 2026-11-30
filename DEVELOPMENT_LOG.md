@@ -5,6 +5,108 @@ Newest first. Each entry records what changed and, more importantly, why.
 ---
 
 
+
+## 2026-11-30 — Mid-month quota changes, streak carry-over, `/club trend`, fixes
+
+Fwoxie: streaks should carry into the next month; a `/club fancount` change
+should apply from now on, with a choice to cover the whole month; a club
+trend of the T1000/T500/... cutoffs; `/fans club` "doesn't take lowercase".
+
+- **Quota changes** (`QuotaChange`, migration
+  `20261130000000_quota_changes_cutoff_readings`): each change is kept with
+  its first game day. `/club fancount` has a **Starts** select: "From today"
+  (default) or "From the start of the month". The first change also keeps
+  the quota it replaced, as year 0, so earlier months keep it.
+  `computeCircleProgress` takes `quotaChanges`. Each day owes its own rate,
+  summed in fourteenths and floored once, so a single quota gives exactly
+  the old figures (all 274 metric checks unchanged). Details:
+  `docs/quota-math.md`, "Quota changes within a month".
+- **Streaks carry over**: `loadCircleProgress` adds last month's ending
+  streak to any streak reaching day 1, when last month's data runs to its
+  last day; up to 12 months back. Each day is judged at its own rate. The
+  trainer card now shows the report's streak instead of its own count.
+- **`/club trend [club]`**: `CutoffReading` keeps each cutoff's monthly
+  points once per game day (overwritten by each refresh that day). The
+  picture (`renderCutoffTrend`) shows, per cutoff:
+  - points now;
+  - the last finished day's gain;
+  - the 7-day average.
+  `club:` (a club, or "All clubs" at the top of its list: every active
+  tracked club; typing `all` works too) adds a clubs table:
+  each club's points, rank and gap to every cutoff, most points first.
+  A chart shows each cutoff's daily gain. The day in progress is never a
+  gain. Open to everyone; with no options, just the cutoffs. History
+  starts on deploy.
+- **Fix, cutoff figures**: the day in progress counted as finished, so
+  `/club fancount` showed T500 at 2.21M for 11/29 against about 6.3M on
+  other days. It is now left out.
+- **Fix, `/fans ... circle:`**: the option holds the circle's ID from the
+  autocomplete list; a typed name sent without picking failed in any case.
+  `matchCircleOption` takes the ID, else a case-insensitive exact name,
+  else a unique partial name, as `/club` already did.
+- **Fix, `/fans benchmark`**: its history took the oldest 14 days, so
+  after two weeks of data the chart stopped moving. It now takes the
+  newest.
+
+---
+
+## 2026-11-29 — Almond Eye and Bouquetd'or: fuller scenes, their chibis
+
+Fwoxie: Bouquet still looked empty; Almond Eye needed more ("why not find
+and use JP Cup date"). Then sent each one's chibis.
+
+- **Almond Eye**: the big screen now reads "JAPAN CUP · 2018.11.25 /
+  2:20.6 REC" (race date from umamusu.wiki's IRL page). Added four
+  searchlights from the stands (blue, reddening with mood), a packed
+  grandstand of phone lights, and her fans at the rail (`seatedAudience`
+  with the `mambo-crowd` chibis) holding `ALMOND_SIGNS`: ALMOND EYE!,
+  アーモンドアイ!, 九冠!, QUEEN ★9, アイ!, JAPAN CUP!. Stars are bigger.
+- **Curren Bouquetd'or**: trees beyond the hedge, a glasshouse with
+  plants, a stone path up to the cards under a climbing-rose arch,
+  butterflies, a watering can by the stall.
+- Chibis (shrunk with `scripts/shrink_chibis.py`): Almond Eye smiling when
+  calm, pouting when uneasy, blank-eyed shock at worst; Bouquet with an
+  open smile when calm, a soft smile when uneasy, a pout at worst.
+- Both themes are still hidden from the menu.
+
+---
+
+## 2026-11-29 — Almond Eye and Curren Bouquetd'or backgrounds; Dream Journey removed
+
+Fwoxie: design Almond Eye and Curren Bouquetd'or (replacing Dream Journey),
+backgrounds first; their pictures come later. Both are hidden from the
+theme menu until then (`hidden: true`). Research: umamusu.wiki and GameTora
+for each, and the wiki's IRL pages. Neither lists a unique skill name or a
+catchphrase, so their lines are written to fit their profiles.
+
+- **Almond Eye** (`drawAlmond`, palette `almond`): Tokyo racecourse at
+  night, the Japan Cup finish. Grandstand under a roof in her blue with a
+  red-orange trim (image colours `#69A9E9`, `#CC3300`); the big screen shows
+  "JAPAN CUP · 2400m 2:20.6", her 2018 record (the two wiki pages disagree
+  on the winning margin, so it is not shown). Rank band: her nine crowns,
+  nine stars arched across the sky (the nine stars in her eyes, one per
+  G1), lit gold up to the club's place, outlines beyond, a shooting star at
+  the club's spot. Finish post, white rail, a cucumber on the rail (fans'
+  "Cucumber", 九冠 kyūkan). She hates losing, so her mood turns fierce:
+  stars dim, screen and sky redden; "Even a legend. We'll win." / "…I hate
+  losing. Again." / "We go again. Until we win." Palette: midnight cards.
+- **Curren Bouquetd'or** (`drawBouquet`, palette `bouquet`): a sunny
+  flower garden ("the days traveled with her mother are always sunny"),
+  a flower stall with an awning in her taupe (`#8E8180`, `#473D3C`), beds
+  of flowers, a flower tiara on a stool (she makes them for Kawakami
+  Princess) and chamomile milk tea. Rank band: the bouquet she is making,
+  flowers bound with a satin ribbon and bows up to the club's place, tin
+  buckets of loose stems beyond. Her mood wilts the flowers, never the
+  sky: "Let me make a bouquet for you." / "Um… it's okay. Really." / "I'll
+  arrange one for each of you… so please." Palette: warm taupe cards,
+  flower pink, and silver `#a3b6cc` for #2, her "Silver Collector" nod
+  (a paler silver failed the distinctness check against the text).
+- Pictures: `almond(-calm|-uneasy|-yandere).png`,
+  `bouquet(-calm|-uneasy|-yandere).png` (`moodPose`); without them the
+  scenes draw no character.
+- Dream Journey's scene, palette and helpers are removed.
+
+---
 ## 2026-11-29 — Nice Nature theme: cheer Nature at the track
 
 Fwoxie wanted Nice Nature in her Cheerleader outfit, not the normal one, and

@@ -37,7 +37,7 @@ import type { Palette } from './theme';
  */
 
 /** The scenes a palette can carry. */
-export type SceneId = 'fireworks' | 'confetti' | 'oguri' | 'stillinlove' | 'mambo' | 'nature' | 'journey';
+export type SceneId = 'fireworks' | 'confetti' | 'oguri' | 'stillinlove' | 'mambo' | 'nature' | 'almond' | 'bouquet';
 
 /**
  * Where the club stands in its rank band, for a scene that races it along a
@@ -255,7 +255,8 @@ export async function withScene(
     else if (scene === 'stillinlove') moonlight = drawStillInLove(ctx, w, h, hero, await stillInLovePose(mood), mood, race, await stillInLoveArt());
     else if (scene === 'mambo') drawMambo(ctx, w, h, hero, await mamboPose(mood), mood, race, await sceneArtFolder('mambo-crowd'));
     else if (scene === 'nature') drawNature(ctx, w, h, hero, await naturePose(mood), mood, race, await sceneArtFolder('mambo-crowd'));
-    else if (scene === 'journey') drawJourney(ctx, w, h, hero, await journeyPose(mood), mood, race);
+    else if (scene === 'almond') drawAlmond(ctx, w, h, hero, await moodPose('almond', mood), mood, race, await sceneArtFolder('mambo-crowd'));
+    else if (scene === 'bouquet') drawBouquet(ctx, w, h, hero, await moodPose('bouquet', mood), mood, race);
     else drawOguri(ctx, w, h, hero, await sceneArt(scene), await sceneArt(`${scene}-run`), race, await foodArt());
     ctx.drawImage(report, offsetX, offsetY, reportW, reportH);
     // Her moonlight carries on over the cards, faintly.
@@ -3551,340 +3552,6 @@ function steam(ctx: SKRSContext2D, x: number, y: number, h: number) {
     ctx.lineCap = 'butt';
 }
 
-// ─── Dream Journey ────────────────────────────────────────────────────────────
-
-/**
- * Her picture for `mood`: `journey-calm.png`, `journey-uneasy.png` or
- * `journey-yandere.png` (the same thirds as her lines), else `journey.png`,
- * else none (the scene then stands her suitcase on the track in her place).
- */
-async function journeyPose(mood: number): Promise<Image | null> {
-    const pose = mood < 0.34 ? 'calm' : mood < 0.67 ? 'uneasy' : 'yandere';
-    return (await sceneArt(`journey-${pose}`)) ?? sceneArt('journey');
-}
-
-/**
- * A Japanese station name board (ekimeihyō): white, on two posts, the
- * station's name large, a line in her pale gold beneath it, and the next
- * station along it in small type.
- */
-function stationBoard(ctx: SKRSContext2D, cx: number, ground: number, name: string, next: string, nextSide: -1 | 1) {
-    const bw = 96;
-    const bh = 40;
-    const top = ground - 64;
-    ctx.fillStyle = '#4a4a4a';
-    ctx.fillRect(cx - bw / 2 + 8, top + bh, 3, ground - top - bh);
-    ctx.fillRect(cx + bw / 2 - 11, top + bh, 3, ground - top - bh);
-    ctx.fillStyle = 'rgba(0, 0, 0, 0.3)';
-    ctx.fillRect(cx - bw / 2 + 2, top + 2, bw, bh);
-    ctx.fillStyle = '#f7f4ea';
-    ctx.fillRect(cx - bw / 2, top, bw, bh);
-    ctx.fillStyle = '#1e1e1e';
-    ctx.font = font('700 15px');
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(name, cx, top + 14);
-    ctx.fillStyle = '#c9b23a';
-    ctx.fillRect(cx - bw / 2, top + 25, bw, 4);
-    ctx.fillStyle = '#4a4a4a';
-    ctx.font = font('600 8px');
-    ctx.textAlign = nextSide > 0 ? 'right' : 'left';
-    ctx.fillText(nextSide > 0 ? `${next} →` : `← ${next}`, nextSide > 0 ? cx + bw / 2 - 5 : cx - bw / 2 + 5, top + 35);
-    ctx.textAlign = 'left';
-    ctx.textBaseline = 'alphabetic';
-}
-
-/** Rails from x0 to x1 at `y`, sleepers under them; gold up to `goldTo`, Stay Gold's streak. */
-function railway(ctx: SKRSContext2D, x0: number, x1: number, y: number, goldTo: number | null) {
-    ctx.fillStyle = '#4a4636';
-    ctx.fillRect(x0 - 20, y - 2, x1 - x0 + 40, 12);
-    ctx.fillStyle = '#2a2619';
-    for (let x = x0 - 16; x < x1 + 16; x += 11) ctx.fillRect(x, y - 3, 6, 11);
-    for (const off of [0, 6]) {
-        ctx.fillStyle = '#7d8088';
-        ctx.fillRect(x0 - 20, y + off - 1, x1 - x0 + 40, 2);
-    }
-    if (goldTo === null) return;
-    ctx.save();
-    ctx.shadowColor = 'rgba(255, 210, 90, 0.9)';
-    ctx.shadowBlur = 8;
-    for (const off of [0, 6]) {
-        const g = ctx.createLinearGradient(x0, 0, goldTo, 0);
-        g.addColorStop(0, '#b8902a');
-        g.addColorStop(1, '#ffe27a');
-        ctx.fillStyle = g;
-        ctx.fillRect(x0 - 20, y + off - 1.2, goldTo - x0 + 20, 2.4);
-    }
-    ctx.restore();
-}
-
-/** A three-light railway signal: green, yellow or red lit by her mood. */
-function railSignal(ctx: SKRSContext2D, x: number, ground: number, mood: number) {
-    ctx.fillStyle = '#3a3a3a';
-    ctx.fillRect(x - 1.5, ground - 64, 3, 64);
-    ctx.fillStyle = '#1a1a1a';
-    ctx.beginPath();
-    ctx.roundRect(x - 7, ground - 76, 14, 36, 4);
-    ctx.fill();
-    const lit = mood < 0.34 ? 2 : mood < 0.67 ? 1 : 0;
-    const lamps = ['#ff3b30', '#ffcc33', '#3ddc84'];
-    lamps.forEach((colour, k) => {
-        const ly = ground - 70 + k * 11;
-        if (k === lit) {
-            const glow = ctx.createRadialGradient(x, ly, 0, x, ly, 16);
-            glow.addColorStop(0, rgba(colour, 0.7));
-            glow.addColorStop(1, rgba(colour, 0));
-            ctx.fillStyle = glow;
-            ctx.beginPath();
-            ctx.arc(x, ly, 16, 0, Math.PI * 2);
-            ctx.fill();
-        }
-        ctx.fillStyle = k === lit ? colour : '#333';
-        ctx.beginPath();
-        ctx.arc(x, ly, 3.6, 0, Math.PI * 2);
-        ctx.fill();
-    });
-}
-
-/** Her travel case, packed (she loves packing): brown leather, gold clasps, stickers. */
-function suitcase(ctx: SKRSContext2D, cx: number, ground: number, s: number) {
-    const w = s;
-    const h = s * 0.72;
-    ctx.fillStyle = 'rgba(0, 0, 0, 0.3)';
-    ctx.beginPath();
-    ctx.ellipse(cx, ground, w * 0.55, 3, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = '#3a2614';
-    ctx.lineWidth = 2.5;
-    ctx.beginPath();
-    ctx.roundRect(cx - w * 0.16, ground - h - 8, w * 0.32, 10, 4);
-    ctx.stroke();
-    ctx.fillStyle = '#7a4a24';
-    ctx.beginPath();
-    ctx.roundRect(cx - w / 2, ground - h, w, h, 4);
-    ctx.fill();
-    ctx.fillStyle = '#5e3818';
-    ctx.fillRect(cx - w / 2, ground - h * 0.55, w, 3);
-    ctx.fillStyle = '#e6c75a';
-    ctx.fillRect(cx - w * 0.3, ground - h * 0.6, 5, 7);
-    ctx.fillRect(cx + w * 0.3 - 5, ground - h * 0.6, 5, 7);
-    for (const [dx, dy, c] of [[-0.25, -0.3, '#e6e08a'], [0.18, -0.25, '#d9433b'], [0.05, -0.82, '#9fb8e6']] as const) {
-        ctx.fillStyle = c;
-        ctx.beginPath();
-        ctx.ellipse(cx + dx * w, ground + dy * h, w * 0.1, w * 0.07, 0.3, 0, Math.PI * 2);
-        ctx.fill();
-    }
-}
-
-/**
- * Her bench on the platform: a chess game she is winning, a cup of chamomile
- * (she makes it for Orfevre), a sketchbook. At her worst a black piece has
- * taken the white king, laid on its side.
- */
-function platformBench(ctx: SKRSContext2D, x: number, ground: number, mood: number) {
-    ctx.fillStyle = '#5a4630';
-    ctx.fillRect(x, ground - 20, 96, 5);
-    ctx.fillStyle = '#3a2c1c';
-    ctx.fillRect(x + 6, ground - 15, 4, 15);
-    ctx.fillRect(x + 86, ground - 15, 4, 15);
-    // The board.
-    const bx = x + 12;
-    const by = ground - 26;
-    for (let r = 0; r < 2; r += 1) {
-        for (let c = 0; c < 8; c += 1) {
-            ctx.fillStyle = (r + c) % 2 === 0 ? '#e9dfc4' : '#5a4630';
-            ctx.fillRect(bx + c * 5, by + r * 3, 5, 3);
-        }
-    }
-    const piece = (px: number, colour: string, tall: number) => {
-        ctx.fillStyle = colour;
-        ctx.fillRect(px - 1.5, by - tall, 3, tall);
-        ctx.beginPath();
-        ctx.arc(px, by - tall, 2, 0, Math.PI * 2);
-        ctx.fill();
-    };
-    piece(bx + 6, '#f4efe0', 6);
-    piece(bx + 30, '#1a1a1a', 8);
-    piece(bx + 18, '#1a1a1a', 5);
-    if (mood >= 0.67) {
-        ctx.fillStyle = '#f4efe0';
-        ctx.fillRect(bx + 22, by - 3, 9, 3);
-        ctx.beginPath();
-        ctx.arc(bx + 32, by - 1.5, 2.2, 0, Math.PI * 2);
-        ctx.fill();
-    } else piece(bx + 24, '#f4efe0', 9);
-    // Tea and a sketchbook.
-    ctx.fillStyle = '#f4efe0';
-    ctx.fillRect(x + 62, ground - 30, 9, 10);
-    ctx.fillStyle = '#e6c75a';
-    ctx.fillRect(x + 63, ground - 29, 7, 2);
-    steam(ctx, x + 66, ground - 31, 14);
-    ctx.fillStyle = '#efe6cf';
-    ctx.fillRect(x + 76, ground - 25, 16, 5);
-    ctx.fillStyle = '#8a7a5a';
-    ctx.fillRect(x + 76, ground - 25, 16, 1.2);
-}
-
-/** Telegraph poles along the line, every `gap`, with their wires sagging between. */
-function telegraphPoles(ctx: SKRSContext2D, w: number, ground: number, gap: number, colour: string) {
-    const tops: number[] = [];
-    for (let x = 18; x < w; x += gap) tops.push(x);
-    ctx.fillStyle = colour;
-    for (const x of tops) {
-        ctx.fillRect(x - 1.5, ground - 70, 3, 70);
-        ctx.fillRect(x - 9, ground - 66, 18, 2.5);
-        ctx.fillRect(x - 6, ground - 58, 12, 2);
-    }
-    ctx.strokeStyle = colour;
-    ctx.lineWidth = 0.7;
-    for (const [dy, half] of [[-66, 8], [-58, 5]] as const) {
-        for (const side of [-1, 1]) {
-            for (let k = 0; k < tops.length - 1; k += 1) {
-                const a = tops[k]! + side * half;
-                const b = tops[k + 1]! + side * half;
-                ctx.beginPath();
-                ctx.moveTo(a, ground + dy);
-                ctx.quadraticCurveTo((a + b) / 2, ground + dy + 9, b, ground + dy);
-                ctx.stroke();
-            }
-        }
-    }
-}
-
-/** A night train waiting from x0 to x1, its windows lit, a gold line along it. */
-function nightTrain(ctx: SKRSContext2D, x0: number, x1: number, rail: number) {
-    const top = rail - 34;
-    const cars = Math.max(1, Math.round((x1 - x0) / 120));
-    const carW = (x1 - x0) / cars;
-    for (let k = 0; k < cars; k += 1) {
-        const cx = x0 + k * carW;
-        ctx.fillStyle = '#1f2a24';
-        ctx.beginPath();
-        ctx.roundRect(cx + 2, top, carW - 4, 30, 5);
-        ctx.fill();
-        ctx.fillStyle = '#c9a43a';
-        ctx.fillRect(cx + 2, top + 22, carW - 4, 2);
-        for (let wx = cx + 10; wx < cx + carW - 14; wx += 13) {
-            const glow = ctx.createLinearGradient(0, top + 6, 0, top + 16);
-            glow.addColorStop(0, '#ffe7a8');
-            glow.addColorStop(1, '#e8b85a');
-            ctx.fillStyle = glow;
-            ctx.fillRect(wx, top + 6, 8, 10);
-        }
-        ctx.fillStyle = '#111';
-        for (const wx of [cx + 14, cx + carW - 18]) {
-            ctx.beginPath();
-            ctx.arc(wx, rail + 1, 4, 0, Math.PI * 2);
-            ctx.fill();
-        }
-    }
-    // Headlamp at the front, towards the end of the line.
-    const lamp = ctx.createRadialGradient(x1 - 4, top + 14, 0, x1 - 4, top + 14, 22);
-    lamp.addColorStop(0, 'rgba(255, 240, 190, 0.8)');
-    lamp.addColorStop(1, 'rgba(255, 240, 190, 0)');
-    ctx.fillStyle = lamp;
-    ctx.beginPath();
-    ctx.arc(x1 - 4, top + 14, 22, 0, Math.PI * 2);
-    ctx.fill();
-}
-
-/** Rolling hills at `base`, with a few town lights on them. */
-function hills(ctx: SKRSContext2D, w: number, base: number, height: number, colour: string, seed: number, lights: boolean) {
-    const rand = seeded(seed);
-    ctx.fillStyle = colour;
-    ctx.beginPath();
-    ctx.moveTo(0, base + 20);
-    for (let x = 0; x <= w; x += 20) ctx.lineTo(x, base - height * (0.5 + 0.5 * Math.sin(x / (90 + seed * 7) + seed)) - rand() * 3);
-    ctx.lineTo(w, base + 20);
-    ctx.fill();
-    if (!lights) return;
-    for (let k = 0; k < w / 40; k += 1) {
-        ctx.fillStyle = `rgba(255, 214, 120, ${0.5 + rand() * 0.5})`;
-        ctx.fillRect(rand() * w, base - rand() * height * 0.5, 1.6, 1.6);
-    }
-}
-
-/**
- * Dream Journey's railway at dusk: "Witness of Journey's End". Rolling hills
- * with town lights under a sky from her pale gold into night; a line of
- * track across the band between two station boards, the bottom cutoff and
- * the next rank up. The rails already travelled are gold, Stay Gold's
- * streak of gold, up to the club's place, where she stands (or, until her
- * picture exists, her packed case). Beside her a railway signal; on the
- * platform her bench with a chess game and chamomile.
- *
- * Her mood is the signal and the dusk: green and golden when all is well
- * ("Thorough preparation. All as planned."), yellow as night comes on ("A
- * small detour. I'll amend the itinerary."), and red in the dark at her
- * worst, the white king down on the board and her manners intact: "Leave
- * the rest to me. Personally."
- */
-function drawJourney(ctx: SKRSContext2D, w: number, h: number, hero: number, art: Image | null, mood: number, race: SceneRace | null) {
-    const floor = hero - 10;
-    const wide = w > 1200;
-    const railY = floor - 14;
-
-    const sky = ctx.createLinearGradient(0, 0, 0, railY);
-    sky.addColorStop(0, mix('#2e3048', '#0d0d16', mood));
-    sky.addColorStop(0.65, mix('#b88a5a', '#2a2238', mood));
-    sky.addColorStop(1, mix('#efd48a', '#4a2a2a', mood));
-    ctx.fillStyle = sky;
-    ctx.fillRect(0, 0, w, hero);
-    // Stars as it darkens; the evening star always.
-    const stars = seeded(33);
-    for (let k = 0; k < 20 + mood * 50; k += 1) {
-        ctx.fillStyle = `rgba(255, 248, 220, ${(0.3 + stars() * 0.6) * Math.min(1, 0.3 + mood)})`;
-        ctx.fillRect(stars() * w, stars() * railY * 0.55, 1.4, 1.4);
-    }
-    twinkle(ctx, w * 0.3, 24, 5, '#fff3c4');
-
-    hills(ctx, w, railY - 6, 34, mix('#5a5236', '#1e1c16', mood), 2, false);
-    hills(ctx, w, railY + 2, 22, mix('#3d3824', '#14130e', mood), 5, true);
-
-    const x0 = SIDE + 70;
-    const x1 = w - SIDE - 70;
-    let herX = w * 0.55;
-    if (race) herX = x0 + Math.max(0, Math.min(1, race.progress)) * (x1 - x0);
-    telegraphPoles(ctx, w, railY + 2, wide ? 150 : 120, mix('#2e2a1c', '#0c0b08', mood));
-    railway(ctx, x0, x1, railY, race ? herX : null);
-    // The night train waiting at journey's end, if she is not there yet.
-    const trainLen = Math.min(wide ? 300 : 180, (x1 - x0) * 0.24);
-    if (herX < x1 - trainLen - 50) nightTrain(ctx, x1 - trainLen, x1 - 6, railY - 1);
-    // The ground in front of the track.
-    ctx.fillStyle = mix('#2b2719', '#121109', mood);
-    ctx.fillRect(0, railY + 10, w, h - railY - 10);
-
-    if (race) {
-        stationBoard(ctx, x0 - 10, floor, race.start, race.finish, 1);
-        stationBoard(ctx, x1 + 10, floor, race.finish, race.start, -1);
-    }
-    ctx.save();
-    ctx.translate(x0 + 70, floor);
-    ctx.scale(1.5, 1.5);
-    platformBench(ctx, 0, 0, mood);
-    ctx.restore();
-    railSignal(ctx, Math.min(x1 - 70, herX + 46), railY + 4, mood);
-
-    let faceY = railY - 40;
-    let reach = 30;
-    if (art) {
-        const artH = hero - 30;
-        const artW = (art.width / art.height) * artH;
-        const footY = railY + 6;
-        ctx.drawImage(art, herX - artW / 2, footY - artH, artW, artH);
-        faceY = footY - artH * 0.62;
-        reach = artW / 2 + 10;
-    } else {
-        suitcase(ctx, herX, railY + 4, 48);
-        faceY = railY - 34;
-    }
-
-    const line = mood < 0.34 ? 'Thorough preparation. All as planned.' : mood < 0.67 ? "A small detour. I'll amend the itinerary." : 'Leave the rest to me. Personally.';
-    const bw = bubbleWidth(ctx, line);
-    const bubbleX = herX + reach + bw > w - SIDE ? herX - reach - bw : herX + reach;
-    speechBubble(ctx, bubbleX, wide ? 22 : 18, line, 0);
-}
-
 /** Signs the stands hold up for Nice Nature. */
 const NATURE_SIGNS: readonly [string, string, string][] = [
     ['NATURE!', '#2fa55a', '#ffffff'],
@@ -4025,6 +3692,668 @@ function drawNature(ctx: SKRSContext2D, w: number, h: number, hero: number, art:
     }
 
     const line = mood < 0.34 ? 'Huh. Since when are we this good?' : mood < 0.67 ? "Third's not bad… right?" : 'Eat something first. Then we fight.';
+    const bw = bubbleWidth(ctx, line);
+    const bubbleX = herX + reach + bw > w - SIDE ? herX - reach - bw : herX + reach;
+    speechBubble(ctx, bubbleX, Math.max(48, faceY - 30), line, 0);
+}
+
+// ─── Shared ───────────────────────────────────────────────────────────────────
+
+/**
+ * A character's picture for `mood`: `<name>-calm.png`, `<name>-uneasy.png` or
+ * `<name>-yandere.png` (the same thirds as the lines), else `<name>.png`, else
+ * none (the scene is drawn without her).
+ */
+async function moodPose(name: string, mood: number): Promise<Image | null> {
+    const pose = mood < 0.34 ? 'calm' : mood < 0.67 ? 'uneasy' : 'yandere';
+    return (await sceneArt(`${name}-${pose}`)) ?? sceneArt(name);
+}
+
+/** Her picture big at (x, footY) with a shadow; returns her face height and half-width. */
+function standBig(ctx: SKRSContext2D, art: Image, x: number, footY: number, height: number, shadow: string): { faceY: number; half: number } {
+    const w = (art.width / art.height) * height;
+    ctx.fillStyle = shadow;
+    ctx.beginPath();
+    ctx.ellipse(x, footY, w * 0.4, 3.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.drawImage(art, x - w / 2, footY - height, w, height);
+    return { faceY: footY - height * 0.62, half: w / 2 };
+}
+
+/** A five-pointed star centred on (x, y), `r` to its points; path only. */
+function starPath(ctx: SKRSContext2D, x: number, y: number, r: number, turn = 0) {
+    ctx.beginPath();
+    for (let i = 0; i < 10; i += 1) {
+        const a = -Math.PI / 2 + turn + (i * Math.PI) / 5;
+        const rr = i % 2 === 0 ? r : r * 0.45;
+        if (i === 0) ctx.moveTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr);
+        else ctx.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr);
+    }
+    ctx.closePath();
+}
+
+// ─── Almond Eye ───────────────────────────────────────────────────────────────
+
+/**
+ * The stadium's big screen (Turf Vision): a dark panel on legs showing the
+ * race and its time, glowing; red-tinted when `alarm` is high.
+ */
+function bigScreen(ctx: SKRSContext2D, x: number, top: number, w: number, h: number, title: string, time: string, alarm: number) {
+    ctx.fillStyle = '#2a2f3a';
+    ctx.fillRect(x + w * 0.2, top + h, 4, 30);
+    ctx.fillRect(x + w * 0.8 - 4, top + h, 4, 30);
+    const glow = ctx.createRadialGradient(x + w / 2, top + h / 2, 0, x + w / 2, top + h / 2, w * 0.8);
+    glow.addColorStop(0, rgba(mix('#69a9e9', '#ff3b30', alarm), 0.35));
+    glow.addColorStop(1, rgba('#69a9e9', 0));
+    ctx.fillStyle = glow;
+    ctx.fillRect(x - w * 0.3, top - h * 0.6, w * 1.6, h * 2.2);
+    ctx.fillStyle = '#10141c';
+    ctx.fillRect(x - 3, top - 3, w + 6, h + 6);
+    const panel = ctx.createLinearGradient(0, top, 0, top + h);
+    panel.addColorStop(0, mix('#173a63', '#5a1414', alarm));
+    panel.addColorStop(1, mix('#0d2140', '#2a0808', alarm));
+    ctx.fillStyle = panel;
+    ctx.fillRect(x, top, w, h);
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#cfe3f7';
+    ctx.font = font(`700 ${Math.round(h * 0.2)}px`);
+    ctx.fillText(title, x + w / 2, top + h * 0.28);
+    ctx.fillStyle = mix('#ffd23a', '#ff6b5e', alarm);
+    ctx.font = font(`800 ${Math.round(h * 0.38)}px`);
+    ctx.fillText(time, x + w / 2, top + h * 0.66);
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
+}
+
+/** The finish post: a white pole with the red-and-white disc. */
+function finishPost(ctx: SKRSContext2D, x: number, base: number, h: number) {
+    ctx.fillStyle = '#f4f4f0';
+    ctx.fillRect(x - 2, base - h, 4, h);
+    ctx.fillStyle = '#d9332b';
+    ctx.beginPath();
+    ctx.arc(x, base - h, 9, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.arc(x, base - h, 9, -Math.PI / 2, Math.PI / 2);
+    ctx.fill();
+    ctx.strokeStyle = '#1a1a1a';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.arc(x, base - h, 9, 0, Math.PI * 2);
+    ctx.stroke();
+}
+
+/** A cucumber lying on the rail: her "Kyumaru" bit (九冠 kyūkan, nine crowns). */
+function cucumber(ctx: SKRSContext2D, x: number, y: number, s: number) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(-0.15);
+    ctx.fillStyle = '#3f8a3a';
+    ctx.beginPath();
+    ctx.ellipse(0, 0, s, s * 0.28, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#6dbb5a';
+    ctx.beginPath();
+    ctx.ellipse(-s * 0.1, -s * 0.08, s * 0.75, s * 0.1, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#2a5a28';
+    for (let i = -3; i <= 3; i += 1) {
+        ctx.beginPath();
+        ctx.arc(i * s * 0.25, s * 0.05 * ((i % 2) * 2 - 1), s * 0.04, 0, Math.PI * 2);
+        ctx.fill();
+    }
+    ctx.restore();
+}
+
+/** Signs her fans hold up: her name, her nine crowns, her nickname. */
+const ALMOND_SIGNS: readonly [string, string, string][] = [
+    ['ALMOND EYE!', '#69a9e9', '#ffffff'],
+    ['アーモンドアイ!', '#ffffff', '#cc3300'],
+    ['九冠!', '#cc3300', '#ffffff'],
+    ['QUEEN ★9', '#ffd23a', '#1b2a4a'],
+    ['アイ!', '#ffffff', '#3f78b8'],
+    ['JAPAN CUP!', '#1b2a4a', '#ffd23a'],
+];
+
+/**
+ * Almond Eye at Tokyo racecourse by night, the Japan Cup's finish: "Peerless
+ * Eyes". A night sky with searchlights, a packed grandstand of phone
+ * lights, the big screen with the race and her record (Japan Cup,
+ * 2018-11-25, 2:20.6), her fans at the rail with signs, the turf down the
+ * whole image, the white rail and the finish post.
+ *
+ * The rank band is her nine crowns: nine stars arched across the sky (the
+ * nine stars in her eyes, one per G1), lit gold up to the club's place and
+ * faint outlines beyond, with a shooting star at the club's exact spot.
+ * She stands big at that spot.
+ *
+ * She hates losing, so her mood turns fierce rather than sad: the stars dim,
+ * the screen turns red, and her lines harden: "Even a legend. We'll win." /
+ * "…I hate losing. Again." / "We go again. Until we win."
+ */
+function drawAlmond(ctx: SKRSContext2D, w: number, h: number, hero: number, art: Image | null, mood: number, race: SceneRace | null, crowdArt: Image[] = []) {
+    const floor = hero - 10;
+    const wide = w > 1200;
+    const horizon = Math.round(hero * 0.6);
+
+    const sky = ctx.createLinearGradient(0, 0, 0, horizon);
+    sky.addColorStop(0, mix('#0b1530', '#1a0810', mood * 0.7));
+    sky.addColorStop(1, mix('#23406e', '#4a1420', mood * 0.7));
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, w, horizon + 2);
+    const dust = seeded(909);
+    for (let k = 0; k < (wide ? 70 : 45); k += 1) {
+        ctx.fillStyle = `rgba(235, 244, 255, ${0.25 + dust() * 0.55})`;
+        ctx.fillRect(dust() * w, dust() * horizon * 0.85, 1.2, 1.2);
+    }
+    // Searchlights sweeping up from the stands, in her blue (red as she turns).
+    ctx.save();
+    ctx.globalCompositeOperation = 'screen';
+    for (const [fx, angle] of [[0.2, -0.35], [0.4, 0.2], [0.78, -0.15], [0.92, 0.3]] as const) {
+        const bx = w * fx;
+        const by = horizon - 30;
+        const len = horizon * 1.4;
+        const tx = bx + Math.sin(angle) * len;
+        const ty = by - Math.cos(angle) * len;
+        const beam = ctx.createLinearGradient(bx, by, tx, ty);
+        beam.addColorStop(0, rgba(mix('#9fd0ff', '#ff6b5e', mood), 0.28));
+        beam.addColorStop(1, rgba(mix('#9fd0ff', '#ff6b5e', mood), 0));
+        ctx.fillStyle = beam;
+        ctx.beginPath();
+        ctx.moveTo(bx - 3, by);
+        ctx.lineTo(tx - 26, ty);
+        ctx.lineTo(tx + 26, ty);
+        ctx.lineTo(bx + 3, by);
+        ctx.closePath();
+        ctx.fill();
+    }
+    ctx.restore();
+
+    // The grandstand under a long roof in her blue, lit, with the big screen on it.
+    ctx.fillStyle = mix('#1c2436', '#241418', mood * 0.6);
+    ctx.fillRect(w * 0.06, horizon - 34, w * 0.88, 36);
+    ctx.fillStyle = mix('#3f78b8', '#5a2430', mood * 0.6);
+    ctx.beginPath();
+    ctx.moveTo(w * 0.05, horizon - 34);
+    ctx.lineTo(w * 0.95, horizon - 34);
+    ctx.lineTo(w * 0.93, horizon - 42);
+    ctx.lineTo(w * 0.07, horizon - 42);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = '#cc3300';
+    ctx.fillRect(w * 0.05, horizon - 34, w * 0.9, 2);
+    // A packed house: phone lights twinkling in every tier.
+    const win = seeded(31);
+    for (let x = w * 0.07; x < w * 0.93; x += 4.5) {
+        for (let r = 0; r < 5; r += 1) {
+            if (win() < 0.45) continue;
+            ctx.fillStyle = win() < 0.2 ? 'rgba(255, 255, 255, 0.95)' : `rgba(${win() < 0.5 ? '159, 208, 255' : '255, 220, 160'}, ${0.35 + win() * 0.4})`;
+            ctx.fillRect(x, horizon - 31 + r * 6, 1.6, 1.6);
+        }
+    }
+    const sw = wide ? 150 : 110;
+    bigScreen(ctx, w * (wide ? 0.62 : 0.6) - sw / 2, horizon - 64, sw, 40, 'JAPAN CUP · 2018.11.25', '2:20.6 REC', mood);
+
+    // Turf down the whole image, round the cards.
+    const turf = ctx.createLinearGradient(0, horizon, 0, h);
+    turf.addColorStop(0, mix('#2f7a3a', '#22402a', mood * 0.5));
+    turf.addColorStop(Math.min(0.99, (hero - horizon) / (h - horizon)), mix('#256a30', '#1a3320', mood * 0.5));
+    turf.addColorStop(1, mix('#163f1e', '#0f2214', mood * 0.5));
+    ctx.fillStyle = turf;
+    ctx.fillRect(0, horizon + 2, w, h - horizon);
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.05)';
+    for (let x = -50; x < w; x += 100) ctx.fillRect(x, horizon + 2, 50, hero - horizon);
+
+    // Her fans at the rail with their signs.
+    const x0c = SIDE + 26;
+    const x1c = w - SIDE - 26;
+    seatedAudience(ctx, x0c + 60, x1c - 60, [
+        { seat: horizon + 18, h: 32, gap: wide ? 22 : 21 },
+        { seat: horizon + 36, h: 40, gap: wide ? 27 : 26 },
+    ], [], dailyPick(crowdArt, 70), ALMOND_SIGNS);
+
+    // The rail and the finish post.
+    const railY = floor - 22;
+    ctx.fillStyle = '#f4f4f0';
+    ctx.fillRect(0, railY, w, 3.5);
+    for (let x = 10; x < w; x += 30) ctx.fillRect(x, railY, 2.5, floor - railY);
+    finishPost(ctx, w * (wide ? 0.9 : 0.88), railY + 2, 52);
+    cucumber(ctx, w * (wide ? 0.18 : 0.2), railY - 4, 17);
+
+    // Her nine crowns, arched across the sky.
+    const x0 = SIDE + 40;
+    const x1 = w - SIDE - 40;
+    const progress = race ? Math.max(0, Math.min(1, race.progress)) : 0.5;
+    const herX = x0 + progress * (x1 - x0);
+    const arc = (x: number) => 15 + Math.pow((x - (x0 + x1) / 2) / ((x1 - x0) / 2), 2) * 14;
+    for (let i = 0; i < 9; i += 1) {
+        const x = x0 + ((x1 - x0) * i) / 8;
+        const y = arc(x);
+        const lit = race !== null && x <= herX + 2;
+        if (lit) {
+            const halo = ctx.createRadialGradient(x, y, 0, x, y, 26);
+            halo.addColorStop(0, `rgba(255, 214, 90, ${0.55 - mood * 0.3})`);
+            halo.addColorStop(1, 'rgba(255, 214, 90, 0)');
+            ctx.fillStyle = halo;
+            ctx.beginPath();
+            ctx.arc(x, y, 26, 0, Math.PI * 2);
+            ctx.fill();
+            starPath(ctx, x, y, 13);
+            ctx.fillStyle = mix('#ffd23a', '#c9a24a', mood * 0.6);
+            ctx.fill();
+            ctx.strokeStyle = '#fff3c4';
+            ctx.lineWidth = 1;
+            ctx.stroke();
+        } else {
+            starPath(ctx, x, y, 12);
+            ctx.strokeStyle = 'rgba(200, 220, 245, 0.5)';
+            ctx.lineWidth = 1.2;
+            ctx.stroke();
+        }
+    }
+    if (race) {
+        // A shooting star streaking down to the club's place.
+        const sy = arc(herX) + 6;
+        const tail = ctx.createLinearGradient(herX - 70, sy - 30, herX, sy);
+        tail.addColorStop(0, 'rgba(255, 255, 255, 0)');
+        tail.addColorStop(1, 'rgba(255, 255, 255, 0.9)');
+        ctx.strokeStyle = tail;
+        ctx.lineWidth = 2;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(herX - 70, sy - 30);
+        ctx.lineTo(herX, sy);
+        ctx.stroke();
+        ctx.lineCap = 'butt';
+        glint(ctx, herX, sy, 14, 1);
+        rankPlaque(ctx, x0 + 30, railY - 26, race.start);
+        rankPlaque(ctx, x1 - 30, railY - 26, race.finish);
+    }
+
+    let faceY = floor - 60;
+    let reach = 30;
+    if (art) {
+        const me = standBig(ctx, art, herX, floor + 4, hero - 8, 'rgba(0, 0, 0, 0.3)');
+        faceY = me.faceY;
+        reach = me.half + 10;
+    }
+    const line = mood < 0.34 ? "Even a legend. We'll win." : mood < 0.67 ? '…I hate losing. Again.' : 'We go again. Until we win.';
+    const bw = bubbleWidth(ctx, line);
+    const bubbleX = herX + reach + bw > w - SIDE ? herX - reach - bw : herX + reach;
+    speechBubble(ctx, bubbleX, Math.max(56, faceY - 30), line, 0);
+}
+
+// ─── Curren Bouquetd'or ───────────────────────────────────────────────────────
+
+/** Flower colours for her bouquet: rose, peach, butter, lilac, white, sky. */
+const BOUQUET_FLOWERS: readonly [string, string][] = [
+    ['#f28bab', '#fbd2df'],
+    ['#f7a76c', '#fde0c6'],
+    ['#f3d35a', '#fbeeb0'],
+    ['#b79be6', '#e2d6f7'],
+    ['#fafafa', '#ffffff'],
+    ['#7fb7ea', '#cde3f7'],
+];
+
+/**
+ * One flower head at (x, y), `r` across: petals round a centre. `wilt`
+ * from 0 to 1 greys it and tips it over, as her flowers droop when she worries.
+ */
+function flowerHead(ctx: SKRSContext2D, x: number, y: number, r: number, colour: readonly [string, string], wilt: number, seed: number) {
+    const rand = seeded(seed);
+    const petals = 5 + Math.floor(rand() * 3);
+    const base = mix(colour[0], '#9a8f8a', wilt * 0.5);
+    const light = mix(colour[1], '#c9c0bb', wilt * 0.5);
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate((rand() - 0.5) * 0.6 + wilt * 0.6);
+    for (let i = 0; i < petals; i += 1) {
+        const a = (i / petals) * Math.PI * 2;
+        ctx.fillStyle = i % 2 === 0 ? base : light;
+        ctx.beginPath();
+        ctx.ellipse(Math.cos(a) * r * 0.5, Math.sin(a) * r * 0.5 * (1 - wilt * 0.3), r * 0.42, r * 0.3, a, 0, Math.PI * 2);
+        ctx.fill();
+    }
+    ctx.fillStyle = mix('#f2c14e', '#a08a50', wilt);
+    ctx.beginPath();
+    ctx.arc(0, 0, r * 0.22, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+}
+
+/** A tin bucket of loose stems at (x, base), not yet arranged. */
+function stemBucket(ctx: SKRSContext2D, x: number, base: number, s: number, seed: number, wilt: number) {
+    const rand = seeded(seed);
+    ctx.strokeStyle = '#5e8a46';
+    ctx.lineWidth = 1.2;
+    for (let i = 0; i < 6; i += 1) {
+        const tx = x + (rand() - 0.5) * s * 1.3;
+        const ty = base - s * (1.2 + rand() * 0.8);
+        ctx.beginPath();
+        ctx.moveTo(x + (rand() - 0.5) * s * 0.4, base - s * 0.3);
+        ctx.quadraticCurveTo(x, base - s, tx, ty);
+        ctx.stroke();
+        flowerHead(ctx, tx, ty, s * 0.32, BOUQUET_FLOWERS[Math.floor(rand() * BOUQUET_FLOWERS.length)]!, wilt, seed * 7 + i);
+    }
+    const tin = ctx.createLinearGradient(x - s * 0.5, 0, x + s * 0.5, 0);
+    tin.addColorStop(0, '#8e9499');
+    tin.addColorStop(0.4, '#cfd4d8');
+    tin.addColorStop(1, '#7a8085');
+    ctx.fillStyle = tin;
+    ctx.beginPath();
+    ctx.moveTo(x - s * 0.5, base - s * 0.75);
+    ctx.lineTo(x + s * 0.5, base - s * 0.75);
+    ctx.lineTo(x + s * 0.4, base);
+    ctx.lineTo(x - s * 0.4, base);
+    ctx.closePath();
+    ctx.fill();
+}
+
+/** A striped flower-stall awning from x0 to x1, its scallops at `y`. */
+function stallAwning(ctx: SKRSContext2D, x0: number, x1: number, y: number) {
+    const stripes = Math.max(6, Math.round((x1 - x0) / 20));
+    const sw = (x1 - x0) / stripes;
+    for (let i = 0; i < stripes; i += 1) {
+        ctx.fillStyle = i % 2 === 0 ? '#8e8180' : '#f6efe9';
+        ctx.fillRect(x0 + i * sw, y - 14, sw, 14);
+        ctx.beginPath();
+        ctx.arc(x0 + (i + 0.5) * sw, y, sw / 2, 0, Math.PI);
+        ctx.fill();
+    }
+    ctx.fillStyle = '#473d3c';
+    ctx.fillRect(x0 - 4, y - 17, x1 - x0 + 8, 3);
+}
+
+/** A flower tiara on a little stool: she makes them for Kawakami Princess. */
+function tiaraStool(ctx: SKRSContext2D, x: number, base: number) {
+    ctx.fillStyle = '#b08a62';
+    ctx.fillRect(x - 14, base - 20, 28, 4);
+    ctx.fillRect(x - 12, base - 16, 3, 16);
+    ctx.fillRect(x + 9, base - 16, 3, 16);
+    ctx.strokeStyle = '#5e8a46';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.ellipse(x, base - 24, 12, 4, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    for (let i = 0; i < 7; i += 1) {
+        const a = (i / 7) * Math.PI * 2;
+        flowerHead(ctx, x + Math.cos(a) * 12, base - 24 + Math.sin(a) * 4, 4.5, BOUQUET_FLOWERS[i % BOUQUET_FLOWERS.length]!, 0, 300 + i);
+    }
+}
+
+/** Her chamomile milk tea on a saucer, steaming. */
+function teaCup(ctx: SKRSContext2D, x: number, base: number) {
+    ctx.fillStyle = '#f4efe8';
+    ctx.beginPath();
+    ctx.ellipse(x, base, 11, 2.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(x - 7, base - 10);
+    ctx.lineTo(x + 7, base - 10);
+    ctx.quadraticCurveTo(x + 6, base - 1, x, base - 1);
+    ctx.quadraticCurveTo(x - 6, base - 1, x - 7, base - 10);
+    ctx.fill();
+    ctx.fillStyle = '#e9d8b4';
+    ctx.beginPath();
+    ctx.ellipse(x, base - 10, 7, 1.6, 0, 0, Math.PI * 2);
+    ctx.fill();
+    steam(ctx, x - 2, base - 12, 12);
+}
+
+/** A garden arch of climbing roses over (x, base), `w` wide. */
+function roseArch(ctx: SKRSContext2D, x: number, base: number, w: number, hgt: number, wilt: number) {
+    ctx.strokeStyle = '#f4efe8';
+    ctx.lineWidth = 3.5;
+    ctx.beginPath();
+    ctx.moveTo(x - w / 2, base);
+    ctx.lineTo(x - w / 2, base - hgt + w / 2);
+    ctx.arc(x, base - hgt + w / 2, w / 2, Math.PI, 0);
+    ctx.lineTo(x + w / 2, base);
+    ctx.stroke();
+    const rand = seeded(Math.round(x));
+    for (let t = 0; t <= 1; t += 0.05) {
+        let px: number;
+        let py: number;
+        if (t < 0.33) {
+            px = x - w / 2;
+            py = base - (t / 0.33) * (hgt - w / 2);
+        } else if (t < 0.67) {
+            const a = Math.PI + ((t - 0.33) / 0.34) * Math.PI;
+            px = x + Math.cos(a) * (w / 2);
+            py = base - hgt + w / 2 + Math.sin(a) * (w / 2);
+        } else {
+            px = x + w / 2;
+            py = base - hgt + w / 2 + ((t - 0.67) / 0.33) * (hgt - w / 2);
+        }
+        ctx.fillStyle = '#4f8a42';
+        ctx.beginPath();
+        ctx.ellipse(px + (rand() - 0.5) * 6, py, 5, 3, rand() * 3, 0, Math.PI * 2);
+        ctx.fill();
+        if (rand() < 0.7) {
+            const rose: readonly [string, string] = rand() < 0.5 ? BOUQUET_FLOWERS[0]! : ['#e2566f', '#f6a7b5'];
+            flowerHead(ctx, px + (rand() - 0.5) * 7, py + (rand() - 0.5) * 5, 4.5, rose, wilt, Math.round(px * 7 + py));
+        }
+    }
+}
+
+/** A small glasshouse at (x, base): a white frame, panes catching the sun. */
+function glasshouse(ctx: SKRSContext2D, x: number, base: number, w: number, hgt: number) {
+    ctx.fillStyle = 'rgba(210, 236, 245, 0.8)';
+    ctx.beginPath();
+    ctx.moveTo(x, base);
+    ctx.lineTo(x, base - hgt * 0.6);
+    ctx.lineTo(x + w / 2, base - hgt);
+    ctx.lineTo(x + w, base - hgt * 0.6);
+    ctx.lineTo(x + w, base);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    for (let i = 1; i < 4; i += 1) {
+        ctx.beginPath();
+        ctx.moveTo(x + (w * i) / 4, base);
+        ctx.lineTo(x + (w * i) / 4, base - hgt * (0.6 + 0.4 * (1 - Math.abs(i - 2) / 2)));
+        ctx.stroke();
+    }
+    ctx.beginPath();
+    ctx.moveTo(x, base - hgt * 0.3);
+    ctx.lineTo(x + w, base - hgt * 0.3);
+    ctx.stroke();
+    // Green plants inside, and a glint on the glass.
+    ctx.fillStyle = 'rgba(79, 138, 66, 0.55)';
+    for (let i = 0; i < 5; i += 1) {
+        ctx.beginPath();
+        ctx.arc(x + w * (0.12 + i * 0.19), base - 4, 6, Math.PI, 0);
+        ctx.fill();
+    }
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.7)';
+    ctx.fillRect(x + w * 0.08, base - hgt * 0.55, w * 0.05, hgt * 0.2);
+}
+
+/** A butterfly at (x, y), `s` across, wings in `colour`. */
+function butterfly(ctx: SKRSContext2D, x: number, y: number, s: number, colour: string, tilt: number) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(tilt);
+    ctx.fillStyle = colour;
+    for (const side of [-1, 1]) {
+        ctx.beginPath();
+        ctx.ellipse(side * s * 0.5, -s * 0.2, s * 0.55, s * 0.4, side * 0.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.ellipse(side * s * 0.4, s * 0.35, s * 0.35, s * 0.28, -side * 0.4, 0, Math.PI * 2);
+        ctx.fill();
+    }
+    ctx.fillStyle = '#3a2a22';
+    ctx.fillRect(-0.8, -s * 0.5, 1.6, s);
+    ctx.restore();
+}
+
+/** A green watering can standing at (x, base). */
+function wateringCan(ctx: SKRSContext2D, x: number, base: number, s: number) {
+    ctx.fillStyle = '#5aa06a';
+    ctx.beginPath();
+    ctx.roundRect(x - s * 0.5, base - s * 0.8, s, s * 0.8, 3);
+    ctx.fill();
+    ctx.strokeStyle = '#5aa06a';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(x + s * 0.4, base - s * 0.5);
+    ctx.lineTo(x + s * 1.1, base - s * 1.0);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(x - s * 0.1, base - s * 0.85, s * 0.35, Math.PI, 0);
+    ctx.stroke();
+    ctx.fillStyle = '#3f7a50';
+    ctx.fillRect(x + s * 1.0, base - s * 1.12, s * 0.22, s * 0.22);
+}
+
+/**
+ * Curren Bouquetd'or in a flower garden, always sunny ("the days traveled
+ * with her mother are always sunny"): "A Brilliant Bouquet for You". A
+ * clear sky over trees, a glasshouse, a flower stall with a striped awning
+ * in her colours, beds of flowers, a stone path under a rose arch,
+ * butterflies, a watering can, a tiara on a stool and her chamomile milk
+ * tea.
+ *
+ * The rank band is the bouquet she is making: a ribbon-bound garland of
+ * flowers across the band, tied in up to the club's place, and past it tin
+ * buckets of loose stems still waiting to be arranged. She stands big at
+ * the club's place.
+ *
+ * She is kind and shy of conflict, so her mood worries rather than scolds:
+ * the sky stays clear but the flowers wilt a little. "Let me make a bouquet
+ * for you." / "Um… it's okay. Really." / "I'll arrange one for each of
+ * you… so please."
+ */
+function drawBouquet(ctx: SKRSContext2D, w: number, h: number, hero: number, art: Image | null, mood: number, race: SceneRace | null) {
+    const floor = hero - 10;
+    const wide = w > 1200;
+    const horizon = Math.round(hero * 0.56);
+    const wilt = Math.max(0, mood - 0.2);
+
+    const sky = ctx.createLinearGradient(0, 0, 0, horizon);
+    sky.addColorStop(0, '#7cc0ef');
+    sky.addColorStop(1, '#dff1fb');
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, w, horizon + 2);
+    sun(ctx, w * 0.12, 26, wide ? 13 : 11, 1);
+    const cl = seeded(212);
+    for (let i = 0; i < (wide ? 4 : 3); i += 1) cloud(ctx, w * (0.25 + cl() * 0.7), 18 + cl() * horizon * 0.3, 18 + cl() * 10, cl);
+
+    // Trees beyond the garden, then a hedge, then the stall.
+    for (let x = 20; x < w; x += 70 + ((x * 13) % 40)) tree(ctx, x, horizon - 12, 14 + ((x * 7) % 6));
+    ctx.fillStyle = '#5e9a52';
+    for (let x = -10; x < w + 20; x += 26) {
+        ctx.beginPath();
+        ctx.arc(x, horizon - 2, 18, Math.PI, 0);
+        ctx.fill();
+    }
+    const stallX0 = w * (wide ? 0.62 : 0.56);
+    const stallX1 = stallX0 + (wide ? 260 : 170);
+    ctx.fillStyle = '#efe6dc';
+    ctx.fillRect(stallX0 + 6, horizon - 40, stallX1 - stallX0 - 12, 52);
+    stallAwning(ctx, stallX0, stallX1, horizon - 40);
+    const shelf = seeded(77);
+    for (let x = stallX0 + 20; x < stallX1 - 14; x += 30) stemBucket(ctx, x, horizon + 10, 16, Math.floor(shelf() * 1000), wilt * 0.5);
+
+    // The garden down the whole image, round the cards.
+    const lawn = ctx.createLinearGradient(0, horizon, 0, h);
+    lawn.addColorStop(0, '#8cc26e');
+    lawn.addColorStop(Math.min(0.99, (hero - horizon) / (h - horizon)), '#77b05c');
+    lawn.addColorStop(1, '#4f8a42');
+    ctx.fillStyle = lawn;
+    ctx.fillRect(0, horizon - 2, w, h - horizon + 2);
+    // A glasshouse on the left, and a stone path up to the cards.
+    glasshouse(ctx, w * 0.26, horizon + 4, wide ? 96 : 72, 50);
+    const pathX = w * (wide ? 0.47 : 0.46);
+    ctx.fillStyle = '#ddd2bf';
+    ctx.beginPath();
+    ctx.moveTo(pathX - 11, horizon + 4);
+    ctx.lineTo(pathX + 11, horizon + 4);
+    ctx.lineTo(pathX + 40, hero);
+    ctx.lineTo(pathX - 40, hero);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(150, 130, 110, 0.35)';
+    ctx.lineWidth = 1;
+    for (let y = horizon + 12, step = 6; y < hero; y += step, step += 1.5) {
+        const half = 11 + ((y - horizon - 4) / (hero - horizon - 4)) * 29;
+        ctx.beginPath();
+        ctx.moveTo(pathX - half, y);
+        ctx.lineTo(pathX + half, y);
+        ctx.stroke();
+    }
+    // Flowerbeds along the back of the lawn.
+    const bed = seeded(613);
+    for (let x = 8; x < w; x += 9 + bed() * 10) {
+        if (x > stallX0 - 6 && x < stallX1 + 6) continue;
+        if (Math.abs(x - pathX) < 16) continue;
+        flowerHead(ctx, x, horizon + 4 + bed() * 6, 3 + bed() * 2, BOUQUET_FLOWERS[Math.floor(bed() * BOUQUET_FLOWERS.length)]!, wilt, 1000 + Math.floor(x));
+    }
+    // The rose arch over the path, butterflies, a watering can by the stall.
+    roseArch(ctx, pathX, horizon + 8, 46, 70, wilt);
+    const flutter = seeded(88);
+    const wings = ['#f7d35a', '#f2a7bd', '#ffffff', '#9fd0ff'];
+    for (let i = 0; i < (wide ? 7 : 5); i += 1) {
+        butterfly(ctx, w * (0.08 + flutter() * 0.84), 30 + flutter() * (horizon - 10), 5 + flutter() * 2.5, wings[i % 4]!, (flutter() - 0.5) * 0.8);
+    }
+    wateringCan(ctx, stallX1 + 22, horizon + 30, 14);
+    // By the stall: the tiara on its stool and her tea.
+    tiaraStool(ctx, stallX0 - 34, horizon + 34);
+    teaCup(ctx, stallX0 - 8, horizon + 30);
+
+    // The bouquet she is making, across the band.
+    const x0 = SIDE + 30;
+    const x1 = w - SIDE - 30;
+    const herX = race ? x0 + Math.max(0, Math.min(1, race.progress)) * (x1 - x0) : w * 0.45;
+    const ribbonY = floor - 30;
+    if (race) {
+        const tied = seeded(41);
+        // Leaves first, then the blooms, then the satin ribbon binding them.
+        ctx.fillStyle = '#4f8a42';
+        for (let x = x0 + 6; x < herX - 6; x += 11) {
+            ctx.beginPath();
+            ctx.ellipse(x, ribbonY - 6, 7, 3, (tied() - 0.5) * 1.2, 0, Math.PI * 2);
+            ctx.fill();
+        }
+        for (let x = x0 + 8; x < herX - 6; x += 15 + tied() * 5) {
+            flowerHead(ctx, x, ribbonY - 12 - tied() * 6, 9 + tied() * 3, BOUQUET_FLOWERS[Math.floor(tied() * BOUQUET_FLOWERS.length)]!, wilt, 2000 + Math.floor(x));
+        }
+        ctx.fillStyle = '#e9b3c4';
+        ctx.fillRect(x0, ribbonY - 3, herX - x0, 6);
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
+        ctx.fillRect(x0, ribbonY - 2, herX - x0, 1.5);
+        // Bows along it.
+        for (let x = x0 + 60; x < herX - 20; x += 120) {
+            ctx.fillStyle = '#d98ea6';
+            for (const side of [-1, 1]) {
+                ctx.beginPath();
+                ctx.ellipse(x + side * 6, ribbonY, 6, 4, side * 0.4, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.beginPath();
+            ctx.arc(x, ribbonY, 2.6, 0, Math.PI * 2);
+            ctx.fill();
+        }
+        // Past the club's place: buckets of stems, not yet arranged.
+        const waiting = seeded(52);
+        for (let x = herX + 46; x < x1 - 20; x += 52 + waiting() * 20) stemBucket(ctx, x, floor - 2, 18, Math.floor(waiting() * 1000) + 7, wilt);
+        rankPlaque(ctx, x0 + 30, ribbonY + 10, race.start);
+        rankPlaque(ctx, x1 - 30, ribbonY + 10, race.finish);
+    }
+
+    let faceY = floor - 60;
+    let reach = 30;
+    if (art) {
+        const me = standBig(ctx, art, herX, floor + 4, hero - 8, 'rgba(40, 60, 30, 0.25)');
+        faceY = me.faceY;
+        reach = me.half + 10;
+    }
+    const line = mood < 0.34 ? 'Let me make a bouquet for you.' : mood < 0.67 ? "Um… it's okay. Really." : "I'll arrange one for each of you… so please.";
     const bw = bubbleWidth(ctx, line);
     const bubbleX = herX + reach + bw > w - SIDE ? herX - reach - bw : herX + reach;
     speechBubble(ctx, bubbleX, Math.max(48, faceY - 30), line, 0);

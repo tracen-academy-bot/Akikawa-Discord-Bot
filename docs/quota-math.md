@@ -248,3 +248,35 @@ In checkpoint periods:
 
 The projection (`projectedTotal`) is still computed but no longer shown
 anywhere (removed 2026-10-24 at the club's request).
+
+## Quota changes within a month (added 2026-11-30)
+
+A quota changed partway through a month applies from the day it was made
+(the game day in progress), unless `/club fancount` is told to cover the
+whole month. Each change is kept as a `QuotaChange` row: from game day $c$
+of a month, the quota is $Q$ per period $P$. The first change for a club
+also keeps the quota it replaced (as year 0), so earlier days and months
+keep it.
+
+Each day $d$ owes the daily rate of the change in force that day,
+
+$$r_d = \begin{cases} \lfloor Q / D \rfloor & P = \text{MONTH},\ D \text{ the days in the month} \\ Q / L & P \in \{\text{DAY}, \text{WEEK}, \text{BIWEEKLY}\},\ L \in \{1, 7, 14\} \end{cases}$$
+
+and a member owes the sum over the days they were in the circle, through
+the judged day $J$, less the first `quotaDaysOffset` of those days ($O$):
+
+$$\text{expected} = \Big\lfloor \sum_{d \in S_J} r_d \Big\rfloor, \qquad S_J = \text{the member's in-circle days } d \le J \text{, without the first } O.$$
+
+The sum is taken in fourteenths ($14 r_d$ is a whole number for every
+period), so it is exact before the single floor. With one quota all month,
+$r_d$ is constant and this is the earlier formula: $\lfloor Q \cdot n / L \rfloor$ for
+$n$ owed days, or $\lfloor Q / D \rfloor \cdot n$ in MONTH. The month's goal is the sum
+over every day; a checkpoint's target is the sum through its day. The
+checkpoint schedule always follows the club's current period: only the rate
+each day owes changes.
+
+The streak counts finished days in a row on which the member earned at
+least that day's $\lfloor r_d \rfloor$; a day with no quota ends it. A streak that
+reaches day 1 carries on from the previous month, when that month's data
+runs to its last day, up to 12 months back. Each month's days are judged at
+that month's own rates.

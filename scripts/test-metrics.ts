@@ -18,6 +18,7 @@ import {
     periodWindow,
     type MemberSeries,
 } from '../src/lib/fans/metrics';
+import { buildCutoffTrend } from '../src/lib/fans/trend';
 
 const DAYS_IN_MONTH = 30;
 const DAYS_ELAPSED = 14;
@@ -441,8 +442,107 @@ function main() {
     membershipChecks();
     lifetimeChecks();
     streakChecks();
+    quotaChangeChecks();
+    trendChecks();
     console.log(`${pass} assertions passed, ${fail} failed`);
     process.exit(fail === 0 ? 0 : 1);
+}
+
+/**
+ * A quota changed partway through the month: each day owes the rate in force
+ * that day, so the days before the change keep the old quota.
+ */
+function quotaChangeChecks() {
+    // 31M/month (1M a day) for days 1-10, then 62M/month (2M a day) from day 11.
+    const opts = {
+        quota: 62_000_000,
+        period: 'MONTH' as const,
+        daysInMonth: 31,
+        currentDay: 21,
+        quotaChanges: [
+            { fromDay: 1, quota: 31_000_000, period: 'MONTH' as const },
+            { fromDay: 11, quota: 62_000_000, period: 'MONTH' as const },
+        ],
+    };
+    const p = computeCircleProgress([steady(1, 1_500_000, 21), steady(2, 2_500_000, 21)], opts);
+    const mid = p.members.find((m) => m.viewerId === 1)!;
+    const high = p.members.find((m) => m.viewerId === 2)!;
+    check('change: owed is 10 days at 1M and 10 at 2M', mid.expected, 30_000_000);
+    check('change: 1.5M a day is 0 behind against 30M', mid.behind, 0);
+    check("change: the month's goal sums both rates", p.effectiveQuota, 10_000_000 + 21 * 2_000_000);
+    check("change: the rate shown is today's", p.quotaPerDay, 2_000_000);
+    check('change: 1.5M a day misses the new 2M rate, so no streak', mid.streak, 0);
+    check('change: 2.5M a day clears both rates, all 20 finished days', high.streak, 20);
+
+    // Without a change the same figures as before: one rate all month.
+    const flat = computeCircleProgress([steady(1, 1_500_000, 21)], { ...opts, quotaChanges: undefined });
+    check('no change: 20 days at 2M', flat.members[0]!.expected, 40_000_000);
+
+    // Weekly: 7M a week through day 7, 14M a week from day 8. Week 2 ends day 14.
+    const weekly = computeCircleProgress([steady(1, 1_500_000, 14)], {
+        quota: 14_000_000,
+        period: 'WEEK',
+        daysInMonth: 31,
+        currentDay: 15,
+        quotaChanges: [
+            { fromDay: 1, quota: 7_000_000, period: 'WEEK' },
+            { fromDay: 8, quota: 14_000_000, period: 'WEEK' },
+        ],
+    });
+    check('weekly change: due by day 14 is 7M + 14M', weekly.members[0]!.expected, 21_000_000);
+    check('weekly change: 21M earned is on pace', weekly.members[0]!.behind, 0);
+
+    // A quota set to nothing mid-month: those days owe nothing and end a streak.
+    const cleared = computeCircleProgress([steady(1, 5_000_000, 6)], {
+        quota: 0,
+        period: 'MONTH',
+        daysInMonth: 30,
+        currentDay: 7,
+        quotaChanges: [
+            { fromDay: 1, quota: 30_000_000, period: 'MONTH' },
+            { fromDay: 5, quota: 0, period: 'MONTH' },
+        ],
+    });
+    check('cleared from day 5: owed is days 1-4 only', cleared.members[0]!.expected, 4_000_000);
+    check('cleared from day 5: no quota, no streak', cleared.members[0]!.streak, 0);
+}
+
+/** `/club trend`: gains from daily readings, the day in progress left out. */
+function trendChecks() {
+    const readings = [
+        { cutoff: 500, day: 1, points: 1_000 },
+        { cutoff: 500, day: 2, points: 2_100 },
+        { cutoff: 500, day: 3, points: 3_300 },
+        { cutoff: 500, day: 4, points: 3_500 }, // day 4 is in progress
+        { cutoff: 1000, day: 1, points: 800 },
+        { cutoff: 1000, day: 3, points: 2_600 }, // day 2 was missed
+    ];
+    const t = buildCutoffTrend(readings, {
+        monthLabel: 'November 2026',
+        today: 4,
+        clubs: [
+            { name: 'Primrose', points: 3_000, rank: 520 },
+            { name: 'Cosmos', points: 4_000, rank: 480 },
+            { name: 'New', points: null, rank: null },
+        ],
+    });
+    const t500 = t.rows.find((r) => r.cutoff === 500)!;
+    const t1000 = t.rows.find((r) => r.cutoff === 1000)!;
+    check('trend: charts finished days only', t.lastFinishedDay, 3);
+    check('trend: day 1 gains its own reading', t.gains[500]![0], 1_000);
+    check('trend: T500 gains per day', t.gains[500]!.join(','), '1000,1100,1200');
+    check('trend: points include the day in progress', t500.points, 3_500);
+    check('trend: last gain is day 3', t500.lastGain, 1_200);
+    check('trend: average over finished days', t500.averageGain, 1_100);
+    check('trend: clubs by points, most first, unknown last', t.clubs.map((c) => c.name).join(','), 'Cosmos,Primrose,New');
+    check('trend: club gap is club less cutoff', t.clubs.find((c) => c.name === 'Primrose')!.gaps[500], -500);
+    check('trend: a club ahead has a positive gap', t.clubs[0]!.gaps[1000], 1_400);
+    check('trend: no points, no gap', t.clubs[2]!.gaps[500], null);
+    check('trend: a cutoff with no readings, no gap', t.clubs[0]!.gaps[30], null);
+    check('trend: a missed day leaves both its gains unknown', t.gains[1000]!.join(','), '800,,');
+    check('trend: T500 is A+', t500.tier, 'A+');
+    check('trend: a cutoff with no readings has no points', t.rows.find((r) => r.cutoff === 30)!.points, null);
+    check('trend: T1000 average uses the known day', t1000.averageGain, 800);
 }
 
 main();

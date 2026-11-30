@@ -1,4 +1,4 @@
-import type { TrackedCircle } from '@prisma/client';
+import type { QuotaPeriod, TrackedCircle } from '@prisma/client';
 import { prisma } from '../../db/prisma';
 import { recordReadings } from './readings';
 import { getCircle, getTopCircles, isConfigured } from '../umamoe/client';
@@ -10,6 +10,7 @@ import {
     toSafeNumber,
     type CircleProgress,
     type MemberSeries,
+    type QuotaChangeEntry,
 } from './metrics';
 
 /**
@@ -365,6 +366,60 @@ export async function syncBenchmark(): Promise<{ tier: number; entry: number; av
     return written;
 }
 
+/** Orders (year, month) pairs: year 0 is the baseline before any change. */
+const monthKey = (year: number, month: number) => year * 12 + month;
+
+/**
+ * The quotas in force through one month of a club, for `computeCircleProgress`:
+ * whichever applied when the month began (from day 1), then each change made
+ * during it. Undefined when no change was ever recorded, so the club's
+ * current quota holds.
+ */
+export async function quotaChangesFor(circleId: string, year: number, month: number): Promise<QuotaChangeEntry[] | undefined> {
+    const rows = await prisma.quotaChange.findMany({
+        where: { trackedCircleId: circleId },
+        orderBy: [{ year: 'asc' }, { month: 'asc' }, { day: 'asc' }],
+    });
+    if (rows.length === 0) return undefined;
+    const target = monthKey(year, month);
+    const entries: QuotaChangeEntry[] = [];
+    const before = rows.filter((r) => monthKey(r.year, r.month) < target).at(-1);
+    const startsOwn = rows.some((r) => monthKey(r.year, r.month) === target && r.day === 1);
+    if (before && !startsOwn) entries.push({ fromDay: 1, quota: toSafeNumber(before.quota), period: before.period });
+    for (const r of rows) if (monthKey(r.year, r.month) === target) entries.push({ fromDay: r.day, quota: toSafeNumber(r.quota), period: r.period });
+    return entries.length > 0 ? entries : undefined;
+}
+
+/**
+ * Records a club's new quota from `fromDay` of the game month in progress
+ * (1 for the whole month). Changes made later in the month are dropped: this
+ * one replaces them. The first change for a club also records the quota it
+ * replaces, as year 0, so the days and months before it keep that quota.
+ *
+ * @param previous The club's quota and period before this change.
+ */
+export async function recordQuotaChange(
+    circleId: string,
+    previous: { quota: bigint; period: QuotaPeriod },
+    next: { quota: bigint; period: QuotaPeriod },
+    fromDay: number,
+    now = new Date(),
+): Promise<void> {
+    const { year, month } = currentGameMonth(now);
+    const existing = await prisma.quotaChange.count({ where: { trackedCircleId: circleId } });
+    await prisma.$transaction([
+        ...(existing === 0
+            ? [prisma.quotaChange.create({ data: { trackedCircleId: circleId, year: 0, month: 1, day: 1, quota: previous.quota, period: previous.period } })]
+            : []),
+        prisma.quotaChange.deleteMany({ where: { trackedCircleId: circleId, year, month, day: { gte: fromDay } } }),
+        prisma.quotaChange.deleteMany({ where: { trackedCircleId: circleId, OR: [{ year: { gt: year } }, { year, month: { gt: month } }] } }),
+        prisma.quotaChange.create({ data: { trackedCircleId: circleId, year, month, day: fromDay, quota: next.quota, period: next.period } }),
+    ]);
+}
+
+/** How many months back a streak may be carried. */
+const STREAK_CARRY_MONTHS = 12;
+
 /**
  * Rebuilds a circle's progress from stored snapshots.
  *
@@ -377,6 +432,7 @@ export async function loadCircleProgress(
     year: number,
     month: number,
     quotaDaysOffset = 0,
+    carryMonths = STREAK_CARRY_MONTHS,
 ): Promise<CircleProgress | null> {
     const snapshots = await prisma.fanSnapshot.findMany({
         where: { trackedCircleId: circle.id, year, month },
@@ -406,7 +462,8 @@ export async function loadCircleProgress(
         if (snapshot.shameScore !== null) series.shameScore = snapshot.shameScore;
     }
 
-    return computeCircleProgress([...byViewer.values()], {
+    const progress = computeCircleProgress([...byViewer.values()], {
+        quotaChanges: await quotaChangesFor(circle.id, year, month),
         quota: toSafeNumber(circle.quota),
         period: circle.quotaPeriod,
         monthName: new Date(Date.UTC(year, month - 1, 1)).toLocaleString('en-US', { month: 'long', timeZone: 'UTC' }),
@@ -415,16 +472,43 @@ export async function loadCircleProgress(
         // In the current month today is not over, so its checkpoint is still open.
         ...(year === now.year && month === now.month ? { currentDay: now.day } : {}),
     });
+    await carryStreaks(circle, year, month, quotaDaysOffset, carryMonths, progress);
+    return progress;
+}
+
+/**
+ * Carries streaks over from last month. A streak that reaches back to day 1
+ * (or, before any day of this month has finished, every member's) goes on
+ * with the streak the member ended last month on, when last month's data
+ * runs to its last day; that streak was carried the same way, up to
+ * `STREAK_CARRY_MONTHS` months back. Each month's days are judged at that
+ * month's own rates.
+ */
+async function carryStreaks(circle: TrackedCircle, year: number, month: number, quotaDaysOffset: number, carryMonths: number, progress: CircleProgress) {
+    if (carryMonths <= 0) return;
+    const start = progress.finishedDay;
+    const carrying = progress.members.filter((m) => (start === 0 ? true : m.streak === start));
+    if (carrying.length === 0) return;
+    const prev = monthsBefore(year, month, 1);
+    const last = await loadCircleProgress(circle, prev.year, prev.month, quotaDaysOffset, carryMonths - 1);
+    // A missing last day breaks the run rather than bridging it.
+    if (!last || last.finishedDay < last.daysInMonth) return;
+    const ended = new Map(last.members.map((m) => [m.viewerId, m.streak]));
+    for (const m of carrying) m.streak += ended.get(m.viewerId) ?? 0;
 }
 
 /** Benchmark history for the chart, oldest first. */
 export async function loadBenchmarkHistory(days = 14): Promise<
     { day: number; month: number; tiers: Record<number, { entry: number; average: number }> }[]
 > {
-    const rows = await prisma.benchmarkSnapshot.findMany({
-        orderBy: [{ year: 'asc' }, { month: 'asc' }, { day: 'asc' }],
-        take: days * BENCHMARK_TIERS.length,
-    });
+    // The newest rows, put back in date order: oldest-first with `take`
+    // would keep the first days ever recorded and never show a new one.
+    const rows = (
+        await prisma.benchmarkSnapshot.findMany({
+            orderBy: [{ year: 'desc' }, { month: 'desc' }, { day: 'desc' }],
+            take: days * BENCHMARK_TIERS.length,
+        })
+    ).reverse();
 
     const byDate = new Map<string, { day: number; month: number; tiers: Record<number, { entry: number; average: number }> }>();
 

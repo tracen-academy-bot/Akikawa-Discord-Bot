@@ -4,6 +4,21 @@ Decisions that changed project direction. Newest first.
 
 ---
 
+## 2026-11-30 — Quota changes apply from today; streaks carry over; cutoff trend
+
+- "This should only update from current point; if you wanna force from
+  start of month add a choice to override." A `/club fancount` change now
+  applies from the game day in progress; a **Starts** choice can apply it
+  to the whole month instead. Reverses the old behaviour, where a new quota
+  rewrote every day of the month.
+- Streaks: asked whether they carry into later months (they did not); the
+  user said they should. Each month's days are judged at that month's rate.
+- "A club trend to show T1000/500/etc counts", to see a change right away:
+  `/club trend`, the cutoffs' monthly points per day. History starts on
+  deploy; uma.moe keeps none.
+
+---
+
 ## 2026-11-21 — #club-bio: poster at the bottom, links at the top; poster redesigned
 
 - Settles the open question from 2026-11-04: the poster is part of the

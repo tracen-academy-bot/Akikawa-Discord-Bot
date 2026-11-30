@@ -22,3 +22,21 @@ export async function autocompleteTrackedCircle(interaction: AutocompleteInterac
 
     await interaction.respond(matches);
 }
+
+/**
+ * The circle a `circle:` option means, from `pool`. The option normally holds
+ * the circle's ID, picked from the autocomplete list; a name typed and sent
+ * without picking arrives as plain text instead. So: the ID, else the one
+ * circle whose name matches ignoring case, else the one whose name contains
+ * it ignoring case. Null when nothing, or more than one, matches.
+ */
+export function matchCircleOption<T extends { id: string; name: string }>(pool: readonly T[], value: string): T | null {
+    const byId = pool.find((c) => c.id === value);
+    if (byId) return byId;
+    const typed = value.trim().toLowerCase();
+    if (!typed) return null;
+    const exact = pool.filter((c) => c.name.toLowerCase() === typed);
+    if (exact.length > 0) return exact.length === 1 ? exact[0]! : null;
+    const partial = pool.filter((c) => c.name.toLowerCase().includes(typed));
+    return partial.length === 1 ? partial[0]! : null;
+}
