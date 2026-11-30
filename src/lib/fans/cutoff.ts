@@ -214,12 +214,26 @@ export async function refreshCutoff(cutoff: number, now = new Date()): Promise<C
 }
 
 /**
- * Keeps a cutoff's points as the game day's reading for `/club trend`,
- * replacing any earlier one that day. A failed write is logged, never thrown:
- * the trend is a record, and the figures it records are already in memory.
+ * The game day uma.moe's monthly points are through: the day before the one
+ * in progress. They update once a day, at the reset (on 2026-11-30, during
+ * game day 29, a circle's points matched its members' fans through day 28).
+ * On day 1 that is the last day of the month before.
+ */
+export function pointsDay(now = new Date()): { year: number; month: number; day: number } {
+    const game = currentGameMonth(now);
+    if (game.day > 1) return { ...game, day: game.day - 1 };
+    const prev = monthsBefore(game.year, game.month, 1);
+    return { ...prev, day: new Date(Date.UTC(prev.year, prev.month, 0)).getUTCDate() };
+}
+
+/**
+ * Keeps a cutoff's points as the reading for the day they are through (see
+ * `pointsDay`), replacing any earlier one for that day. A failed write is
+ * logged, never thrown: the trend is a record, and the figures it records are
+ * already in memory.
  */
 export async function recordCutoffPoints(cutoff: number, points: number, now = new Date()): Promise<void> {
-    const { year, month, day } = currentGameMonth(now);
+    const { year, month, day } = pointsDay(now);
     try {
         await prisma.cutoffReading.upsert({
             where: { year_month_day_cutoff: { year, month, day, cutoff } },

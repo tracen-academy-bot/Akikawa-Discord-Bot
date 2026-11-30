@@ -57,7 +57,7 @@ function sleep(ms: number): Promise<void> {
  * will never succeed on retry, so it fails immediately with a message that says
  * what to do about it.
  */
-async function get<T>(path: string, query: Record<string, string | number | undefined> = {}): Promise<T> {
+export async function get<T>(path: string, query: Record<string, string | number | undefined> = {}): Promise<T> {
     if (!API_KEY) {
         throw new UmaMoeError(
             0,
