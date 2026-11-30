@@ -87,8 +87,10 @@ export interface MemberProgress {
     finishedDayGain: number;
     /**
      * Finished days in a row, ending on `CircleProgress.finishedDay`, on which
-     * the member earned at least `quotaPerDay` while in the circle. Zero if
-     * the last finished day fell short. This month only.
+     * the member earned at least that day's quota rate while in the circle.
+     * Zero if the last finished day fell short. `computeCircleProgress`
+     * counts this month only; `loadCircleProgress` carries a run that reaches
+     * day 1 on from the months before.
      */
     streak: number;
     /** Days this month, through the latest day, that this member spent in the circle. */
@@ -202,6 +204,32 @@ export interface QuotaOptions {
      * past month, where every day with data is finished.
      */
     currentDay?: number;
+    /**
+     * Quotas that took over partway through the month, oldest first: from
+     * `fromDay` on, each day owes `quota` per `period` at that period's daily
+     * rate. Days before the first entry owe `quota` per `period` above. Omit
+     * when one quota held all month. The checkpoint schedule always follows
+     * `period`; only the rate each day owes changes.
+     */
+    quotaChanges?: QuotaChangeEntry[] | undefined;
+}
+
+/** A quota that applies from one game day of the month on. */
+export interface QuotaChangeEntry {
+    fromDay: number;
+    quota: number;
+    period: QuotaPeriod;
+}
+
+/**
+ * Fourteen times one day's quota rate, so every period's daily rate is a
+ * whole number (DAY is quota, WEEK quota / 7, BIWEEKLY quota / 14) and a sum
+ * over days is exact until it is floored once. MONTH's rate is floored per
+ * day first, as `quotaPerDayFor` does.
+ */
+function rate14(quota: number, period: QuotaPeriod, daysInMonth: number): number {
+    if (period === 'MONTH') return Math.floor(quota / daysInMonth) * 14;
+    return (quota * 14) / periodLength(period);
 }
 
 /**
@@ -465,7 +493,23 @@ export function computeCircleProgress(series: MemberSeries[], options: QuotaOpti
     const daysElapsed = Math.min(daysInMonth, Math.max(0, ...[...month.values()].map((g) => g.lastDay)));
     // The last complete game day: the day in progress is not, when known.
     const finishedDay = options.currentDay === undefined ? daysElapsed : Math.max(0, Math.min(daysElapsed, options.currentDay - 1));
-    const quotaPerDay = quotaPerDayFor(period, quota, daysInMonth);
+    // Each day's rate (times 14): the quota in force that day.
+    const changes = [...(options.quotaChanges ?? [])].sort((a, b) => a.fromDay - b.fromDay);
+    const dayRate14: number[] = [];
+    for (let day = 1; day <= daysInMonth; day += 1) {
+        const entry = changes.filter((c) => c.fromDay <= day).at(-1);
+        dayRate14.push(entry ? rate14(entry.quota, entry.period, daysInMonth) : rate14(quota, period, daysInMonth));
+    }
+    /** One day's rate, floored to whole fans. */
+    const rateOn = (day: number) => Math.floor((dayRate14[Math.min(daysInMonth, Math.max(1, day)) - 1] ?? 0) / 14);
+    /** Fans due over every day from 1 through `day`, regardless of membership. */
+    const dueThrough = (day: number) => {
+        let sum = 0;
+        for (let d = 1; d <= Math.min(day, daysInMonth); d += 1) sum += dayRate14[d - 1]!;
+        return Math.floor(sum / 14);
+    };
+    // The rate shown on reports: today's, or the last day's in a past month.
+    const quotaPerDay = rateOn(options.currentDay ?? Math.max(1, daysElapsed));
 
     /**
      * Fans earned this month through the end of `day`: zero before day 1,
@@ -490,8 +534,6 @@ export function computeCircleProgress(series: MemberSeries[], options: QuotaOpti
     let judgedDay: number;
     let effectiveQuota: number;
     let nextCheckpointTarget: number;
-    /** Fans due for a given number of days owed. */
-    let requirement: (daysOwed: number) => number;
 
     if (period === 'MONTH') {
         window = periodWindow(period, daysElapsed, daysInMonth);
@@ -507,11 +549,9 @@ export function computeCircleProgress(series: MemberSeries[], options: QuotaOpti
         // over, so it is neither owed nor averaged yet (only on day 1, before
         // any day has finished, does today count).
         judgedDay = finishedDay > 0 ? finishedDay : daysElapsed;
-        effectiveQuota = quotaPerDay * daysInMonth;
+        effectiveQuota = dueThrough(daysInMonth);
         nextCheckpointTarget = effectiveQuota;
-        requirement = (days) => quotaPerDay * days;
     } else {
-        const length = periodLength(period);
         // Days that are over. The day in progress cannot have been missed yet.
         const finished = options.currentDay === undefined ? daysElapsed : Math.min(daysElapsed, options.currentDay - 1);
         ({ last: checkpointDay, next: nextCheckpointDay } = checkpointsAround(period, finished, daysInMonth));
@@ -519,12 +559,11 @@ export function computeCircleProgress(series: MemberSeries[], options: QuotaOpti
         window = periodWindow(period, Math.max(1, nextCheckpointDay), daysInMonth);
         daysRemaining = Math.max(0, nextCheckpointDay - finished);
         judgedDay = Math.max(0, finished);
-        // Exact division, floored once, so a 14M weekly quota is exactly 28M
-        // after two weeks and a 3-day stub owes 3/7 of a week. The same rate
-        // runs all month, so a 17-day biweekly half owes 17/14 of a quota.
-        requirement = (days) => Math.floor((quota * days) / length);
-        effectiveQuota = requirement(daysInMonth);
-        nextCheckpointTarget = requirement(nextCheckpointDay);
+        // Exact division, floored once (see `rate14`), so a 14M weekly quota
+        // is exactly 28M after two weeks and a 3-day stub owes 3/7 of a week.
+        // A 17-day biweekly half owes 17/14 of a quota.
+        effectiveQuota = dueThrough(daysInMonth);
+        nextCheckpointTarget = dueThrough(nextCheckpointDay);
     }
 
     const members = current.map<MemberProgress>((member) => {
@@ -540,10 +579,27 @@ export function computeCircleProgress(series: MemberSeries[], options: QuotaOpti
         // the average by a third. Before any day has finished, today counts.
         const averagedThrough = finishedDay > 0 ? finishedDay : daysElapsed;
         const dataDays = daysInCircleThrough(g, averagedThrough);
-        const owedThrough = (day: number) => Math.max(0, daysInCircleThrough(g, day) - quotaDaysOffset);
-        const quotaDays = period === 'MONTH' ? Math.max(0, daysInCircleThrough(g, judgedDay) - quotaDaysOffset) : owedThrough(judgedDay);
+        const quotaDays = Math.max(0, daysInCircleThrough(g, judgedDay) - quotaDaysOffset);
+        /**
+         * Fans owed from day 1 through `day`: each day in the circle at that
+         * day's rate, less the first `quotaDaysOffset` of them. Days not
+         * reached yet count as in the circle.
+         */
+        const owedFans = (day: number) => {
+            let sum = 0;
+            let skip = quotaDaysOffset;
+            for (let d = 1; d <= Math.min(day, daysInMonth); d += 1) {
+                if (d <= daysElapsed && !g.inCircle[d - 1]) continue;
+                if (skip > 0) {
+                    skip -= 1;
+                    continue;
+                }
+                sum += dayRate14[d - 1]!;
+            }
+            return Math.floor(sum / 14);
+        };
 
-        const expected = requirement(quotaDays);
+        const expected = owedFans(judgedDay);
         // Fans and requirement over the same days. In MONTH this is `total`.
         const behind = Math.max(0, expected - cumulativeAt(g, judgedDay));
         const onPace = behind === 0;
@@ -556,15 +612,16 @@ export function computeCircleProgress(series: MemberSeries[], options: QuotaOpti
             const shortfall = Math.max(0, effectiveQuota - total);
             needPerDay = onPace || daysRemaining === 0 ? null : Math.floor(shortfall / daysRemaining);
         } else {
-            target = requirement(owedThrough(nextCheckpointDay));
+            target = owedFans(nextCheckpointDay);
             needPerDay = daysRemaining === 0 || total >= target ? null : Math.floor((target - total) / daysRemaining);
         }
 
-        // Days in a row at or above the daily rate, back from the last finished day.
-        // Without a quota every day would count, so there is no streak.
+        // Days in a row at or above each day's rate, back from the last
+        // finished day. A day with no quota ends it: otherwise every day would
+        // count. `loadCircleProgress` carries a streak on from last month.
         let streak = 0;
-        for (let day = finishedDay; quotaPerDay > 0 && day >= 1 && g.inCircle[day - 1]; day -= 1) {
-            if (cumulativeAt(g, day) - cumulativeAt(g, day - 1) < quotaPerDay) break;
+        for (let day = finishedDay; day >= 1 && rateOn(day) > 0 && g.inCircle[day - 1]; day -= 1) {
+            if (cumulativeAt(g, day) - cumulativeAt(g, day - 1) < rateOn(day)) break;
             streak += 1;
         }
 

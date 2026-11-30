@@ -411,6 +411,7 @@ model TrackedCircle {
     members   ClubMember[]
     snapshots FanSnapshot[]
     readings  FanReading[]
+    quotaChanges QuotaChange[]
     banner    ClubBanner?
 
     @@unique([guildId, circleId])
@@ -480,6 +481,45 @@ model FanReading {
     circle TrackedCircle @relation(fields: [trackedCircleId], references: [id], onDelete: Cascade)
 
     @@index([trackedCircleId, takenAt])
+}
+
+/// A club's quota from one game day on. `/club fancount` writes one per
+/// change: from the day in progress by default, or from day 1 of the month
+/// when told to. A day owes the rate of the latest change at or before it;
+/// with no change on record, the club's current quota. The first change also
+/// records the quota it replaced (year 0), so earlier months keep it.
+model QuotaChange {
+    id              String      @id @default(cuid())
+    trackedCircleId String
+    year            Int
+    month           Int
+    /// First game day of the month this quota applies to.
+    day             Int
+    quota           BigInt
+    period          QuotaPeriod
+    createdAt       DateTime    @default(now())
+
+    circle TrackedCircle @relation(fields: [trackedCircleId], references: [id], onDelete: Cascade)
+
+    @@unique([trackedCircleId, year, month, day])
+}
+
+/// Monthly points of the circle on a ranking cutoff place (T30, T100, T500,
+/// T1000, T3000), one row per cutoff per game day, overwritten by each
+/// refresh that day so it ends on the day's last reading. uma.moe ranks only
+/// the present, so the history starts with the first refresh.
+model CutoffReading {
+    id         String   @id @default(cuid())
+    year       Int
+    month      Int
+    day        Int
+    /// The ranking place, e.g. 500.
+    cutoff     Int
+    points     BigInt
+    takenAt    DateTime @default(now())
+
+    @@unique([year, month, day, cutoff])
+    @@index([year, month])
 }
 
 /// Daily fans-per-member-per-day figures at the top-N circle cutoffs.

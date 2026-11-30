@@ -73,6 +73,7 @@ export const AUDIENCE: Record<string, Audience> = {
     'timer leaderboard': 'everyone',
     'timer specials': 'managers',
     'club poster': 'everyone',
+    'club trend': 'everyone',
     scout: 'everyone',
     close: 'everyone',
 

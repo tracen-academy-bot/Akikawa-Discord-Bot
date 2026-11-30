@@ -81,8 +81,10 @@ async function main() {
     check('each page of the band is fetched once', lists.map((r) => /page=(\d+)/.exec(r)?.[1]), ['9', '10']);
     check('places past the end of the ranking are skipped', [series.circles, series.from, series.to], [9, 950, 1050]);
     check('this month, then last month when it is short', requests.filter((r) => r.includes('circle_id=950&')).map((r) => /month=(\d+)/.exec(r)?.[1]), ['10', '9']);
-    check('the last 7 days, oldest first, across the months',
-        series.days.map((d) => `${d.month}/${d.day}`), ['9/27', '9/28', '9/29', '9/30', '10/1', '10/2', '10/3']);
+    // It is game day 3 of October: that day is in progress, so its fans so far
+    // would read as a bad day (2.21M against about 6.3M, on 2026-11-30).
+    check('the last 7 finished days, oldest first, across the months, not the day in progress',
+        series.days.map((d) => `${d.month}/${d.day}`), ['9/26', '9/27', '9/28', '9/29', '9/30', '10/1', '10/2']);
     // Sampled 950..1030: 960, 980, 1000, 1020 are one-member (4); 950, 970, 990, 1010, 1030 three-member (5).
     check('circles are pooled by member, not averaged', series.days[0]?.perMember, Math.round((4 * 1_000_000 + 5 * 6_000_000) / (4 + 15)));
     check('members counted across circles', series.days[0]?.members, 19);
@@ -103,7 +105,7 @@ async function main() {
     check('the option line', line, 'T1000 (950–1050) per member/day, last 7 days: 1.79M 1.79M 1.79M 1.79M 1.79M 1.79M 1.79M');
     const widest = cutoff.cutoffLine({ ...series, rank: 3000, from: 2950, to: 3050, days: series.days.map((d) => ({ ...d, perMember: 12_345_678 })) });
     check('even T3000 with big numbers fits an option description', (widest?.length ?? 0) <= 100, true);
-    check('the dated detail', cutoff.cutoffDetail(series)?.startsWith('T1000 (9 circles ranked 950–1050), fans per member per day: 9/27: **1.79M** · '), true);
+    check('the dated detail', cutoff.cutoffDetail(series)?.startsWith('T1000 (9 circles ranked 950–1050), fans per member per day: 9/26: **1.79M** · '), true);
     check('nothing to show before the first run', [cutoff.cutoffLine(null), cutoff.cutoffDetail(null)], [null, null]);
 
     // ── The rank band ─────────────────────────────────────────────────────────

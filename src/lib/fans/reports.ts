@@ -155,8 +155,10 @@ export async function buildTrainerReport(
         rankInCircle: member?.rank ?? null,
         circleSize: progress?.members.length ?? null,
         bestDay,
-        aboveQuotaStreak,
-        quotaPerDay,
+        // The report's streak where the trainer is on it: finished days, each
+        // at its own rate, carried on from last month.
+        aboveQuotaStreak: member?.streak ?? aboveQuotaStreak,
+        quotaPerDay: progress?.quotaPerDay ?? quotaPerDay,
         trainerName,
         circleName: circle.name,
         dailyGains,

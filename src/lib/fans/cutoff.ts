@@ -3,6 +3,7 @@ import { getCircle, getCirclesAtRanks } from '../umamoe/client';
 import type { UmaCircleMember } from '../umamoe/types';
 import { circleSnapshots, latestSnapshot, monthGains } from './metrics';
 import { currentGameMonth, monthsBefore } from './ingest';
+import { prisma } from '../../db/prisma';
 
 /**
  * What each expected rank is up against: fans per member per day over the
@@ -169,7 +170,7 @@ export async function refreshCutoff(cutoff: number, now = new Date()): Promise<C
     const circles = [...ranked.values()].filter((c) => c.circle_id);
     if (circles.length === 0) throw new Error(`uma.moe has no circles ranked ${places[0]} to ${places.at(-1)}`);
 
-    const { year, month } = currentGameMonth(now);
+    const { year, month, day: today } = currentGameMonth(now);
     const prev = monthsBefore(year, month, 1);
     // Pooled per game day, keyed "year-month-day".
     const pooled = new Map<string, { year: number; month: number; day: number; total: number; members: number }>();
@@ -188,11 +189,13 @@ export async function refreshCutoff(cutoff: number, now = new Date()): Promise<C
         const id = circle.circle_id!;
         const thisMonth = dailyTotals(raws((await getCircle(id, month, year)).members));
         add(year, month, thisMonth);
-        if (thisMonth.length < CUTOFF_DAYS) add(prev.year, prev.month, dailyTotals(raws((await getCircle(id, prev.month, prev.year)).members)));
+        if (thisMonth.filter((d) => d.day < today).length < CUTOFF_DAYS) add(prev.year, prev.month, dailyTotals(raws((await getCircle(id, prev.month, prev.year)).members)));
         contributed += 1;
     }
 
+    // The day in progress is not over: its fans so far would read as a bad day.
     const days = [...pooled.values()]
+        .filter((d) => !(d.year === year && d.month === month && d.day >= today))
         .sort((a, b) => a.year - b.year || a.month - b.month || a.day - b.day)
         .map((d) => ({ year: d.year, month: d.month, day: d.day, perMember: Math.round(d.total / d.members), members: d.members }));
 
@@ -206,7 +209,32 @@ export async function refreshCutoff(cutoff: number, now = new Date()): Promise<C
         computedAt: now,
     };
     latest.set(cutoff, series);
+    if (series.points !== null && series.points !== undefined) await recordCutoffPoints(cutoff, series.points, now);
     return series;
+}
+
+/**
+ * Keeps a cutoff's points as the game day's reading for `/club trend`,
+ * replacing any earlier one that day. A failed write is logged, never thrown:
+ * the trend is a record, and the figures it records are already in memory.
+ */
+export async function recordCutoffPoints(cutoff: number, points: number, now = new Date()): Promise<void> {
+    const { year, month, day } = currentGameMonth(now);
+    try {
+        await prisma.cutoffReading.upsert({
+            where: { year_month_day_cutoff: { year, month, day, cutoff } },
+            create: { year, month, day, cutoff, points: BigInt(points), takenAt: now },
+            update: { points: BigInt(points), takenAt: now },
+        });
+    } catch (e) {
+        console.warn(`Recording T${cutoff}'s points failed:`, e instanceof Error ? e.message : e);
+    }
+}
+
+/** Every cutoff's daily readings for one game month, oldest first. */
+export async function cutoffReadings(year: number, month: number): Promise<{ cutoff: number; day: number; points: number; takenAt: Date }[]> {
+    const rows = await prisma.cutoffReading.findMany({ where: { year, month }, orderBy: [{ cutoff: 'asc' }, { day: 'asc' }] });
+    return rows.map((r) => ({ cutoff: r.cutoff, day: r.day, points: Number(r.points), takenAt: r.takenAt }));
 }
 
 /**
@@ -243,7 +271,9 @@ export async function refreshCutoffPoints(): Promise<void> {
     for (const cutoff of cutoffs) {
         const series = latest.get(cutoff);
         const points = ranked.get(cutoff)?.monthly_point;
-        if (series && points !== undefined && points !== null) latest.set(cutoff, { ...series, points });
+        if (points === undefined || points === null) continue;
+        if (series) latest.set(cutoff, { ...series, points });
+        await recordCutoffPoints(cutoff, points);
     }
 }
 
@@ -258,7 +288,7 @@ export async function refreshCutoffsIfStale(now = new Date()): Promise<{ done: n
 }
 
 /** Expected-rank names for each cutoff, as shown on reports. */
-const CUTOFF_TIER: Record<number, string> = { 30: 'S+', 100: 'S', 500: 'A+', 1000: 'A', 3000: 'B+' };
+export const CUTOFF_TIER: Record<number, string> = { 30: 'S+', 100: 'S', 500: 'A+', 1000: 'A', 3000: 'B+' };
 
 /** One edge of a rank band: a cutoff place and the points sitting on it. */
 export interface BandEdge {

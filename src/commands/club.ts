@@ -27,9 +27,11 @@ import type { AlertFrequency, TrackedCircle, ClubMember, ClubRank, ClubMemberRol
 import { buildCircleReport } from '../lib/fans/scheduler';
 import { DEFAULT_PALETTE, PALETTES, paletteOf } from '../lib/image/theme';
 import { FAN_REPORT_LAYOUTS, layoutsOf, type FanReportLayout } from '../lib/image/renderFanReport';
-import { backfillOnce, syncCircle } from '../lib/fans/ingest';
+import { backfillOnce, currentGameMonth, recordQuotaChange, syncCircle } from '../lib/fans/ingest';
 import { PERIOD_CHOICES, RANK_CHOICES, clubQuotaText, formatRank, clubDailyRequirement } from '../lib/clubFormat';
-import { cutoffDetail, cutoffForRank, cutoffLine } from '../lib/fans/cutoff';
+import { cutoffDetail, cutoffForRank, cutoffLine, cutoffReadings } from '../lib/fans/cutoff';
+import { buildCutoffTrend } from '../lib/fans/trend';
+import { renderCutoffTrend } from '../lib/image/renderCutoffTrend';
 import { toSafeNumber } from '../lib/fans/metrics';
 import { clubHeadcount, posterClubs, rankGroup, publishDirectory, refreshDirectory, type DirectoryChannel, type DirectoryGuild } from '../lib/clubDirectory';
 import { buildProfileModal } from './clubProfile';
@@ -190,6 +192,12 @@ export const data = new SlashCommandBuilder()
             .setDescription("Set a club's report time, theme and layout (its staff or Club Managers).")
             .addStringOption((opt) => opt.setName('club').setDescription('Club').setRequired(true).setAutocomplete(true))
     )
+    .addSubcommand((sub) =>
+        sub
+            .setName('trend')
+            .setDescription('The T30 to T3000 cutoff points this month, day by day.')
+            .addStringOption((opt) => opt.setName('club').setDescription('Show how far this club is from each cutoff').setAutocomplete(true))
+    )
 
     .addSubcommandGroup((group) =>
         group
@@ -278,6 +286,9 @@ export async function execute(interaction: ChatInputCommandInteraction) {
             break;
         case 'fancount':
             await handleFancount(interaction, member);
+            break;
+        case 'trend':
+            await handleTrend(interaction);
             break;
         case 'reports':
             await handleReports(interaction, member);
@@ -378,6 +389,7 @@ const FIELD = {
     rank: 'club:rank',
     quota: 'club:quota',
     period: 'club:period',
+    quotaFrom: 'club:quota-from',
     time: 'club:report-time',
     zone: 'club:report-zone',
     home: 'club:home',
@@ -1028,7 +1040,44 @@ export function buildFancountModal(club: Club): ModalBuilder {
                     .setCustomId(FIELD.period)
                     .addOptions(PERIOD_CHOICES.map((p) => ({ label: p.name, value: p.value, default: p.value === club.quotaPeriod }))),
             ),
+            new LabelBuilder()
+                .setLabel('Starts')
+                .setDescription('Days already played keep the old quota unless it covers the whole month.')
+                .setStringSelectMenuComponent(
+                    new StringSelectMenuBuilder()
+                        .setCustomId(FIELD.quotaFrom)
+                        .addOptions(
+                            { label: 'From today', value: QUOTA_FROM_TODAY, description: 'Earlier days this month keep the old quota.', default: true },
+                            { label: 'From the start of the month', value: QUOTA_FROM_MONTH, description: 'Every day this month owes the new quota.' },
+                        ),
+                ),
         );
+}
+
+/** The fancount form's "Starts" choices. */
+const QUOTA_FROM_TODAY = 'today';
+const QUOTA_FROM_MONTH = 'month';
+
+/**
+ * `/club trend`: the rank cutoffs' points this month, day by day, and with a
+ * club named, how far it is from each. Anyone may run it.
+ */
+async function handleTrend(interaction: ChatInputCommandInteraction) {
+    const named = interaction.options.getString('club');
+    const club = named ? await findClubOrReply(interaction, named) : null;
+    if (named && !club) return;
+    await interaction.deferReply();
+
+    const { year, month, day } = currentGameMonth();
+    const monthLabel = new Date(Date.UTC(year, month - 1, 1)).toLocaleString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+    const trend = buildCutoffTrend(await cutoffReadings(year, month), {
+        monthLabel,
+        today: day,
+        club: club
+            ? { name: club.name, points: club.monthlyPoints === null ? null : toSafeNumber(club.monthlyPoints), rank: club.monthlyRank }
+            : null,
+    });
+    await interaction.editReply({ files: [new AttachmentBuilder(await renderCutoffTrend(trend), { name: 'cutoff-trend.png' })] });
 }
 
 /** `/club fancount`: opens the quota form for the club's staff or a Club Manager. */
@@ -1058,20 +1107,31 @@ async function handleFancountModal(interaction: ModalSubmitInteraction) {
     const millions = raw ? parseClubFanAmount(raw) : 0;
     if (millions === null) return void (await refuse('Quota must be an amount like 90M, 500K, 1.2B or 90 (millions), or empty.'));
     const period = interaction.fields.getStringSelectValues(FIELD.period)[0];
+    const wholeMonth = interaction.fields.getStringSelectValues(FIELD.quotaFrom)[0] === QUOTA_FROM_MONTH;
+    const quota = BigInt(Math.round(millions * 1_000_000));
+    const quotaPeriod = PERIOD_CHOICES.some((p) => p.value === period) ? (period as QuotaPeriod) : club.quotaPeriod;
 
+    // From the day in progress, so the days already played keep the quota
+    // they were played under; or the whole month, when chosen.
+    const today = currentGameMonth().day;
+    const fromDay = wholeMonth ? 1 : today;
+    const changed = quota !== club.quota || quotaPeriod !== club.quotaPeriod;
+    if (changed || wholeMonth) {
+        await recordQuotaChange(club.id, { quota: club.quota, period: club.quotaPeriod }, { quota, period: quotaPeriod }, fromDay);
+    }
     // The old club fan count is cleared so it never shows as a second, stale number.
     const updated = await prisma.trackedCircle.update({
         where: { id: club.id },
-        data: {
-            quota: BigInt(Math.round(millions * 1_000_000)),
-            quotaPeriod: PERIOD_CHOICES.some((p) => p.value === period) ? (period as QuotaPeriod) : club.quotaPeriod,
-            fanCountAmount: null,
-            fanCountPeriod: null,
-        },
+        data: { quota, quotaPeriod, fanCountAmount: null, fanCountPeriod: null },
     });
     // What the expected rank is up against, next to the quota it informs.
     const detail = cutoffDetail(cutoffForRank(updated.rank));
-    const lines = [`**${updated.name}** quota is now **${clubQuotaText(updated)}** per member.`, ...(detail ? [detail] : [])];
+    const from = !changed && !wholeMonth
+        ? null
+        : fromDay === 1
+          ? 'It applies to every day this month.'
+          : `It applies from day ${fromDay}; days 1–${fromDay - 1} keep **${clubQuotaText(club)}**.`;
+    const lines = [`**${updated.name}** quota is now **${clubQuotaText(updated)}** per member.`, ...(from ? [from] : []), ...(detail ? [detail] : [])];
     await interaction.reply({ embeds: [successEmbed('Quota updated', lines.join('\n'))] });
     void refreshDirectory(interaction.guild as unknown as DirectoryGuild | null);
 }

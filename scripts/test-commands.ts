@@ -293,6 +293,11 @@ async function main() {
         desc(await run({ sub: 'club', userId: 'u-officer', officer: true, channel: 'c-staff', inThread: false }))?.includes('Name one with `circle:`'), true);
     const named = await run({ sub: 'club', userId: 'u-officer', officer: true, channel: 'c-staff', inThread: false, circle: other.id });
     check('club in the staff channel takes a named circle', named.find((s) => s.kind === 'edit')?.content?.includes('Otherrose'), true);
+    // A name typed and sent without picking from the list, in any case.
+    const typed = await run({ sub: 'club', userId: 'u-officer', officer: true, channel: 'c-staff', inThread: false, circle: 'otherrose' });
+    check('club takes a typed name, ignoring case', typed.find((s) => s.kind === 'edit')?.content?.includes('Otherrose'), true);
+    const partial = await run({ sub: 'club', userId: 'u-officer', officer: true, channel: 'c-staff', inThread: false, circle: 'OTHER' });
+    check('club takes part of a name when only one circle matches', partial.find((s) => s.kind === 'edit')?.content?.includes('Otherrose'), true);
     check('club in the staff channel still checks permission',
         desc(await run({ sub: 'club', userId: 'u-behind', channel: 'c-staff', inThread: false, circle: circle.id }))?.startsWith('Only **Checkrose**'), true);
 
@@ -404,6 +409,26 @@ async function main() {
     const adminForm = clubCmd.buildAdminModal(editable).toJSON() as unknown as ModalJson;
     const fancountForm = clubCmd.buildFancountModal(editable).toJSON() as unknown as ModalJson;
     const pre = (f: ModalJson, label: string) => f.components.find((c) => c.label === label)?.component;
+
+    // ── /club trend ──────────────────────────────────────────────────────────
+    {
+        const { recordCutoffPoints } = await import('../src/lib/fans/cutoff');
+        const { currentGameMonth: gameNow } = await import('../src/lib/fans/ingest');
+        const g = gameNow();
+        await prisma.cutoffReading.deleteMany({ where: { year: g.year, month: g.month } });
+        await recordCutoffPoints(500, 1_234_000_000);
+        const reading = await prisma.cutoffReading.findFirst({ where: { year: g.year, month: g.month, cutoff: 500 } });
+        check('a cutoff refresh keeps the day\'s points', [reading?.day, String(reading?.points)], [g.day, '1234000000']);
+        await recordCutoffPoints(500, 1_250_000_000);
+        check('a later refresh that day replaces it',
+            (await prisma.cutoffReading.findMany({ where: { year: g.year, month: g.month, cutoff: 500 } })).map((r) => String(r.points)), ['1250000000']);
+        const trend = await runClubCmd({ sub: 'trend', userId: 'u-behind', strings: { club: 'checkrose' } });
+        check('/club trend posts one picture, for anyone, with a typed club name', trend.some((x) => x.kind === 'edit' && x.files === 1), true);
+        check('/club trend without a club still posts', (await runClubCmd({ sub: 'trend', userId: 'u-behind' })).some((x) => x.kind === 'edit' && x.files === 1), true);
+        check('/club trend with an unknown club says so',
+            desc(await runClubCmd({ sub: 'trend', userId: 'u-behind', strings: { club: 'nope' } })), 'That club could not be found.');
+        await prisma.cutoffReading.deleteMany({ where: { year: g.year, month: g.month } });
+    }
     check('reports form: report time, zone, theme, layout, alert', reportsForm.components.map((c) => c.label),
         ['Report time', 'Time zone', 'Report theme', 'Layout', 'Behind-quota alert']);
     type LayoutJson = { min_values?: number; max_values?: number; required?: boolean; options?: { value: string; default?: boolean }[] };
@@ -450,7 +475,8 @@ async function main() {
     check('an untracked club form pre-fills the name', pre(looseAdmin, 'Name')?.value, 'Loose Club');
     check('all three forms are routed by their prefix',
         [reportsForm.custom_id, adminForm.custom_id, fancountForm.custom_id].map((id) => clubCmd.isClubModal(id)), [true, true, true]);
-    check('quota form: quota and period', fancountForm.components.map((c) => c.label), ['Quota per member', 'Quota period']);
+    check('quota form: quota, period and when it starts', fancountForm.components.map((c) => c.label), ['Quota per member', 'Quota period', 'Starts']);
+    check('quota form: a change starts today unless told otherwise', pre(fancountForm, 'Starts')?.options?.find((o) => o.default)?.value, 'today');
     check('the quota form shows the real quota, exactly', pre(fancountForm, 'Quota per member')?.value, '31M');
     check('the quota form pre-selects the period', pre(fancountForm, 'Quota period')?.options?.find((o) => o.default)?.value, 'MONTH');
     check('with no quota yet, an old club fan count pre-fills it',
@@ -504,6 +530,16 @@ async function main() {
     check('/club fancount confirms publicly with the quota', [saved?.ephemeral, saved?.description?.includes('14.0M/week')], [false, true]);
     await submitClub(fancountForm.custom_id, 'u-officer', true, { 'club:quota': '15M' });
     check('not picking a period keeps the current one', [String((await reload()).quota), (await reload()).quotaPeriod], ['15000000', 'WEEK']);
+    // Each change is kept from the day in progress; the first also keeps the quota it replaced.
+    const game = currentGameMonth();
+    const changes = () => prisma.quotaChange.findMany({ where: { trackedCircleId: club.id }, orderBy: [{ year: 'asc' }, { month: 'asc' }, { day: 'asc' }] });
+    const recorded = await changes();
+    const newest = recorded.at(-1);
+    check('a quota change is kept from today', [newest?.year, newest?.month, newest?.day, String(newest?.quota)], [game.year, game.month, game.day, '15000000']);
+    check('the first change kept the quota before it', recorded[0]?.year, 0);
+    await submitClub(fancountForm.custom_id, 'u-officer', true, { 'club:quota': '15M', 'club:quota-from': 'month' });
+    const whole = (await changes()).filter((c) => c.year === game.year && c.month === game.month);
+    check('"from the start of the month" replaces this month with one change from day 1', whole.map((c) => `${c.day}:${c.quota}`), ['1:15000000']);
     const plain = await submitClub(reportsForm.custom_id, 'u-officer', true, { 'club:layouts': 'tall', 'club:alerts': 'on' });
     check('the reports form confirms publicly with the report time',
         [plain?.ephemeral, plain?.description?.includes('Fan report: daily at **00:00 Japan time (JST)** (the default: the daily reset)')], [false, true]);

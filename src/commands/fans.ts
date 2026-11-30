@@ -14,7 +14,7 @@ import { prisma } from '../db/prisma';
 import { isClubStaff, isOfficer, type StaffCandidate } from '../lib/permissions';
 import { guildClubs } from '../lib/clubLinks';
 import { errorEmbed, successEmbed, infoEmbed } from '../lib/embeds';
-import { autocompleteTrackedCircle } from '../lib/fans/circleAutocomplete';
+import { autocompleteTrackedCircle, matchCircleOption } from '../lib/fans/circleAutocomplete';
 import { TRACKED, adoptUntrackedClub, backfillOnce, currentGameMonth, syncBenchmark, syncCircle } from '../lib/fans/ingest';
 import { lastDayGains } from '../lib/fans/readings';
 import { TRAINER_WINDOW_DAYS, buildBenchmark, buildTrainerReport, currentCircleProgress, formatReportDate } from '../lib/fans/reports';
@@ -233,7 +233,7 @@ async function resolveCircle(
     const id = interaction.options.getString('circle');
 
     if (id) {
-        const circle = await prisma.trackedCircle.findFirst({ where: { id, guildId, ...TRACKED } });
+        const circle = matchCircleOption(await prisma.trackedCircle.findMany({ where: { guildId, ...TRACKED } }), id);
         if (!circle) {
             await reply(interaction, errorEmbed('That tracked circle could not be found.'));
             return null;
@@ -529,7 +529,7 @@ async function requireClubTrainer(interaction: ChatInputCommandInteraction, circ
 async function circleForClubCheck(interaction: ChatInputCommandInteraction, pool: TrackedCircle[]): Promise<TrackedCircle | null> {
     const named = interaction.options.getString('circle');
     if (named) {
-        const circle = pool.find((c) => c.id === named) ?? null;
+        const circle = matchCircleOption(pool, named);
         if (!circle) await reply(interaction, errorEmbed('That circle does not post here. Run this in its own channel or in #staff-commands.'));
         return circle;
     }
@@ -718,7 +718,7 @@ async function handleBenchmark(interaction: ChatInputCommandInteraction) {
     // the benchmark is still useful with no club to compare against.
     const named = interaction.options.getString('circle');
     const circle = named
-        ? await prisma.trackedCircle.findFirst({ where: { id: named, guildId: interaction.guildId!, ...TRACKED } })
+        ? matchCircleOption(await prisma.trackedCircle.findMany({ where: { guildId: interaction.guildId!, ...TRACKED } }), named)
         : await prisma.trackedCircle.findFirst({ where: { guildId: interaction.guildId!, active: true, ...TRACKED }, orderBy: { createdAt: 'asc' } });
 
     const buffer = await renderBenchmark(await buildBenchmark(TRAINER_WINDOW_DAYS, circle));
@@ -1049,8 +1049,9 @@ async function handleCircleSync(interaction: ChatInputCommandInteraction) {
     if (!(await requireApiKey(interaction))) return;
 
     const named = interaction.options.getString('circle');
+    const picked = named ? matchCircleOption(await prisma.trackedCircle.findMany({ where: { guildId: interaction.guildId!, ...TRACKED } }), named) : null;
     const circles = named
-        ? await prisma.trackedCircle.findMany({ where: { id: named, guildId: interaction.guildId!, ...TRACKED } })
+        ? (picked ? [picked] : [])
         : await prisma.trackedCircle.findMany({ where: { guildId: interaction.guildId!, active: true, ...TRACKED } });
 
     if (circles.length === 0) {
