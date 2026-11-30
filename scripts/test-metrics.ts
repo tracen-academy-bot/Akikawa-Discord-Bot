@@ -517,7 +517,15 @@ function trendChecks() {
         { cutoff: 1000, day: 1, points: 800 },
         { cutoff: 1000, day: 3, points: 2_600 }, // day 2 was missed
     ];
-    const t = buildCutoffTrend(readings, { monthLabel: 'November 2026', today: 4, club: { name: 'Primrose', points: 3_000, rank: 520 } });
+    const t = buildCutoffTrend(readings, {
+        monthLabel: 'November 2026',
+        today: 4,
+        clubs: [
+            { name: 'Primrose', points: 3_000, rank: 520 },
+            { name: 'Cosmos', points: 4_000, rank: 480 },
+            { name: 'New', points: null, rank: null },
+        ],
+    });
     const t500 = t.rows.find((r) => r.cutoff === 500)!;
     const t1000 = t.rows.find((r) => r.cutoff === 1000)!;
     check('trend: charts finished days only', t.lastFinishedDay, 3);
@@ -526,7 +534,11 @@ function trendChecks() {
     check('trend: points include the day in progress', t500.points, 3_500);
     check('trend: last gain is day 3', t500.lastGain, 1_200);
     check('trend: average over finished days', t500.averageGain, 1_100);
-    check('trend: club gap is club less cutoff', t500.clubGap, -500);
+    check('trend: clubs by points, most first, unknown last', t.clubs.map((c) => c.name).join(','), 'Cosmos,Primrose,New');
+    check('trend: club gap is club less cutoff', t.clubs.find((c) => c.name === 'Primrose')!.gaps[500], -500);
+    check('trend: a club ahead has a positive gap', t.clubs[0]!.gaps[1000], 1_400);
+    check('trend: no points, no gap', t.clubs[2]!.gaps[500], null);
+    check('trend: a cutoff with no readings, no gap', t.clubs[0]!.gaps[30], null);
     check('trend: a missed day leaves both its gains unknown', t.gains[1000]!.join(','), '800,,');
     check('trend: T500 is A+', t500.tier, 'A+');
     check('trend: a cutoff with no readings has no points', t.rows.find((r) => r.cutoff === 30)!.points, null);

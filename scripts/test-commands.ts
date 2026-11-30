@@ -95,6 +95,8 @@ interface FakeOptions {
     /** `/uma-id id:` and `remove:` */
     id?: string;
     remove?: boolean;
+    /** Other boolean options by name. */
+    booleans?: Record<string, boolean>;
     /** Channel the command runs in; a thread unless `inThread` is false. */
     channel?: string;
     inThread?: boolean;
@@ -122,7 +124,7 @@ function fakeInteraction(opts: FakeOptions, log: Sent[]) {
             getSubcommand: () => opts.sub,
             getString: (name: string) =>
                 opts.strings?.[name] ?? (name === 'circle' ? opts.circle ?? null : name === 'id' ? opts.id ?? null : null),
-            getBoolean: (name: string) => (name === 'remove' ? opts.remove ?? null : null),
+            getBoolean: (name: string) => (name === 'remove' ? opts.remove ?? null : opts.booleans?.[name] ?? null),
             getChannel: (name: string) => (opts.strings?.[name] ? { id: opts.strings[name] } : null),
             getUser: () => null,
         },
@@ -425,6 +427,7 @@ async function main() {
         const trend = await runClubCmd({ sub: 'trend', userId: 'u-behind', strings: { club: 'checkrose' } });
         check('/club trend posts one picture, for anyone, with a typed club name', trend.some((x) => x.kind === 'edit' && x.files === 1), true);
         check('/club trend without a club still posts', (await runClubCmd({ sub: 'trend', userId: 'u-behind' })).some((x) => x.kind === 'edit' && x.files === 1), true);
+        check('/club trend for every club posts', (await runClubCmd({ sub: 'trend', userId: 'u-behind', booleans: { all_clubs: true } })).some((x) => x.kind === 'edit' && x.files === 1), true);
         check('/club trend with an unknown club says so',
             desc(await runClubCmd({ sub: 'trend', userId: 'u-behind', strings: { club: 'nope' } })), 'That club could not be found.');
         await prisma.cutoffReading.deleteMany({ where: { year: g.year, month: g.month } });

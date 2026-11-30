@@ -30,10 +30,12 @@ trend of the T1000/T500/... cutoffs; `/fans club` "doesn't take lowercase".
   picture (`renderCutoffTrend`) shows, per cutoff:
   - points now;
   - the last finished day's gain;
-  - the 7-day average;
-  - with a club, the gap to it.
+  - the 7-day average.
+  `club:` or `all_clubs:` (every active tracked club) adds a clubs table:
+  each club's points, rank and gap to every cutoff, most points first.
   A chart shows each cutoff's daily gain. The day in progress is never a
-  gain. Open to everyone. History starts on deploy.
+  gain. Open to everyone; with no options, just the cutoffs. History
+  starts on deploy.
 - **Fix, cutoff figures**: the day in progress counted as finished, so
   `/club fancount` showed T500 at 2.21M for 11/29 against about 6.3M on
   other days. It is now left out.

@@ -35,8 +35,19 @@ export interface TrendRow {
     lastGain: number | null;
     /** Mean daily gain over up to `TREND_AVERAGE_DAYS` finished days; null with none. */
     averageGain: number | null;
-    /** The club's points less the cutoff's: positive is ahead. Null without both. */
-    clubGap: number | null;
+}
+
+/** A club as `/club trend` is given it. */
+export interface TrendClubInput {
+    name: string;
+    points: number | null;
+    rank: number | null;
+}
+
+/** A club's line in the clubs table. */
+export interface TrendClub extends TrendClubInput {
+    /** The club's points less each cutoff's, by cutoff: positive is ahead. Null without both. */
+    gaps: Record<number, number | null>;
 }
 
 /** Everything `renderCutoffTrend` draws. */
@@ -50,7 +61,8 @@ export interface CutoffTrend {
     days: number[];
     /** Each cutoff's gain per charted day; null where a reading is missing. */
     gains: Record<number, (number | null)[]>;
-    club: { name: string; points: number | null; rank: number | null } | null;
+    /** Clubs to compare, most points first; empty for none. */
+    clubs: TrendClub[];
 }
 
 /**
@@ -61,7 +73,7 @@ export interface CutoffTrend {
  */
 export function buildCutoffTrend(
     readings: TrendReading[],
-    options: { monthLabel: string; today: number | null; club: { name: string; points: number | null; rank: number | null } | null },
+    options: { monthLabel: string; today: number | null; clubs: TrendClubInput[] },
 ): CutoffTrend {
     const cutoffs = [...new Set(Object.values(CUTOFF_BY_RANK))].sort((a, b) => a - b);
     const byCutoff = new Map<number, Map<number, number>>();
@@ -90,16 +102,20 @@ export function buildCutoffTrend(
         const recent = known.slice(-TREND_AVERAGE_DAYS);
         const latestDay = points.size ? Math.max(...points.keys()) : null;
         const latest = latestDay === null ? null : points.get(latestDay)!;
-        const clubPoints = options.club?.points ?? null;
         return {
             cutoff,
             tier: CUTOFF_TIER[cutoff] ?? '',
             points: latest,
             lastGain: lastFinishedDay > 0 ? gainOn(lastFinishedDay) : null,
             averageGain: recent.length ? Math.round(recent.reduce((s, d) => s + d.g, 0) / recent.length) : null,
-            clubGap: clubPoints === null || latest === null ? null : clubPoints - latest,
         };
     });
 
-    return { monthLabel: options.monthLabel, lastFinishedDay, rows, days, gains, club: options.club };
+    const clubs: TrendClub[] = [...options.clubs]
+        .sort((a, b) => (b.points ?? -1) - (a.points ?? -1))
+        .map((club) => ({
+            ...club,
+            gaps: Object.fromEntries(rows.map((r) => [r.cutoff, club.points === null || r.points === null ? null : club.points - r.points])),
+        }));
+    return { monthLabel: options.monthLabel, lastFinishedDay, rows, days, gains, clubs };
 }

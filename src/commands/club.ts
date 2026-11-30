@@ -197,6 +197,7 @@ export const data = new SlashCommandBuilder()
             .setName('trend')
             .setDescription('The T30 to T3000 cutoff points this month, day by day.')
             .addStringOption((opt) => opt.setName('club').setDescription('Show how far this club is from each cutoff').setAutocomplete(true))
+            .addBooleanOption((opt) => opt.setName('all_clubs').setDescription("Show every tracked club's distance from each cutoff"))
     )
 
     .addSubcommandGroup((group) =>
@@ -1059,23 +1060,28 @@ const QUOTA_FROM_TODAY = 'today';
 const QUOTA_FROM_MONTH = 'month';
 
 /**
- * `/club trend`: the rank cutoffs' points this month, day by day, and with a
- * club named, how far it is from each. Anyone may run it.
+ * `/club trend`: the rank cutoffs' points this month, day by day, and how
+ * far a named club, or every tracked club, is from each. Anyone may run it.
  */
 async function handleTrend(interaction: ChatInputCommandInteraction) {
-    const named = interaction.options.getString('club');
+    const all = interaction.options.getBoolean('all_clubs') ?? false;
+    const named = all ? null : interaction.options.getString('club');
     const club = named ? await findClubOrReply(interaction, named) : null;
     if (named && !club) return;
     await interaction.deferReply();
+    // Every active club with a uma.moe circle: the others have no points.
+    const clubs = all
+        ? await prisma.trackedCircle.findMany({ where: { guildId: interaction.guildId!, active: true, circleId: { not: null } } })
+        : club
+          ? [club]
+          : [];
 
     const { year, month, day } = currentGameMonth();
     const monthLabel = new Date(Date.UTC(year, month - 1, 1)).toLocaleString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
     const trend = buildCutoffTrend(await cutoffReadings(year, month), {
         monthLabel,
         today: day,
-        club: club
-            ? { name: club.name, points: club.monthlyPoints === null ? null : toSafeNumber(club.monthlyPoints), rank: club.monthlyRank }
-            : null,
+        clubs: clubs.map((c) => ({ name: c.name, points: c.monthlyPoints === null ? null : toSafeNumber(c.monthlyPoints), rank: c.monthlyRank })),
     });
     await interaction.editReply({ files: [new AttachmentBuilder(await renderCutoffTrend(trend), { name: 'cutoff-trend.png' })] });
 }
