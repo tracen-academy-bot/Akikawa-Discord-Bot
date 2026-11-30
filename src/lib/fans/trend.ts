@@ -16,6 +16,31 @@ import { CUTOFF_BY_RANK, CUTOFF_TIER } from './cutoff';
 
 /** How many finished days the average gain covers. */
 export const TREND_AVERAGE_DAYS = 7;
+/**
+ * A day's gain at this multiple of the cutoff's usual or more is flagged as
+ * a spike; at `DROP_RATIO` or less, as a drop. "Usual" is the median of the
+ * up to 7 known gains before it, from at least `FLAG_MIN_HISTORY`. Starting
+ * values (2026-11-30), to tune once real history shows how much a normal
+ * day varies.
+ */
+export const SPIKE_RATIO = 1.5;
+export const DROP_RATIO = 0.5;
+export const FLAG_MIN_HISTORY = 3;
+
+/** Something about a cutoff's day that looks wrong or unusual. */
+export interface TrendFlag {
+    cutoff: number;
+    day: number;
+    /**
+     * spike / drop: that day's gain far above or below the usual. fell: the
+     * points went down, which monthly points never do: a data problem.
+     */
+    kind: 'spike' | 'drop' | 'fell';
+    /** That day's gain (for fell, the change: negative). */
+    gain: number;
+    /** The usual gain it was compared with; null for fell. */
+    usual: number | null;
+}
 
 /** One stored reading. */
 export interface TrendReading {
@@ -63,6 +88,40 @@ export interface CutoffTrend {
     gains: Record<number, (number | null)[]>;
     /** Clubs to compare, most points first; empty for none. */
     clubs: TrendClub[];
+    /** Unusual days, newest first. */
+    flags: TrendFlag[];
+}
+
+/** The median of some numbers; they must not be empty. */
+function median(values: number[]): number {
+    const sorted = [...values].sort((a, b) => a - b);
+    const mid = Math.floor(sorted.length / 2);
+    return sorted.length % 2 === 1 ? sorted[mid]! : (sorted[mid - 1]! + sorted[mid]!) / 2;
+}
+
+/**
+ * Flags a cutoff's unusual days: points that fell, and gains far from the
+ * usual (see `SPIKE_RATIO`).
+ */
+export function flagCutoff(cutoff: number, points: Map<number, number>, gains: (number | null)[]): TrendFlag[] {
+    const flags: TrendFlag[] = [];
+    gains.forEach((gain, i) => {
+        const day = i + 1;
+        const now = points.get(day);
+        const before = day === 1 ? 0 : points.get(day - 1);
+        if (now !== undefined && before !== undefined && now < before) {
+            flags.push({ cutoff, day, kind: 'fell', gain: now - before, usual: null });
+            return;
+        }
+        if (gain === null) return;
+        const history = gains.slice(0, i).filter((g): g is number => g !== null).slice(-TREND_AVERAGE_DAYS);
+        if (history.length < FLAG_MIN_HISTORY) return;
+        const usual = median(history);
+        if (usual <= 0) return;
+        if (gain >= usual * SPIKE_RATIO) flags.push({ cutoff, day, kind: 'spike', gain, usual: Math.round(usual) });
+        else if (gain <= usual * DROP_RATIO) flags.push({ cutoff, day, kind: 'drop', gain, usual: Math.round(usual) });
+    });
+    return flags;
 }
 
 /**
@@ -88,6 +147,7 @@ export function buildCutoffTrend(
     const days = Array.from({ length: lastFinishedDay }, (_, i) => i + 1);
 
     const gains: Record<number, (number | null)[]> = {};
+    const flags: TrendFlag[] = [];
     const rows: TrendRow[] = cutoffs.map((cutoff) => {
         const points = byCutoff.get(cutoff) ?? new Map<number, number>();
         // Points reset with the month, so day 1's gain is its reading.
@@ -97,6 +157,7 @@ export function buildCutoffTrend(
             return now === undefined || before === undefined ? null : Math.max(0, now - before);
         };
         gains[cutoff] = days.map(gainOn);
+        flags.push(...flagCutoff(cutoff, points, gains[cutoff]!));
 
         const known = gains[cutoff]!.map((g, i) => ({ day: i + 1, g })).filter((d): d is { day: number; g: number } => d.g !== null);
         const recent = known.slice(-TREND_AVERAGE_DAYS);
@@ -117,5 +178,6 @@ export function buildCutoffTrend(
             ...club,
             gaps: Object.fromEntries(rows.map((r) => [r.cutoff, club.points === null || r.points === null ? null : club.points - r.points])),
         }));
-    return { monthLabel: options.monthLabel, lastFinishedDay, rows, days, gains, clubs };
+    flags.sort((a, b) => b.day - a.day || a.cutoff - b.cutoff);
+    return { monthLabel: options.monthLabel, lastFinishedDay, rows, days, gains, clubs, flags };
 }

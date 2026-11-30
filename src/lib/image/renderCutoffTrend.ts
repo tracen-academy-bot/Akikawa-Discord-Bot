@@ -28,6 +28,17 @@ const CUTOFF_STYLE: Record<number, { color: string; style: LineStyle; marker: Ma
     3000: { color: THEME.muted, style: 'dotted', marker: 'triangle' },
 };
 
+/** Flags listed at most; the rest are counted. */
+const MAX_FLAGS = 8;
+
+/** One flag as a line, e.g. "Day 24 · T500 · spike: +540.2M, 2.1× its usual +261.0M". */
+function flagLine(flag: CutoffTrend['flags'][number]): string {
+    const head = `Day ${flag.day} · T${flag.cutoff} · `;
+    if (flag.kind === 'fell') return `${head}points fell by ${formatCompactFans(-flag.gain)}: monthly points never fall, so check uma.moe's data`;
+    const ratio = flag.usual ? (flag.gain / flag.usual).toFixed(1) : '?';
+    return `${head}${flag.kind}: +${formatCompactFans(flag.gain)}, ${ratio}× its usual +${formatCompactFans(flag.usual ?? 0)}`;
+}
+
 /** "+1.2B" / "−300.0M": a signed compact amount. */
 function signed(value: number): string {
     return `${value >= 0 ? '+' : '−'}${formatCompactFans(Math.abs(value))}`;
@@ -38,7 +49,9 @@ export async function renderCutoffTrend(data: CutoffTrend): Promise<Buffer> {
     const headerHeight = 72;
     const tableHeight = 44 + data.rows.length * ROW_HEIGHT;
     const clubsHeight = data.clubs.length ? 40 + 44 + data.clubs.length * ROW_HEIGHT : 0;
-    const height = headerHeight + tableHeight + clubsHeight + CHART_HEIGHT + 150;
+    const shownFlags = data.flags.slice(0, MAX_FLAGS);
+    const flagsHeight = shownFlags.length ? 50 + shownFlags.length * 26 + (data.flags.length > MAX_FLAGS ? 26 : 0) : 0;
+    const height = headerHeight + tableHeight + clubsHeight + CHART_HEIGHT + flagsHeight + 150;
 
     const canvas = createCanvas(WIDTH, height);
     const ctx = canvas.getContext('2d');
@@ -70,6 +83,10 @@ export async function renderCutoffTrend(data: CutoffTrend): Promise<Buffer> {
             ctx.fillRect(MARGIN, y + 8, 3, ROW_HEIGHT - 16);
         }
         drawText(ctx, `T${row.cutoff}`, colName, cy, { spec: '700 16px', color: THEME.text });
+        // Flagged on the latest day: worth a look.
+        if (data.flags.some((f) => f.cutoff === row.cutoff && f.day === data.lastFinishedDay)) {
+            drawText(ctx, '!', colName - 14, cy, { spec: '700 16px', color: THEME.red });
+        }
         if (row.tier) drawText(ctx, row.tier, colName + 70, cy, { spec: '400 14px', color: THEME.muted });
         drawText(ctx, row.points === null ? '—' : formatCompactFans(row.points), colPoints, cy, { spec: '700 16px', color: THEME.text, align: 'right' });
         drawText(ctx, row.lastGain === null ? '—' : `+${formatCompactFans(row.lastGain)}`, colLast, cy, { spec: '400 16px', color: THEME.muted, align: 'right' });
@@ -149,7 +166,21 @@ export async function renderCutoffTrend(data: CutoffTrend): Promise<Buffer> {
         });
     }
 
-    drawText(ctx, 'Data source: uma.moe · each day ends on its last reading, about hourly · the day in progress shows in Points only', MARGIN, height - 22, {
+    // ── Flags: days that look unusual ────────────────────────────────────────
+    if (shownFlags.length) {
+        let fy = chartTop + CHART_HEIGHT + 70;
+        drawLabel(ctx, 'Flagged', MARGIN, fy, THEME.red, 12);
+        fy += 28;
+        for (const flag of shownFlags) {
+            drawText(ctx, flagLine(flag), MARGIN, fy, { spec: '400 15px', color: flag.kind === 'spike' ? THEME.gold : THEME.red });
+            fy += 26;
+        }
+        if (data.flags.length > MAX_FLAGS) {
+            drawText(ctx, `and ${data.flags.length - MAX_FLAGS} earlier`, MARGIN, fy, { spec: '400 14px', color: THEME.faint });
+        }
+    }
+
+    drawText(ctx, 'Data source: uma.moe · points update at each reset · days before the bot kept them come from the circles around each cutoff', MARGIN, height - 22, {
         spec: '400 12px',
         color: THEME.faint,
     });

@@ -6,6 +6,61 @@ Newest first. Each entry records what changed and, more importantly, why.
 
 
 
+## 2026-11-30 — Cutoff history: the last 7 days from each band; reading day fixed
+
+Fwoxie: "dig into history: go to the top x-y clubs and dig through the
+entire list"; then "why not just grab the terminal clubs" (the band around
+each cutoff, as the per-member averages do), "only do it for the last 7
+days for now".
+
+- **The last 7 days, at no extra cost** (`bandPointsByDay`). Each cutoff
+  refresh (every 6 hours) already fetches the ~11 circles sampled around
+  each cutoff, with their members' daily fans for the last 7 days. A
+  circle's points are its members' fans earned (for the rank-500 circle the
+  sum matched uma.moe's points to within 0.07% at three moments), so each
+  day's cutoff reading is the band's median points that day. These are the
+  circles in the band now, but over a week ranks barely move. Stored only
+  where no reading exists: a reading from uma.moe's ranking is exact.
+- **Whole months, by hand** (`src/lib/fans/cutoffHistory.ts`,
+  `npm run cutoff-history`, `-- --dry` prints only). It rebuilds every day
+  of this month and last by summing the members of every circle in the
+  top 3,900, and sorting. Last month's circles are found by
+  `last_month_rank`, scanning the current ranking to 12,000. uma.moe answered
+  bursts with 429 and `Retry-After: 300`, so it sends a request every 2 s and
+  waits 5 minutes on a 429: about 7,000 requests, about 4 hours. Not run by
+  the bot.
+- **Flags** ("make sure any very sus changes are flagged"): `/club trend`
+  lists unusual days, newest first (`flagCutoff`). The rules:
+  - a spike: a gain at 1.5× or more of the cutoff's usual (the median of
+    its up to 7 previous known gains, from at least 3);
+  - a drop: a gain at 0.5× or less of the usual;
+  - points that fell, which monthly points never do: a data problem.
+  A cutoff flagged on the latest day gets a red "!" in the table. The
+  thresholds are a first guess, to tune on real history.
+- **Validation** (this container, 2026-11-30). The full-ranking rebuild
+  (depth 650) against uma.moe's exact points:
+  - November 28: T30 −0.13%, T100 +0.05%, T500 −0.18%.
+  - October 31: T30 −0.21%, T100 −1.23% (one of October's top 100 not
+    found), T500 −0.03%.
+
+  The band median against that rebuild, November 22–28:
+  - T30: 0.00% every day.
+  - T100: points within ±0.2%; daily gains off by up to 4%.
+  - T500: points 0.4% (day 28) to 2.5% (day 22) high, growing further
+    back; daily gains mostly low, by up to 12%. Today's band holds circles
+    that are falling: a week ago they sat above the true 500th.
+
+  T1000 and T3000 are untested (they need the 4-hour run). More churn there
+  suggests at least T500's error. Far inside the flag thresholds either
+  way.
+- **Fix, reading day**: uma.moe's monthly points update at the reset and
+  are through the day before the one in progress, so readings were stored a
+  day late. `pointsDay` gives the right day (on day 1, the previous month's
+  last). Migration `20261130010000_cutoff_readings_day_fix` clears the few
+  rows stored under the wrong day; the next refresh refills the last 7 days.
+
+---
+
 ## 2026-11-30 — Mid-month quota changes, streak carry-over, `/club trend`, fixes
 
 Fwoxie: streaks should carry into the next month; a `/club fancount` change

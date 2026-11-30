@@ -414,13 +414,13 @@ async function main() {
 
     // ── /club trend ──────────────────────────────────────────────────────────
     {
-        const { recordCutoffPoints } = await import('../src/lib/fans/cutoff');
-        const { currentGameMonth: gameNow } = await import('../src/lib/fans/ingest');
-        const g = gameNow();
+        const { pointsDay, recordCutoffPoints } = await import('../src/lib/fans/cutoff');
+        // uma.moe's points are through the day before the one in progress.
+        const g = pointsDay();
         await prisma.cutoffReading.deleteMany({ where: { year: g.year, month: g.month } });
         await recordCutoffPoints(500, 1_234_000_000);
         const reading = await prisma.cutoffReading.findFirst({ where: { year: g.year, month: g.month, cutoff: 500 } });
-        check('a cutoff refresh keeps the day\'s points', [reading?.day, String(reading?.points)], [g.day, '1234000000']);
+        check('a cutoff refresh keeps the points under the day they are through', [reading?.day, String(reading?.points)], [g.day, '1234000000']);
         await recordCutoffPoints(500, 1_250_000_000);
         check('a later refresh that day replaces it',
             (await prisma.cutoffReading.findMany({ where: { year: g.year, month: g.month, cutoff: 500 } })).map((r) => String(r.points)), ['1250000000']);

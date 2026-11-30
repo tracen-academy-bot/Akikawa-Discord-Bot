@@ -22,6 +22,7 @@
     "test:commands": "ts-node --project tsconfig.scripts.json scripts/test-commands.ts",
     "test:post": "ts-node --project tsconfig.scripts.json scripts/test-post.ts",
     "test:cutoff": "ts-node --project tsconfig.scripts.json scripts/test-cutoff.ts",
+    "cutoff-history": "ts-node --project tsconfig.scripts.json scripts/rebuild-cutoff-history.ts",
     "test:report-time": "ts-node --project tsconfig.scripts.json scripts/test-report-time.ts",
     "test:applications": "ts-node --project tsconfig.scripts.json scripts/test-applications.ts",
     "test:welcome": "ts-node --project tsconfig.scripts.json scripts/test-welcome.ts",

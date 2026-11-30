@@ -323,8 +323,7 @@ async function runHourlySync(now: Date): Promise<void> {
     // circles added before backfill existed. A no-op once each has run.
     for (const circle of await prisma.trackedCircle.findMany({ where: { active: true, ...TRACKED } })) {
         await backfillOnce(circle);
-    }
-}
+    }}
 
 /** The daily job, behind its once-a-day marker. */
 async function runDaily(now: Date): Promise<void> {
