@@ -29,6 +29,14 @@ days for now".
   bursts with 429 and `Retry-After: 300`, so it sends a request every 2 s and
   waits 5 minutes on a 429: about 7,000 requests, about 4 hours. Not run by
   the bot.
+- **Flags** ("make sure any very sus changes are flagged"): `/club trend`
+  lists unusual days, newest first (`flagCutoff`). The rules:
+  - a spike: a gain at 1.5× or more of the cutoff's usual (the median of
+    its up to 7 previous known gains, from at least 3);
+  - a drop: a gain at 0.5× or less of the usual;
+  - points that fell, which monthly points never do: a data problem.
+  A cutoff flagged on the latest day gets a red "!" in the table. The
+  thresholds are a first guess, to tune on real history.
 - **Fix, reading day**: uma.moe's monthly points update at the reset and
   are through the day before the one in progress, so readings were stored a
   day late. `pointsDay` gives the right day (on day 1, the previous month's

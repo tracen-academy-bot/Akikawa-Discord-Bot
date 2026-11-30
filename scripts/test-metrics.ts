@@ -18,7 +18,7 @@ import {
     periodWindow,
     type MemberSeries,
 } from '../src/lib/fans/metrics';
-import { buildCutoffTrend } from '../src/lib/fans/trend';
+import { buildCutoffTrend, flagCutoff } from '../src/lib/fans/trend';
 
 const DAYS_IN_MONTH = 30;
 const DAYS_ELAPSED = 14;
@@ -543,6 +543,24 @@ function trendChecks() {
     check('trend: T500 is A+', t500.tier, 'A+');
     check('trend: a cutoff with no readings has no points', t.rows.find((r) => r.cutoff === 30)!.points, null);
     check('trend: T1000 average uses the known day', t1000.averageGain, 800);
+
+    // ── Flags ──
+    const steadyGains = [100, 104, 98, 101, 160, 40, 99];
+    const pts = new Map<number, number>();
+    steadyGains.reduce((sum, g, i) => (pts.set(i + 1, sum + g), sum + g), 0);
+    const flags = flagCutoff(500, pts, steadyGains);
+    check('flags: a gain 1.5× the usual or more is a spike', flags.find((f) => f.day === 5)?.kind, 'spike');
+    check('flags: usual is the median of the days before (100.5, rounded)', flags.find((f) => f.day === 5)?.usual, 101);
+    check('flags: a gain half the usual or less is a drop', flags.find((f) => f.day === 6)?.kind, 'drop');
+    check('flags: an ordinary day is not flagged', flags.some((f) => f.day === 7), false);
+    check('flags: too little history to judge, no flag', flagCutoff(500, new Map([[1, 10], [2, 500]]), [10, 490]).length, 0);
+    const fell = flagCutoff(500, new Map([[1, 100], [2, 90]]), [100, 0]);
+    check('flags: points that fall are flagged', fell.map((f) => `${f.day}:${f.kind}:${f.gain}`).join(' '), '2:fell:-10');
+    const tFlags = buildCutoffTrend(
+        [1, 2, 3, 4, 5].map((day) => ({ cutoff: 500, day, points: day === 5 ? 1_000 + 4 * 100 : day * 100 })),
+        { monthLabel: 'x', today: 6, clubs: [] },
+    );
+    check('flags: the trend lists them, newest first', tFlags.flags.map((f) => `${f.day}:${f.kind}`).join(' '), '5:spike');
 }
 
 main();
