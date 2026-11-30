@@ -1,7 +1,7 @@
 import { createCanvas } from '@napi-rs/canvas';
 import { THEME, drawLabel, drawRule, drawText } from './theme';
 import { font } from './fonts';
-import { drawChart, type ChartSeries, type LineStyle, type Marker } from './chart';
+import { drawChart, type LineStyle, type Marker } from './chart';
 import { formatCompactFans } from '../fans/metrics';
 import type { CutoffTrend } from '../fans/trend';
 
@@ -17,7 +17,11 @@ import type { CutoffTrend } from '../fans/trend';
 const WIDTH = 1200;
 const MARGIN = 40;
 const ROW_HEIGHT = 40;
-const CHART_HEIGHT = 320;
+/** Days charted: the last week, so a day's change is visible. */
+const CHART_DAYS = 7;
+/** Height of one cutoff's chart, title included, and the gap between them. */
+const PANEL_HEIGHT = 210;
+const PANEL_GAP = 24;
 
 /** Per-cutoff styling: colour and line style both differ, for legibility. */
 const CUTOFF_STYLE: Record<number, { color: string; style: LineStyle; marker: Marker }> = {
@@ -51,7 +55,9 @@ export async function renderCutoffTrend(data: CutoffTrend): Promise<Buffer> {
     const clubsHeight = data.clubs.length ? 40 + 44 + data.clubs.length * ROW_HEIGHT : 0;
     const shownFlags = data.flags.slice(0, MAX_FLAGS);
     const flagsHeight = shownFlags.length ? 50 + shownFlags.length * 26 + (data.flags.length > MAX_FLAGS ? 26 : 0) : 0;
-    const height = headerHeight + tableHeight + clubsHeight + CHART_HEIGHT + flagsHeight + 150;
+    const panelRows = Math.ceil(Math.max(1, data.rows.length) / 2);
+    const chartHeight = panelRows * PANEL_HEIGHT + (panelRows - 1) * PANEL_GAP;
+    const height = headerHeight + tableHeight + clubsHeight + chartHeight + flagsHeight + 150;
 
     const canvas = createCanvas(WIDTH, height);
     const ctx = canvas.getContext('2d');
@@ -135,40 +141,49 @@ export async function renderCutoffTrend(data: CutoffTrend): Promise<Buffer> {
     }
 
     // ── Chart ────────────────────────────────────────────────────────────────
-    drawLabel(ctx, 'Points gained at each cutoff per day', MARGIN, y + 40, THEME.gold, 12);
+    drawLabel(ctx, `Points gained per day · last ${CHART_DAYS} days · each cutoff on its own scale`, MARGIN, y + 40, THEME.gold, 12);
     const chartTop = y + 62;
-    const charted = data.rows.filter((r) => (data.gains[r.cutoff] ?? []).some((g) => g !== null));
-    if (data.days.length < 2 || charted.length === 0) {
+    // The last week only, and one small chart per cutoff: on one shared scale
+    // T30's ~500M a day flattens T3000's ~70M into a line along the bottom.
+    const shownDays = data.days.slice(-CHART_DAYS);
+    const charted = data.rows.filter((r) => (data.gains[r.cutoff] ?? []).slice(-CHART_DAYS).some((g) => g !== null));
+    if (shownDays.length < 2 || charted.length === 0) {
         drawText(ctx, 'Not enough days yet. uma.moe ranks only the present, so this fills in', MARGIN, chartTop + 34, { spec: '400 15px', color: THEME.faint });
         drawText(ctx, 'from the first day the bot kept, one point per finished day.', MARGIN, chartTop + 58, { spec: '400 15px', color: THEME.faint });
     } else {
-        const series: ChartSeries[] = charted.map((row) => {
+        const panelWidth = (WIDTH - MARGIN * 2 - PANEL_GAP) / 2;
+        charted.forEach((row, i) => {
+            const px = MARGIN + (i % 2) * (panelWidth + PANEL_GAP);
+            const py = chartTop + Math.floor(i / 2) * (PANEL_HEIGHT + PANEL_GAP);
             const style = CUTOFF_STYLE[row.cutoff] ?? { color: THEME.muted, style: 'solid' as const, marker: 'circle' as const };
-            // A missing day carries the last gain rather than a false drop to 0.
-            let last = 0;
-            const values = (data.gains[row.cutoff] ?? []).map((g) => {
+            const flagged = new Set(data.flags.filter((f) => f.cutoff === row.cutoff).map((f) => f.day));
+            const title = `T${row.cutoff}${row.tier ? ` · ${row.tier}` : ''}`;
+            drawText(ctx, title, px, py + 14, { spec: '700 15px', color: style.color });
+            const marks = shownDays.filter((d) => flagged.has(d));
+            if (marks.length) drawText(ctx, `! day ${marks.join(', ')}`, px + panelWidth, py + 14, { spec: '700 13px', color: THEME.red, align: 'right' });
+            // A missing day carries the last known gain rather than a false drop to 0.
+            const all = data.gains[row.cutoff] ?? [];
+            let last = all.slice(0, -CHART_DAYS).filter((g): g is number => g !== null).at(-1) ?? 0;
+            const values = all.slice(-CHART_DAYS).map((g) => {
                 if (g !== null) last = g;
                 return last;
             });
-            return { label: `T${row.cutoff}`, color: style.color, style: style.style, marker: style.marker, values };
-        });
-        drawChart(ctx, {
-            x: MARGIN,
-            y: chartTop,
-            width: WIDTH - MARGIN * 2,
-            height: CHART_HEIGHT,
-            labels: data.days.map(String),
-            series,
-            formatValue: formatCompactFans,
-            legend: true,
-            yAxisTitle: 'Points / day',
-            xAxisTitle: 'Day',
+            drawChart(ctx, {
+                x: px,
+                y: py + 22,
+                width: panelWidth,
+                height: PANEL_HEIGHT - 22,
+                labels: shownDays.map(String),
+                series: [{ label: `T${row.cutoff}`, color: style.color, style: 'solid', marker: style.marker, values }],
+                formatValue: formatCompactFans,
+                pointLabels: true,
+            });
         });
     }
 
     // ── Flags: days that look unusual ────────────────────────────────────────
     if (shownFlags.length) {
-        let fy = chartTop + CHART_HEIGHT + 70;
+        let fy = chartTop + chartHeight + 50;
         drawLabel(ctx, 'Flagged', MARGIN, fy, THEME.red, 12);
         fy += 28;
         for (const flag of shownFlags) {

@@ -37,6 +37,10 @@ days for now".
   - points that fell, which monthly points never do: a data problem.
   A cutoff flagged on the latest day gets a red "!" in the table. The
   thresholds are a first guess, to tune on real history.
+- **Chart** ("bars are too close; need zoom in on 7d"): the last 7 days
+  only, one small chart per cutoff, each on its own scale, with values on
+  the points and the cutoff's flagged days in its corner. On one shared
+  scale T30's ~500M a day flattened T3000's ~70M into the bottom edge.
 - **Validation** (this container, 2026-11-30). The full-ranking rebuild
   (depth 650) against uma.moe's exact points:
   - November 28: T30 −0.13%, T100 +0.05%, T500 −0.18%.
