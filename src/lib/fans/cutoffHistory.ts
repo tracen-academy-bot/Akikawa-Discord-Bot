@@ -24,13 +24,18 @@
  * - Older months have no ranking to pick circles by, and are not rebuilt.
  *
  * Readings already stored are kept: they were read straight from uma.moe.
+ *
+ * Not run by the bot: the last 7 days come from the band around each
+ * cutoff on every refresh (`bandPointsByDay`), at no extra cost. This is for
+ * a whole month, by hand: `npm run cutoff-history`.
  */
 
 import { prisma } from '../../db/prisma';
 import { UmaMoeError, getCircle, get as umaGet } from '../umamoe/client';
 import type { UmaCircle } from '../umamoe/types';
-import { CUTOFF_BY_RANK } from './cutoff';
-import { circleSnapshots, monthGains } from './metrics';
+import { CUTOFF_BY_RANK, circlePointsByDay } from './cutoff';
+
+export { circlePointsByDay };
 import { currentGameMonth, monthsBefore } from './ingest';
 
 /** How deep into the current ranking to fetch, as a multiple of the deepest cutoff. */
@@ -56,33 +61,6 @@ export const HISTORY_SCAN_FACTOR = 4;
 /** The cutoffs, smallest first. */
 function cutoffs(): number[] {
     return [...new Set(Object.values(CUTOFF_BY_RANK))].sort((a, b) => a - b);
-}
-
-/**
- * One circle's monthly points through the end of each game day: index d-1
- * is through day d, for d = 1 to the circle's latest snapshot. A day uma.moe
- * did not scrape is interpolated from the days either side, so a gap does
- * not drop the circle down that day's ranking.
- */
-export function circlePointsByDay(raws: number[][]): number[] {
-    const scraped = circleSnapshots(raws);
-    const last = scraped.lastIndexOf(true);
-    if (last < 1) return [];
-    const members = raws.map((raw) => monthGains(raw, scraped));
-    const at = (day: number) =>
-        members.reduce((sum, g) => (g.lastDay === 0 ? sum : sum + (g.gains[Math.min(day, g.lastDay) - 1] ?? 0)), 0);
-    const points: (number | null)[] = [];
-    for (let day = 1; day <= last; day += 1) points.push(scraped[day] ? at(day) : null);
-    // Fill gaps linearly between known days; a gap before any known day counts from 0.
-    for (let i = 0; i < points.length; i += 1) {
-        if (points[i] !== null) continue;
-        let j = i;
-        while (j < points.length && points[j] === null) j += 1;
-        const before = i === 0 ? 0 : points[i - 1]!;
-        const after = j < points.length ? points[j]! : before;
-        for (let k = i; k < j; k += 1) points[k] = Math.round(before + ((after - before) * (k - i + 1)) / (j - i + 1));
-    }
-    return points as number[];
 }
 
 /**
@@ -242,37 +220,4 @@ export async function storeRebuild(months: MonthRebuild[]): Promise<number> {
         added += result.count;
     }
     return added;
-}
-
-/** The `JobRun` marker of the one-time rebuild. */
-export const HISTORY_JOB_NAME = 'cutoff-history-v1';
-/** True while a rebuild is running in this process. */
-let rebuilding = false;
-
-/**
- * Rebuilds and stores the cutoff history once, in the background: started
- * from the hourly sync, it returns at once. The marker is written only after
- * success, so a failed run is tried again an hour later; `rebuilding` stops a
- * second run starting while one is going (it takes about four hours).
- */
-export async function rebuildCutoffHistoryOnce(): Promise<void> {
-    if (rebuilding) return;
-    if (await prisma.jobRun.findUnique({ where: { id: HISTORY_JOB_NAME } })) return;
-    rebuilding = true;
-    void (async () => {
-        try {
-            const months = await rebuildCutoffHistory({ log: (line) => console.log(`Cutoff history: ${line}`) });
-            const added = await storeRebuild(months);
-            const checks = months
-                .flatMap((m) => m.checks.map((c) => `${m.month}/${c.day} T${c.cutoff} ${(((c.rebuilt - c.exact) / c.exact) * 100).toFixed(2)}%`))
-                .join(', ');
-            const note = `added:${added} ${checks}`.slice(0, 500);
-            await prisma.jobRun.create({ data: { id: HISTORY_JOB_NAME, lastRunAt: new Date(), note } });
-            console.log(`Cutoff history rebuilt: ${note}`);
-        } catch (e) {
-            console.warn('Rebuilding the cutoff history failed; trying again next hour:', e instanceof Error ? e.message : e);
-        } finally {
-            rebuilding = false;
-        }
-    })();
 }

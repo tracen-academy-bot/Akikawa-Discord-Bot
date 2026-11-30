@@ -159,6 +159,12 @@ async function main() {
     check('the cutoff is the circle at that place, each day',
         ranked.map((r) => `${r.day}:T${r.cutoff}=${r.points}`), ['1:T2=40', '1:T5=10', '2:T2=80', '2:T5=11']);
     check('a cutoff deeper than the circles fetched is left out', history.cutoffsByDay([[5], [4]], [3]), []);
+    // The band's middle circle stands for the cutoff, day by day.
+    const band = new Map([['2026-11', [[10, 20, 30], [12, 25, 33], [11, 22], [50, 60, 70]]]]);
+    check('band points: the median each day; a circle without the day is left out',
+        cutoff.bandPointsByDay([{ year: 2026, month: 11, day: 1 }, { year: 2026, month: 11, day: 3 }], band).map((d) => d.points), [12, 33]);
+    check('band points: an even count takes the middle two', cutoff.bandPointsByDay([{ year: 2026, month: 11, day: 2 }], band)[0]?.points, 24);
+    check('band points: a month not fetched has none', cutoff.bandPointsByDay([{ year: 2026, month: 10, day: 30 }], band), []);
     check('the points on day 1 are through day 1', cutoff.pointsDay(new Date('2026-11-30T06:00:00Z')), { year: 2026, month: 11, day: 28 });
     check('on day 1 the points are last month\'s last day', cutoff.pointsDay(new Date('2026-12-02T06:00:00Z')), { year: 2026, month: 11, day: 30 });
 

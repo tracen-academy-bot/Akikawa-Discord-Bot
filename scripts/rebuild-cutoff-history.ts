@@ -1,16 +1,15 @@
 /**
- * Rebuilds the rank cutoffs' past days for `/club trend` and stores them,
- * keeping readings already stored. The bot does this once on its own
- * (`rebuildCutoffHistoryOnce`, after an hourly sync); this is for running it
- * again by hand, e.g. after a long outage.
+ * Rebuilds the rank cutoffs' past days for `/club trend`, this month and
+ * last, from the whole top 3,900, and stores them, keeping readings already
+ * stored. The bot itself only fills the last 7 days, from the circles around
+ * each cutoff; this is for the rest, by hand.
  *
  *     npm run cutoff-history            # rebuild and store
  *     npm run cutoff-history -- --dry   # rebuild and print only
  *
  * Needs EXTERNAL_API_KEY and DATABASE_URL, like the bot. About 7,000 uma.moe
  * requests, one every two seconds to stay inside uma.moe's rate limit: about
- * four hours. Stop the bot's own rebuild first if it is running, or the two
- * share the limit.
+ * four hours. It shares the rate limit with the bot's own syncs.
  */
 import { prisma } from '../src/db/prisma';
 import { rebuildCutoffHistory, storeRebuild } from '../src/lib/fans/cutoffHistory';

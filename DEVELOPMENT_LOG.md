@@ -6,38 +6,34 @@ Newest first. Each entry records what changed and, more importantly, why.
 
 
 
-## 2026-11-30 — Cutoff history rebuilt from uma.moe; reading day fixed
+## 2026-11-30 — Cutoff history: the last 7 days from each band; reading day fixed
 
 Fwoxie: "dig into history: go to the top x-y clubs and dig through the
-entire list".
+entire list"; then "why not just grab the terminal clubs" (the band around
+each cutoff, as the per-member averages do), "only do it for the last 7
+days for now".
 
-- **Method** (`src/lib/fans/cutoffHistory.ts`). uma.moe ranks only the
-  present, but keeps every circle's members' daily fans for any month, and
-  a circle's points are its members' fans earned: for the rank-500 circle
-  the sum matched uma.moe to within 0.07% at three moments. So each day's
-  ranking is rebuilt by summing the members of every circle in the current
-  top 3,900 (1.3 times T3000) and sorting; the cutoff is the circle at that
-  place. Places near a cutoff are 0.3M to 0.5M apart, so a circle missed
-  above one moves it by under 0.1%. A day uma.moe skipped is interpolated.
-- **Months**: this month, and last month from circles whose
-  `last_month_rank` is in the top 3,900. The current ranking is scanned to
-  12,000 to find them, since ranks churn (circles now near 3,000th were
-  1,438th to 6,054th). Last month's final day uses uma.moe's exact
-  `last_month_point`. Older months have no ranking to pick circles by.
-- **Rate limit**: uma.moe answered bursts with 429 and `Retry-After: 300`.
-  The rebuild sends one request every 2 seconds and waits 5 minutes on a
-  429: about 7,000 requests, about 4 hours.
-- **Runs once on the bot**, in the background after an hourly sync
-  (`JobRun` `cutoff-history-v1`, whose note holds the checks against uma.moe's
-  exact figures). Rerun by hand: `npm run cutoff-history` (`-- --dry`
-  prints only). Stored readings are kept; the rebuild only fills gaps.
+- **The last 7 days, at no extra cost** (`bandPointsByDay`). Each cutoff
+  refresh (every 6 hours) already fetches the ~11 circles sampled around
+  each cutoff, with their members' daily fans for the last 7 days. A
+  circle's points are its members' fans earned (for the rank-500 circle the
+  sum matched uma.moe's points to within 0.07% at three moments), so each
+  day's cutoff reading is the band's median points that day. These are the
+  circles in the band now, but over a week ranks barely move. Stored only
+  where no reading exists: a reading from uma.moe's ranking is exact.
+- **Whole months, by hand** (`src/lib/fans/cutoffHistory.ts`,
+  `npm run cutoff-history`, `-- --dry` prints only). It rebuilds every day
+  of this month and last by summing the members of every circle in the
+  top 3,900, and sorting. Last month's circles are found by
+  `last_month_rank`, scanning the current ranking to 12,000. uma.moe answered
+  bursts with 429 and `Retry-After: 300`, so it sends a request every 2 s and
+  waits 5 minutes on a 429: about 7,000 requests, about 4 hours. Not run by
+  the bot.
 - **Fix, reading day**: uma.moe's monthly points update at the reset and
-  are through the day before the one in progress. Readings were stored a
+  are through the day before the one in progress, so readings were stored a
   day late. `pointsDay` gives the right day (on day 1, the previous month's
   last). Migration `20261130010000_cutoff_readings_day_fix` clears the few
-  rows stored under the wrong day; the rebuild refills them.
-- **Validation** (in this container, depth 650): see the
-  COMMUNICATIONS_LOG entry.
+  rows stored under the wrong day; the next refresh refills the last 7 days.
 
 ---
 

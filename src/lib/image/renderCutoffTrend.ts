@@ -149,7 +149,7 @@ export async function renderCutoffTrend(data: CutoffTrend): Promise<Buffer> {
         });
     }
 
-    drawText(ctx, 'Data source: uma.moe · points update at each reset · days before the bot kept them are rebuilt from members, within about 0.2%', MARGIN, height - 22, {
+    drawText(ctx, 'Data source: uma.moe · points update at each reset · days before the bot kept them come from the circles around each cutoff', MARGIN, height - 22, {
         spec: '400 12px',
         color: THEME.faint,
     });

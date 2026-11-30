@@ -1,6 +1,5 @@
 import { AttachmentBuilder, type Client } from 'discord.js';
 import { refreshCutoffPoints, refreshCutoffs, refreshCutoffsIfStale, rankBand } from './cutoff';
-import { rebuildCutoffHistoryOnce } from './cutoffHistory';
 import type { AlertFrequency, TrackedCircle } from '@prisma/client';
 import { prisma } from '../../db/prisma';
 import { isConfigured } from '../umamoe/client';
@@ -324,11 +323,7 @@ async function runHourlySync(now: Date): Promise<void> {
     // circles added before backfill existed. A no-op once each has run.
     for (const circle of await prisma.trackedCircle.findMany({ where: { active: true, ...TRACKED } })) {
         await backfillOnce(circle);
-    }
-    // One-time rebuild of the rank cutoffs' past days, for /club trend. Runs
-    // in the background (about 7,000 uma.moe requests, paced: about four hours).
-    await rebuildCutoffHistoryOnce();
-}
+    }}
 
 /** The daily job, behind its once-a-day marker. */
 async function runDaily(now: Date): Promise<void> {

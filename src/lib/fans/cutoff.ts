@@ -155,6 +155,33 @@ export function dailyPerMember(raws: number[][]): { day: number; perMember: numb
     return dailyTotals(raws).map((d) => ({ day: d.day, perMember: Math.round(d.total / d.members), members: d.members }));
 }
 
+/**
+ * One circle's monthly points through the end of each game day: index d-1
+ * is through day d, for d = 1 to the circle's latest snapshot. A day uma.moe
+ * did not scrape is interpolated from the days either side, so a gap does
+ * not drop the circle down that day's ranking.
+ */
+export function circlePointsByDay(raws: number[][]): number[] {
+    const scraped = circleSnapshots(raws);
+    const last = scraped.lastIndexOf(true);
+    if (last < 1) return [];
+    const members = raws.map((raw) => monthGains(raw, scraped));
+    const at = (day: number) =>
+        members.reduce((sum, g) => (g.lastDay === 0 ? sum : sum + (g.gains[Math.min(day, g.lastDay) - 1] ?? 0)), 0);
+    const points: (number | null)[] = [];
+    for (let day = 1; day <= last; day += 1) points.push(scraped[day] ? at(day) : null);
+    // Fill gaps linearly between known days; a gap before any known day counts from 0.
+    for (let i = 0; i < points.length; i += 1) {
+        if (points[i] !== null) continue;
+        let j = i;
+        while (j < points.length && points[j] === null) j += 1;
+        const before = i === 0 ? 0 : points[i - 1]!;
+        const after = j < points.length ? points[j]! : before;
+        for (let k = i; k < j; k += 1) points[k] = Math.round(before + ((after - before) * (k - i + 1)) / (j - i + 1));
+    }
+    return points as number[];
+}
+
 /** The members' `daily_fans`, for `dailyTotals`. */
 function raws(members: UmaCircleMember[] | undefined): number[][] {
     return (members ?? []).map((m) => m.daily_fans ?? []);
@@ -184,12 +211,26 @@ export async function refreshCutoff(cutoff: number, now = new Date()): Promise<C
         }
     };
 
+    // Each sampled circle's points by day, keyed "year-month", for the band's
+    // readings below.
+    const pointsByMonth = new Map<string, number[][]>();
+    const keepPoints = (y: number, m: number, members: UmaCircleMember[] | undefined) => {
+        const key = `${y}-${m}`;
+        pointsByMonth.set(key, [...(pointsByMonth.get(key) ?? []), circlePointsByDay(raws(members))]);
+    };
+
     let contributed = 0;
     for (const circle of circles) {
         const id = circle.circle_id!;
-        const thisMonth = dailyTotals(raws((await getCircle(id, month, year)).members));
+        const current = (await getCircle(id, month, year)).members;
+        const thisMonth = dailyTotals(raws(current));
         add(year, month, thisMonth);
-        if (thisMonth.filter((d) => d.day < today).length < CUTOFF_DAYS) add(prev.year, prev.month, dailyTotals(raws((await getCircle(id, prev.month, prev.year)).members)));
+        keepPoints(year, month, current);
+        if (thisMonth.filter((d) => d.day < today).length < CUTOFF_DAYS) {
+            const before = (await getCircle(id, prev.month, prev.year)).members;
+            add(prev.year, prev.month, dailyTotals(raws(before)));
+            keepPoints(prev.year, prev.month, before);
+        }
         contributed += 1;
     }
 
@@ -210,7 +251,49 @@ export async function refreshCutoff(cutoff: number, now = new Date()): Promise<C
     };
     latest.set(cutoff, series);
     if (series.points !== null && series.points !== undefined) await recordCutoffPoints(cutoff, series.points, now);
+    await recordBandPoints(cutoff, bandPointsByDay(series.days, pointsByMonth));
     return series;
+}
+
+/**
+ * The cutoff's points on each of `days`, from the band sampled around it: on
+ * each day, the median of the sampled circles' points through that day. The
+ * band is centred on the cutoff, so its middle circle stands for it. These
+ * are the circles in the band now, but over a week ranks barely move, and
+ * places near a cutoff are only 0.3M to 0.5M points apart.
+ */
+export function bandPointsByDay(
+    days: { year: number; month: number; day: number }[],
+    pointsByMonth: Map<string, number[][]>,
+): { year: number; month: number; day: number; points: number }[] {
+    const out: { year: number; month: number; day: number; points: number }[] = [];
+    for (const d of days) {
+        const values = (pointsByMonth.get(`${d.year}-${d.month}`) ?? [])
+            .filter((c) => c.length >= d.day)
+            .map((c) => c[d.day - 1]!)
+            .sort((a, b) => a - b);
+        if (values.length === 0) continue;
+        const mid = Math.floor(values.length / 2);
+        const median = values.length % 2 === 1 ? values[mid]! : Math.round((values[mid - 1]! + values[mid]!) / 2);
+        out.push({ ...d, points: median });
+    }
+    return out;
+}
+
+/**
+ * Stores band readings for days that have none: a reading taken from
+ * uma.moe's ranking that day is exact, and is kept over these.
+ */
+async function recordBandPoints(cutoff: number, days: { year: number; month: number; day: number; points: number }[]): Promise<void> {
+    if (days.length === 0) return;
+    try {
+        await prisma.cutoffReading.createMany({
+            data: days.map((d) => ({ year: d.year, month: d.month, day: d.day, cutoff, points: BigInt(d.points) })),
+            skipDuplicates: true,
+        });
+    } catch (e) {
+        console.warn(`Recording T${cutoff}'s past days failed:`, e instanceof Error ? e.message : e);
+    }
 }
 
 /**
