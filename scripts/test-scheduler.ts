@@ -444,7 +444,7 @@ async function main() {
         ['lb-wide-late', 300, 0, 20, 20],
     ]);
     check('specials board: limit caps the rows, not the totals', [(await rares.specialsBoard(LB, 3, POST)).rows.length, (await rares.specialsBoard(LB, 3, POST)).trainers], [3, 4]);
-    check('specials board: totals', [sb.totalPings, sb.trainers, sb.specialCount, sb.setCount], [14 + 20 + 21 + 20, 4, RARE_OPENERS.filter((o) => !o.extra && isOpenAt(o, POST)).length + 13, openers.SPECIAL_SETS.filter((x) => openers.countsAsSet(x, POST)).length + 1]); // + Set 4's 13 fortunes; Set 1.2 not counted yet
+    check('specials board: totals', [sb.totalPings, sb.trainers, sb.specialCount, sb.setCount], [14 + 20 + 21 + 20, 4, RARE_OPENERS.filter((o) => !o.extra).length + 13, openers.SPECIAL_SETS.filter((x) => openers.countsAsSet(x, POST)).length + 1]); // + Set 4's 13 fortunes; Set 1.2 not counted yet
     const { renderSpecialsLeaderboard } = await import('../src/lib/image/renderSpecialsLeaderboard');
     const png = await renderSpecialsLeaderboard(sb, new Map([['lb-set', 'Tylina']]));
     check('specials board: renders a PNG', [png.subarray(1, 4).toString(), png.length > 1000], ['PNG', true]);
@@ -840,13 +840,6 @@ async function main() {
         check('set 1.2: Fukukitaru is in Lobby Loungers 2 (Set 1.2), not Set 1; the tent needs her', [openers.specialById('set1-2.fukukitaru')?.set, openers.SPECIAL_SETS[0]!.openers.some((o) => o.name === 'Matikanefukukitaru')], ['set1-2', false]);
         check('set 1.2: a finished Set 1 stays finished after the tent opens', await rares.wakeForNewLines(WG, 'w1', after), []);
         check('set 1.2: not a set yet (fewer than 12 lines): no completion, numbered 1.2', [openers.countsAsSet(openers.SPECIAL_SETS.find((x) => x.id === 'set1-2')!, after), await rares.completionNotice(WG, 'w1', openers.specialById('set1-2.fukukitaru')!.text), openers.setNumber(openers.SPECIAL_SETS.find((x) => x.id === 'set1-2')!)], [false, null, '1.2']);
-        // Ten more lobby lines (owner, 2026-12-06): Set 1.2 reaches 12 at LOBBY2_OPENS and counts as a set from then.
-        const s12 = openers.SPECIAL_SETS.find((x) => x.id === 'set1-2')!;
-        const lobbyBefore = new Date(openers.LOBBY2_OPENS.getTime() - 60_000);
-        const lobbyAfter = new Date(openers.LOBBY2_OPENS.getTime() + 60_000);
-        check('set 1.2: 2 lines before the lobby opening, 12 after; a set only after', [s12.openers.filter((o) => openers.isOpenAt(o, lobbyBefore)).length, s12.openers.filter((o) => openers.isOpenAt(o, lobbyAfter)).length, openers.countsAsSet(s12, lobbyBefore), openers.countsAsSet(s12, lobbyAfter)], [2, 12, false, true]);
-        check('set 1.2: one {user} in each new line', s12.openers.filter((o) => o.opensAt === openers.LOBBY2_OPENS).map((o) => o.text.split('{user}').length - 1), Array(10).fill(1));
-        check('lobby week: +2% on Set 1.2 for the week it opens', [openers.activeSeasonals(lobbyBefore).some((b) => b.setId === 'set1-2'), openers.activeSeasonals(lobbyAfter).find((b) => b.setId === 'set1-2')?.chance, openers.activeSeasonals(new Date('2026-12-13T15:00:00Z')).some((b) => b.setId === 'set1-2')], [false, 0.02, false]);
         check('set 1.2: its page sits right after Set 1.1 (Machitan is open already, so Set 2 is page 3)', [rares.pageOfSet('set1-2', after), rares.pageOfSet('set1', after) + 1, rares.pageOfSet('online-sensations', new Date(openers.TENT_OPENS.getTime() - 60_000))], [rares.pageOfSet('set1', after) + 1, rares.pageOfSet('set1-2', after), 3]);
         await prisma.rareOpenerHit.deleteMany({ where: { guildId: WG, specialId: set1Lines[1]!.id } });
         check('wake: a finished set with a line not found wakes', await rares.wakeForNewLines(WG, 'w1', after), ['set1']);
@@ -914,7 +907,7 @@ async function main() {
     for (const t of [...nine.slice(0, 8), ...guestTexts]) await rares.recordRareOpener(GB, 'g-eight', t);
     const gb = await rares.specialsBoard(GB, 15, POST);
     check('guests: not in the set\'s completion or found count, but 15 new and 3 repeat', gb.rows.map((r) => [r.discordUserId, r.setsComplete, r.found, r.points]), [['g-all', 1, 9, 14 * 15 + 3 + 100], ['g-eight', 0, 8, 13 * 15]]);
-    check('guests: not in the board\'s special count', gb.specialCount, RARE_OPENERS.filter((o) => !o.extra && !o.guest && isOpenAt(o, POST)).length + 13);
+    check('guests: not in the board\'s special count', gb.specialCount, RARE_OPENERS.filter((o) => !o.extra && !o.guest).length + 13);
     const gEight = json(rares.specialsView(await rares.rareTally(GB, 'g-eight'), rares.pageOfSet('mejiro-estate', PRE) + 1, { lockedSets: [], disabledSets: [], boosts: [], boostsOn: true }, PRE));
     const gNames = gEight.embeds[0]!.fields?.[0]?.value.split('\n') ?? [];
     check('page: Set 3.5 lists the Rehearsal then the guests, counted on their own, never in the overall total', [gEight.embeds[0]!.title, gEight.embeds[0]!.description?.startsWith('**Set 3.5: The Mejiro Estate Extras**: 5 of 6 found'), gNames], [
@@ -1050,8 +1043,7 @@ async function main() {
             const e = v.embeds[0]!.toJSON();
             return [e.title, e.description?.split(' found')[0], (e.fields?.[0]?.value ?? '').includes('Matikanefukukitaru'), (e.fields?.[0]?.value ?? '').split('\n').length];
         };
-        // Lines open by the tent's week (Set 1.2's ten later lines open 2026-12-06, after OPEN).
-        const nAll = RARE_OPENERS.filter((o) => !o.extra && openers.isOpenAt(o, OPEN)).length;
+        const nAll = RARE_OPENERS.filter((o) => !o.extra).length;
         check('hidden: her row and counts, before and after the opening (personal)', [await hv(BEFORE, true), await hv(OPEN, true)], [
             [`Your specials: 0 of ${nAll - 1}`, '**Set 1.2: Lobby Loungers 2**: 0 of 1', false, 1],
             [`Your specials: 1 of ${nAll + 13}`, '**Set 1.2: Lobby Loungers 2**: 1 of 2', true, 2],

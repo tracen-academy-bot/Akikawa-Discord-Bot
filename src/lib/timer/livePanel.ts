@@ -173,16 +173,6 @@ export const SCHEDULED_NOTICES: readonly { key: string; at: Date; text: string }
             RAMONU_TEASER,
         ].join('\n'),
     },
-    {
-        // Monday 2026-12-07 00:01 JST: Set 1.2's ten new lines (owner, 2026-12-06), and the tent.
-        key: '2026-12-07-lobby-loungers-2',
-        at: new Date('2026-12-06T15:01:00Z'),
-        text: [
-            "**New faces in the lobby!** Ten Umamusume join **Set 1.2: Lobby Loungers 2**, and it's a full set now. Lobby week: Set 1.2's lines come up a little more until next Monday.",
-            '',
-            "**Fuku-chan's Fortune Tent is open!** Find both Matikanes in **Set 1.2: Lobby Loungers 2** to unlock it, then draw one omikuji a day from **Boosts**. Blessings raise your special chance for the day; curses lower it. Shiraoki-sama decides!",
-        ].join('\n'),
-    },
 ];
 
 /** How long after its time a scheduled notice may still be set (the bot was down). */

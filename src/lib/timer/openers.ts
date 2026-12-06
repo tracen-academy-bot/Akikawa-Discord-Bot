@@ -196,8 +196,6 @@ export interface Special {
  * Monday 00:00 JST. Before it, no Matikanefukukitaru, no unlock, no Fortune.
  */
 export const TENT_OPENS = new Date('2026-11-22T15:00:00Z');
-/** Set 1.2's ten new lobby lines open (owner, 2026-12-06): Monday 2026-12-07 00:00 JST. */
-export const LOBBY2_OPENS = new Date('2026-12-06T15:00:00Z');
 
 /** One special set: a group of special lines that can be turned on or off. */
 export interface SpecialSet {
@@ -431,17 +429,6 @@ export const SPECIAL_SETS: readonly SpecialSet[] = [
         { id: 'set1.matikane', name: 'Matikanetannhauser', text: "Wasshoi~ *trips* Oooooow!... ooh- *tears up, sniffles*, I'm okay, {user}! You're here now! Please come take a look at your trainee!" },
         // Owner, 2026-11-15: with Machitan, she opens Fuku-chan's Fortune Tent (see fortune.ts). From TENT_OPENS only.
         { id: 'set1-2.fukukitaru', name: 'Matikanefukukitaru', text: "Mumu...! {user}-san, Shiraoki-sama's oracle was right, you came! The run is done, and my crystal ball says the results are lucky. ...It also says something about a tent, and Machitan. I'm sure it's nothing! Namu, namu!", opensAt: TENT_OPENS },
-        // Owner, 2026-12-06: ten more lobby faces (drafts.md §3), from LOBBY2_OPENS. Set 1.2 reaches 12 lines and counts as a set.
-        { id: 'set1-2.specialweek', name: "Special Week", text: "{user}-san, you're back! The run's done, and I saved you half my onigiri... okay, a third. Okay, I ate it. Results first, then lunch? I'm namara hungry!", opensAt: LOBBY2_OPENS },
-        { id: 'set1-2.oguri', name: "Oguri Cap", text: "Mm. The run's done, {user}. I waited. ...I also ate the cafeteria's lunch special. Three of them. Let's look at the results, and then the dinner special.", opensAt: LOBBY2_OPENS },
-        { id: 'set1-2.urara', name: "Haru Urara", text: "{user}! Urara ran the WHOLE time! Did Urara win? Did Urara win?! ...Ehehe, it doesn't matter, it was fun! Carrots now?", opensAt: LOBBY2_OPENS },
-        { id: 'set1-2.digital', name: "Agnes Digital", text: "{user}-san! The run's done! And just now in the lobby, Spe-chan shared her onigiri with Suzuka-san and I nearly ascended... ah, the results! Yes! Go! I'll be a wall!", opensAt: LOBBY2_OPENS },
-        { id: 'set1-2.cafe', name: "Manhattan Cafe", text: "...{user}. The run is over. My Friend finished first, as usual. I made coffee while we waited; there's a cup for you. ...Please don't ask about the third one.", opensAt: LOBBY2_OPENS },
-        { id: 'set1-2.turbo', name: "Twin Turbo", text: "{user}! TURBO RAN ALL FIFTY MINUTES AT FULL THROTTLE!! ...and now Turbo can't feel her legs. Come check the results! And carry Turbo! Please!", opensAt: LOBBY2_OPENS },
-        { id: 'set1-2.bakushin', name: "Sakura Bakushin O", text: "Bakushiiin! {user}-san, the run is complete, and as class president I took attendance in the lobby! Everyone was here but you! ...Ah, now you're here! Perfect attendance!", opensAt: LOBBY2_OPENS },
-        { id: 'set1-2.creek', name: "Super Creek", text: "Ara ara, {user}-san, you're back~ The run's all done, so sit for a moment; you look tired. Here, a sweet, and a good-child, good-child pat~ Then the results, okay?", opensAt: LOBBY2_OPENS },
-        { id: 'set1-2.operao', name: "T.M. Opera O", text: "Ha-ha-ha-ha! Rejoice, {user}! Your run's final act has ended, and the lobby has become my stage! Come, the curtain call awaits, and the Haou's applause is yours!", opensAt: LOBBY2_OPENS },
-        { id: 'set1-2.tamamo', name: "Tamamo Cross", text: "Oi, {user}! Run's done! An' don't think I didn't see ya get lost on the way to the lobby. Nande yanen! C'mon, the results are waitin', and so's the White Lightning!", opensAt: LOBBY2_OPENS },
         ],
     },
 ];
@@ -518,8 +505,6 @@ export const SEASONAL_BUFFS: readonly SeasonalBuff[] = [
     // And Ramonu's own +2% for the week (owner, 2026-11-15); none while a Remedial Rehearsal is owed (she is held then).
     // Until the server's first Ramonu's Second Love, not shown (owner, 2026-11-15); the role stays earnable after, just harder.
     { label: 'Mejiro Ramonu: You stayed when it mattered. So come closer, my second love... let me show you what I race for.', specialId: 'mejiro.ramonu', chance: 0.02, from: new Date('2026-11-15T15:00:00Z'), until: new Date('2099-01-01T00:00:00Z'), endsOnSecondLove: true },
-    // Lobby week (owner, 2026-12-06): +2% Set 1.2's lines for the week its ten new lines open.
-    { label: 'Lobby week: New faces in the lobby!', setId: 'set1-2', chance: 0.02, from: new Date('2026-12-06T15:00:00Z'), until: new Date('2026-12-13T15:00:00Z') },
 ];
 
 /** The seasonal buffs (of `buffs`, by default all) running at `now`. */

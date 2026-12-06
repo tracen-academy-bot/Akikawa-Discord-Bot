@@ -6,23 +6,6 @@ Newest first. Each entry records what changed and, more importantly, why.
 
 
 
-## 2026-12-06 — Set 1.2 gets its ten lobby lines; Lobby week
-
-- Owner: something new this week. Set 1.2: Lobby Loungers 2 gets ten lines
-  from drafts.md §3 (Special Week, Oguri Cap, Haru Urara, Agnes Digital,
-  Manhattan Cafe, Twin Turbo, Sakura Bakushin O, Super Creek, T.M. Opera O,
-  Tamamo Cross), ids `set1-2.<name>`, opening at `LOBBY2_OPENS`
-  (2026-12-06T15:00Z, Monday 00:01 JST). With the two Matikanes it has 12
-  lines, so it counts as a set from then (`countsFrom: 12`).
-- Lobby week: +2% on Set 1.2's lines until 2026-12-13T15:00Z (a set-wide
-  seasonal buff).
-- Scheduled notice `2026-12-07-lobby-loungers-2` (15:01Z): the new faces,
-  then the tent.
-- Tests count only lines open on their date; the suite passes now, with the
-  clock after the tent opening, and after the lobby opening.
-
----
-
 ## 2026-11-30 — Cutoff history: the last 7 days from each band; reading day fixed
 
 Fwoxie: "dig into history: go to the top x-y clubs and dig through the
