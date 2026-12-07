@@ -94,7 +94,7 @@ not yet reviewed.
    - Failure: "Unfortunately, the results were not as expected. At least you're now half-translucent and glowing. Is that a good thing? Tachyon says it's proof it's working." Then the box border cycles rainbow colours for the next 15 runs (owner, 2026-12-07). Word-by-word rainbow text is only possible in an ansi code block, desktop only, so not planned.
    - Open: odds, X, Y.
 
-10. **...Get in the Car!**: Stay Gold, Maruzensky (owner; Stay Gold sneaks out to explore and frames life as a "journey"; Maruzensky lives off campus and drives her red supercar 'Tacchan'). Media: `src/assets/specials/stay-gold-get-in-the-car.mp4` (720p, 11.4 MB; needs the server's 50 MB boost limit), shown after the text. Credit: still needed.
+10. **...Get in the Car!**: Stay Gold, Maruzensky (owner; Stay Gold sneaks out to explore and frames life as a "journey"; Maruzensky lives off campus and drives her red supercar 'Tacchan'). Media: `src/assets/specials/stay-gold-get-in-the-car.mp4` (720p, 11.4 MB; needs the server's 50 MB boost limit), shown after the text. Credit: `Video: <https://x.com/TheSafeAnnaAnon/status/2053956931832926545>` (AnnaAnon).
     > Stay Gold: Wahoo, {user}. Surprised you're out here. The gate's locked, so the journey starts over the wall. ...Well, you're here now. Coming?
     > *A red supercar rolls up, headlights off.*
     > Maru: Evening, night owls~ Just saw y'all standing there. Going somewhere? Onee-san's out for a midnight drive, and Tacchan's all warmed up. ...Get in the car.
