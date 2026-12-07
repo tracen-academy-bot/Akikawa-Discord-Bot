@@ -1,4 +1,6 @@
-# Tracen After Dark (draft, not in code)
+# Tracen After Dark
+
+**Part 1 is in code** (2026-12-07): Set 5.1, `after-dark` in openers.ts. Part 2 (Enforcers) below is still a draft.
 
 Owner, 2026-12-06: a set about dorm life at night, in two parts:
 **Rule-breakers** and **Enforcers**. Tracen is a boarding school; most
