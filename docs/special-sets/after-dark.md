@@ -91,11 +91,15 @@ not yet reviewed.
 
    Outcomes (owner idea; odds hidden like Ramonu's):
    - Success: "The results were splendid! Tachyon's prototype has your legs humming. For the next Y runs, gain an X% chance of a special." (suggested +2%, 20 runs)
-   - Failure: "Unfortunately, the results were not as expected. At least you're now half-translucent and glowing. Is that a good thing? Tachyon says it's proof it's working." Then the box border cycles rainbow colours for the next N pings (suggested 6). Word-by-word rainbow text is only possible in an ansi code block, desktop only, so not planned.
-   - Open: odds, X, Y, N.
+   - Failure: "Unfortunately, the results were not as expected. At least you're now half-translucent and glowing. Is that a good thing? Tachyon says it's proof it's working." Then the box border cycles rainbow colours for the next 15 runs (owner, 2026-12-07). Word-by-word rainbow text is only possible in an ansi code block, desktop only, so not planned.
+   - Open: odds, X, Y.
 
-10. **...Get in the Car?**: Stay Gold (name by owner; line to rewrite later, maybe with Maruzensky and her car 'Tacchan'; the draft below is a placeholder)
-    > Shh. {user}. The gate's locked, so the journey starts over the wall. Your run's done; you can come too. A golden journey... but a quiet one. Let's not get caught, eh?
+10. **...Get in the Car?**: Stay Gold, Maruzensky (name by owner; draft. Stay Gold sneaks out to explore and frames life as a "journey"; Maruzensky lives off campus, drives her red supercar 'Tacchan', and talks in bubble-era slang)
+    > Stay Gold: Shh. {user}. The gate's locked, so the journey starts over the wall. ...Well, you're here now. Coming?
+    > *A red supercar rolls up, headlights off.*
+    > Maru: Evening, night owls~ Going somewhere? Onee-san's out for a midnight drive, and Tacchan's all warmed up. ...Get in the car.
+    > Stay Gold: ...Huh. Didn't plan this part. Ma, a good journey has detours.
+    > Maru: Cho-beri-gu! Seatbelts on~ We're going kattobasu to the coast and back before morning roll call!
 
 Dropped: Rulership's solo "the night is my board" (she is in Mahjong Mafia).
 
