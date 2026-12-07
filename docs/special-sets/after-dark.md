@@ -65,8 +65,13 @@ not yet reviewed.
    > Flash: As long as there are no zombies, that's all. A rotting body could not possibly move like that.
    > Heart: Oooh, the lights have dimmed out! Get comfy, Trainer!
 
-7. **Duramente** (draft)
-   > ..........Oh. {user}. The run is done. ......I was reading. Nothing. A library book. ...Dracula. A little at a time. Don't tell anyone.
+7. **Fangs & Footnotes** (name placeholder): Duramente, Zenno Rob Roy (owner; Duramente secretly reads Dracula and worries about the sun weakness; Rob Roy is on the library committee, reads horror only in bright places, and goes unnoticed)
+   > Duramente: Oh... oh my. She... she did that?! Does he even have blood?! But– but I thought the Cullens– why would he cut himself–......
+   > Rob Roy: Oh, hello, Duramente-san! Enjoying a read at this hour?
+   > Duramente: W-WHA–?! ZENNO?! {user} TOO?!
+   > Rob Roy: Yes! We're closing up now, since it's almost curfew. I'm surprised you didn't notice the lights dimming... it's fine, I tend to go unnoticed anyway. Fufu.
+   > Duramente: ...Ah. Yes. I've just been... hooked on this vampire thing. Dracula, for now. Have you noticed how different every interpretation of vampires is? And sunlight being their weakness? Tachyon once told me it must be the UV, and that makes no sense at all!
+   > Rob Roy: Mhm... you seem very interested in this topic! How about this: I'll check the book out for you, after hours, just this once... but return it on time, okay?
 
 8. **Shinko Windy** (draft)
    > Nishishi! {user}, Windy-chan dug a hole right outside the dorm gate, noda! When the night patrol walks by... gabu! Your run's done, so you're my henchman now. Lookout duty, noda!
