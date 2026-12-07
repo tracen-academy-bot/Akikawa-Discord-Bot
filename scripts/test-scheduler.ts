@@ -161,7 +161,7 @@ async function main() {
     // Sets with a line open at PRE (Set 1.2 has none before the tent, so no page).
     const lastPage = SETS.filter((x) => x.openers.some((o) => isOpenAt(o, PRE))).length + extrasPages;
     const last = json(rares.specialsView(tally, lastPage, undefined, PRE));
-    check('pages: the last page is Set 5.1 (Tracen After Dark), Next off', [last.embeds[0]!.description?.startsWith('**Set 5.1: Tracen After Dark: Rule-breakers**'), last.embeds[0]!.fields?.[0]?.value.split('\n')[0], last.components[0]!.components.at(-1)?.disabled, last.embeds[0]!.footer?.text.endsWith(`Page ${lastPage + 1} of ${lastPage + 1}`)], [true, '**1.** ???', true, true]);
+    check('pages: the last page is the last open set\'s extras (Set 5.1 opens later), Next off', [last.embeds[0]!.description?.startsWith('**Set 3.5: The Mejiro Estate Extras**'), last.embeds[0]!.fields?.[0]?.value.split('\n')[0], last.components[0]!.components.at(-1)?.disabled, last.embeds[0]!.footer?.text.endsWith(`Page ${lastPage + 1} of ${lastPage + 1}`)], [true, '???', true, true]);
     check('pages: a set\'s page lists only its lines', json(rares.specialsView(tally, rares.pageOfSet('mejiro-estate', PRE), undefined, PRE)).embeds[0]!.description?.startsWith('**Set 3: The Mejiro Estate**: 0 of 9 found'), true);
     check('pages: a page out of range is clamped', [json(rares.specialsView(tally, 99, undefined, PRE)).embeds[0]!.description, json(rares.specialsView(tally, -5, undefined, PRE)).embeds[0]!.title], [last.embeds[0]!.description, 'Set 0: Reminders']);
     const { buildPanel, BUTTON_SPECIALS } = await import('../src/lib/timer/panel');
@@ -444,7 +444,7 @@ async function main() {
         ['lb-wide-late', 300, 0, 20, 20],
     ]);
     check('specials board: limit caps the rows, not the totals', [(await rares.specialsBoard(LB, 3, POST)).rows.length, (await rares.specialsBoard(LB, 3, POST)).trainers], [3, 4]);
-    check('specials board: totals', [sb.totalPings, sb.trainers, sb.specialCount, sb.setCount], [14 + 20 + 21 + 20, 4, RARE_OPENERS.filter((o) => !o.extra).length + 13, openers.SPECIAL_SETS.filter((x) => openers.countsAsSet(x, POST)).length + 1]); // + Set 4's 13 fortunes; Set 1.2 not counted yet
+    check('specials board: totals', [sb.totalPings, sb.trainers, sb.specialCount, sb.setCount], [14 + 20 + 21 + 20, 4, RARE_OPENERS.filter((o) => !o.extra && isOpenAt(o, POST)).length + 13, openers.SPECIAL_SETS.filter((x) => openers.countsAsSet(x, POST)).length + 1]); // + Set 4's 13 fortunes; Set 1.2 not counted yet
     const { renderSpecialsLeaderboard } = await import('../src/lib/image/renderSpecialsLeaderboard');
     const png = await renderSpecialsLeaderboard(sb, new Map([['lb-set', 'Tylina']]));
     check('specials board: renders a PNG', [png.subarray(1, 4).toString(), png.length > 1000], ['PNG', true]);
@@ -855,6 +855,7 @@ async function main() {
     // Tracen After Dark, part 1 (owner, 2026-12-07): Set 5.1, the experiment's outcomes, the rainbow, the night shift.
     {
         const ad = openers.SPECIAL_SETS.find((x) => x.id === 'after-dark')!;
+        check('after dark: opens at 22:00 JST on 2026-12-07 with its notice; no free set before', [ad.openers.every((o) => o.opensAt === openers.AFTER_DARK_OPENS), openers.AFTER_DARK_OPENS.toISOString(), openers.countsAsSet(ad, new Date('2026-12-07T12:59:00Z')), openers.countsAsSet(ad, new Date('2026-12-07T13:00:00Z'))], [true, '2026-12-07T13:00:00.000Z', false, true]);
         check('after dark: Set 5.1, ten lines, one {user} each, no em dashes', [openers.setNumber(ad), ad.name, ad.openers.length, ad.openers.every((o) => o.text.split('{user}').length - 1 === 1), ad.openers.some((o) => o.text.includes('\u2014'))], ['5.1', 'Tracen After Dark: Rule-breakers', 10, true, false]);
         const car = openers.specialById('after-dark.getinthecar')!;
         const fsMod = await import('fs');
@@ -933,7 +934,7 @@ async function main() {
     for (const t of [...nine.slice(0, 8), ...guestTexts]) await rares.recordRareOpener(GB, 'g-eight', t);
     const gb = await rares.specialsBoard(GB, 15, POST);
     check('guests: not in the set\'s completion or found count, but 15 new and 3 repeat', gb.rows.map((r) => [r.discordUserId, r.setsComplete, r.found, r.points]), [['g-all', 1, 9, 14 * 15 + 3 + 100], ['g-eight', 0, 8, 13 * 15]]);
-    check('guests: not in the board\'s special count', gb.specialCount, RARE_OPENERS.filter((o) => !o.extra && !o.guest).length + 13);
+    check('guests: not in the board\'s special count', gb.specialCount, RARE_OPENERS.filter((o) => !o.extra && !o.guest && isOpenAt(o, POST)).length + 13);
     const gEight = json(rares.specialsView(await rares.rareTally(GB, 'g-eight'), rares.pageOfSet('mejiro-estate', PRE) + 1, { lockedSets: [], disabledSets: [], boosts: [], boostsOn: true }, PRE));
     const gNames = gEight.embeds[0]!.fields?.[0]?.value.split('\n') ?? [];
     check('page: Set 3.5 lists the Rehearsal then the guests, counted on their own, never in the overall total', [gEight.embeds[0]!.title, gEight.embeds[0]!.description?.startsWith('**Set 3.5: The Mejiro Estate Extras**: 5 of 6 found'), gNames], [
@@ -1069,7 +1070,8 @@ async function main() {
             const e = v.embeds[0]!.toJSON();
             return [e.title, e.description?.split(' found')[0], (e.fields?.[0]?.value ?? '').includes('Matikanefukukitaru'), (e.fields?.[0]?.value ?? '').split('\n').length];
         };
-        const nAll = RARE_OPENERS.filter((o) => !o.extra).length;
+        // Lines open by the tent's week (later sets, e.g. After Dark from 2026-12-07, are not).
+        const nAll = RARE_OPENERS.filter((o) => !o.extra && openers.isOpenAt(o, OPEN)).length;
         check('hidden: her row and counts, before and after the opening (personal)', [await hv(BEFORE, true), await hv(OPEN, true)], [
             [`Your specials: 0 of ${nAll - 1}`, '**Set 1.2: Lobby Loungers 2**: 0 of 1', false, 1],
             [`Your specials: 1 of ${nAll + 13}`, '**Set 1.2: Lobby Loungers 2**: 1 of 2', true, 2],
@@ -1186,11 +1188,11 @@ async function main() {
         type VJ = { embeds: { title?: string; description?: string; fields?: { name: string; value: string }[]; footer?: { text: string } }[]; components: { components: { custom_id: string; label?: string; options?: { label: string; value: string }[] }[] }[] };
         const vj = (v: { embeds: { toJSON(): unknown }[]; components: { toJSON(): unknown }[] }) => ({ embeds: v.embeds.map((e) => e.toJSON()), components: v.components.map((c) => c.toJSON()) }) as VJ;
         const lastBefore = vj(await rares.mySpecialsView(FG, 't1', 99, BEFORE));
-        check('set 4: no page before the opening (the last page is Set 5.1, page 7 of 7)', [lastBefore.embeds[0]!.description?.startsWith('**Set 5.1'), lastBefore.embeds[0]!.footer?.text.endsWith('Page 7 of 7')], [true, true]);
+        check('set 4: no page before the opening (the last page is still Set 3.5, page 6 of 6)', [lastBefore.embeds[0]!.description?.startsWith('**Set 3.5'), lastBefore.embeds[0]!.footer?.text.endsWith('Page 6 of 6')], [true, true]);
         const s4 = vj(await rares.mySpecialsView(FG, 't1', 6, OPEN)); // after Set 1.2's page (owner, 2026-11-22)
         const s4e = s4.embeds[0]!;
         const s4col = (n: number) => s4e.fields?.[n]?.value.split('\n') ?? [];
-        check('set 4: after Set 3.5, before Set 5.1, titled and counted', [s4e.description, s4e.footer?.text.endsWith('Page 7 of 8'), s4e.fields?.map((f) => f.name), s4col(0).length], ["**Set 4: Fuku-chan's Fortune Tent**: 2 of 13 drawn", true, ['Fortune', 'Times', 'First drawn'], 14]); // the intro + 13
+        check('set 4: after Set 3.5, before Set 5.1, titled and counted', [s4e.description, s4e.footer?.text.endsWith('Page 7 of 7'), s4e.fields?.map((f) => f.name), s4col(0).length], ["**Set 4: Fuku-chan's Fortune Tent**: 2 of 13 drawn", true, ['Fortune', 'Times', 'First drawn'], 14]); // the intro + 13
         // The intro heads the list (seen by t1), unnumbered, never counted (owner, 2026-11-22).
         check('set 4: the intro row first, then ??? until drawn; the drawn one by name, count and when', [s4col(0)[0], s4col(1)[0], s4col(0)[1], s4col(0)[3], s4col(1)[3], s4col(2)[3]?.startsWith('<t:'), s4col(0)[4], s4col(0)[5]], ['**Intro.** Welcome to the Matikane Fortune Tent', '—', '**1.** ???', '**3.** 大吉: Tea Stalks', '**×1**', true, '**4.** 大吉: Taiki Shuttle', '**5.** ???']);
         check('set 4: the row names, in order', fortune.FORTUNE_LINES.map((l) => l.name), ["Shiraoki-sama's Oracle", '超吉: Copano Rickey', '大吉: Tea Stalks', '大吉: Taiki Shuttle', '吉: Rice Shower', '吉: Blue Machitan', '吉: Silence Suzuka', '小吉: Matikanetannhauser', '小吉: Nice Nature', '凶: The Cloudy Crystal Ball', '凶: Meisho Doto', '大凶: The Black Cat', '大凶: Air Groove']);
