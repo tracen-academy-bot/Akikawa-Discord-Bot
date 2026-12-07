@@ -23,17 +23,17 @@ not yet reviewed.
 
 ## Part 1: Rule-breakers
 
-1. **Oguri Cap** (owner; small fixes suggested: "always leaves", "stash")
+1. **Cafeteria Stash**: Oguri Cap (owner; small fixes suggested: "always leaves", "stash")
    > Oh, hi {user}-san. Your trainee is back at rest? Good.
    > Why am I here? The head lady of the cafeteria always leaves some snacks for me at night. Well... yeah, she knew I'd have a run tonight. Even without a race soon, gotta get prepared, right?
    > Don't tell anyone about this stash, okay? I need to get back soon, or Fuji will be scolding...
 
-2. **Silence Suzuka** (owner; "after one more lap")
+2. **One More Lap (Of the Entire School)**: Silence Suzuka (owner; "after one more lap")
    > Ah, evening {user}-san. It's pretty cool tonight, yes? How did the preparations go? ...Ah, good to hear.
    > Oh, you heard about my request to Groove? Yeah, I mean... would you not want to run some more with such great views? Alone, with cool air running through my body, the front view all to myself... I think it's pretty nice.
    > Thanks for worrying about me. I understand rest is also important, so I'll head back. Well, after one more lap. Of the entire school. You can join me if you want.
 
-3. **Special Week** (owner, lightly polished)
+3. **Tired Tagalong**: Special Week (owner, lightly polished)
    > Oh, {user}-san... Hah, one moment... Hi, Trainer...-san... Suzuka-san runs s-so fast, hah...
    > Yeah, she asked me to come along on one of her late-night runs, and who am I to say no to a run *with* a friend? But I'm namara tired now, and... what time is it... OH CARROTS, IT'S PAST CURFEW?! I–hah–I have to tell Suzuka-san and rush back to the dorm! Sorry, gotta go!
 
@@ -81,7 +81,7 @@ not yet reviewed.
    > Cafe: ...Tachyon-san. I can see the light under your door. Again.
    > Tachyon: Kukuk... I can never sneak anything past you, can I.
 
-10. **Stay Gold** (draft; "sneaking out of school to explore")
+10. **...Get in the Car?**: Stay Gold (name by owner; line to rewrite later, maybe with Maruzensky and her car 'Tacchan'; the draft below is a placeholder)
     > Shh. {user}. The gate's locked, so the journey starts over the wall. Your run's done; you can come too. A golden journey... but a quiet one. Let's not get caught, eh?
 
 Dropped: Rulership's solo "the night is my board" (she is in Mahjong Mafia).
