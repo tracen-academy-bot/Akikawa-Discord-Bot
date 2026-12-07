@@ -81,9 +81,12 @@ not yet reviewed.
    > Windy: Then you're on lookout, hero! Unless you're scared of the dark, noda?
    > Biko: I-I'm not scared! ...It's just, um. Very dark. Trainer, get over here. There. Stand next to me.
 
-9. **Agnes Tachyon & Manhattan Cafe** (draft; Tachyon "can never sneak an experiment past Cafe", voice 91000)
-   > Tachyon: Fuun... {user}-kun, perfect timing. Your run's done, and my 3 AM experiment needs a subject. Hold out your arm.
+9. **3 AM Experiment** (name placeholder): Agnes Tachyon, Dantsu Flame, Jungle Pocket, Manhattan Cafe (draft; Tachyon can never sneak an experiment past Cafe, voice 91000; Dantsu cooks for Tachyon and helps her experiments; Pocket is Tachyon's rival, "wash your neck and wait", and Cafe spooks her by smiling at things behind her)
+   > Tachyon: Fuun... {user}-kun, perfect timing. My 3 AM experiment needs a subject. Hold out your arm.
+   > Dantsu: Ehehe... Tachyon-chan asked me for a late-night snack, so I made cheese toast! ...And somehow I'm the lab assistant now?
+   > Pocket: Oi, Tachyon! Turn that light off, I can't sleep! ...Wait, you're experimenting on my partner?! Wash your neck and wait!
    > Cafe: ...Tachyon-san. I can see the light under your door. Again.
+   > Pocket: GAH! Cafe! Don't sneak up– and stop smiling at whatever's behind me!!
    > Tachyon: Kukuk... I can never sneak anything past you, can I.
 
 10. **...Get in the Car?**: Stay Gold (name by owner; line to rewrite later, maybe with Maruzensky and her car 'Tacchan'; the draft below is a placeholder)
