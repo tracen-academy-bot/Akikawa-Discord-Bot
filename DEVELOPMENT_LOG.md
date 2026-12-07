@@ -6,6 +6,20 @@ Newest first. Each entry records what changed and, more importantly, why.
 
 
 
+## 2026-12-07 — Set 5.1 opens at 22:00 JST; a set with nothing open is not complete
+
+- Owner: launch Set 5.1 and its notice together at 22:00 JST
+  (`AFTER_DARK_OPENS` = 2026-12-07T13:00Z on all ten lines; notice
+  `2026-12-07-after-dark-1b` at 13:00Z, the owner's wording). #106 had
+  posted its notice on deploy, early; the new key replaces it at 22:00.
+- Bug found by the tests: `countsAsSet` counted a set with no open line as
+  a set, so everyone would have had it "complete" (+100) before it opened.
+  Now a set needs at least one open line.
+- Re-applied the test fixes the lobby revert had undone (counts only lines
+  open on each test's date). Tests pass now, after 22:00 JST and the next day.
+
+---
+
 ## 2026-12-07 — Set 5.1: Tracen After Dark, part 1 (Rule-breakers)
 
 - Owner: the first After Dark set, ten scenes of dorm life after lights-out,
