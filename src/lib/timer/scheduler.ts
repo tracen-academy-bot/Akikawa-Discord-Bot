@@ -20,7 +20,7 @@ import { nextForcedPing } from './forced';
 import { commonsFor, fillOpener, nightWeighted, outcomeLines, pickOpener, rarePoolFor, rollOutcome, setsUnlockedBy, specialByText, specialCredit, specialMediaPath, type RolledOutcome } from './openers';
 import { pingBox, rainbowAccent } from './pingBox';
 import { getUserSettings, pingMinutes } from './userSettings';
-import { checkAllStickies, currentPanelMessageId, postRoleWinNotice, postScheduledNotices, flushLiveBoards, keepPanelAtBottom, markAllLiveBoardsDirty, markLiveBoardsDirty, noteChannelActivity } from './livePanel';
+import { checkAllStickies, repostAllPanels, currentPanelMessageId, postRoleWinNotice, postScheduledNotices, flushLiveBoards, keepPanelAtBottom, markAllLiveBoardsDirty, markLiveBoardsDirty, noteChannelActivity } from './livePanel';
 
 /**
  * Drives timer expiry and notification cleanup.
@@ -352,8 +352,14 @@ export function startScheduler(client: Client): () => void {
     };
 
     void tick();
-    // Posts made while the bot was offline may sit under a sticky.
-    void checkAllStickies(client).catch((e) => console.error('Timer sticky check failed:', e));
+    // Every panel is reposted at startup, like /timer panel (owner, 2026-12-07),
+    // so database-side notice changes show; then posts made while the bot was
+    // offline are checked against the sticky.
+    void repostAllPanels(client)
+        .then((n) => console.log(`Timer panels reposted at startup: ${n}.`))
+        .catch((e) => console.error('Timer panel repost failed:', e))
+        .then(() => checkAllStickies(client))
+        .catch((e) => console.error('Timer sticky check failed:', e));
     const handle = setInterval(() => void tick(), TICK_INTERVAL_MS);
     return () => clearInterval(handle);
 }

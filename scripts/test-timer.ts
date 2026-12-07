@@ -370,6 +370,13 @@ async function rewardChecks() {
     check('sticky: only the owner posted under it, it stays put', [await live.restoreSticky(client, 'c-timer'), sent], ['none', []]);
     after = ['owner-1', 'm-9'];
     check('sticky: someone else posts after the owner, it moves below both', await live.restoreSticky(client, 'c-timer'), 'repost');
+    // Startup reposts every panel, like /timer panel (owner, 2026-12-07): new messages, the saved notice kept.
+    {
+        const before = await prisma.timerPanel.findUnique({ where: { channelId: 'c-timer' } });
+        const n = await live.repostAllPanels(client);
+        const afterRepost = await prisma.timerPanel.findUnique({ where: { channelId: 'c-timer' } });
+        check('startup repost: every panel reposted, new messages, same notice', [n >= 1, afterRepost?.panelMessageId !== before?.panelMessageId, afterRepost?.notice === before?.notice], [true, true, true]);
+    }
     // Removing a panel (owner, 2026-11-15): its messages go and the channel is forgotten.
     await live.postPanelPair(client, guild, 'c-gone');
     const gone = await prisma.timerPanel.findUnique({ where: { channelId: 'c-gone' } });

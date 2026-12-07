@@ -6,6 +6,15 @@ Newest first. Each entry records what changed and, more importantly, why.
 
 
 
+## 2026-12-07 — Panels are reposted at startup
+
+- Owner: "autorun /timer panel". `repostAllPanels` (livePanel.ts) reposts
+  every panel (board, panel, notice) at startup, before the sticky check, so
+  a notice changed in the database (e.g. by a migration) is shown after a
+  deploy without anyone running `/timer panel`.
+
+---
+
 ## 2026-12-07 — Set 5.1 opens at 22:00 JST; a set with nothing open is not complete
 
 - Owner: launch Set 5.1 and its notice together at 22:00 JST
