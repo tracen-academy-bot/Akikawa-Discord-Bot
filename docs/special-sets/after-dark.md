@@ -57,12 +57,13 @@ not yet reviewed.
    > Gimlet: Oh. Oh sh–
    > Daiwa: Hey! This is PG-13!
 
-6. **Horror Movie Night**: Daring Heart, Transcend, Fusaichi Pandora, Kawakami Princess, Eishin Flash (draft, owner-approved shape; Heart likes horror and shark films, Transcend B-movie trivia, Princess can't punch ghosts, Flash hates zombies)
-   > Heart: {user}, you're just in time! Horror double feature: sharks, then ghosts! Be bold, be brave!
+6. **Horror Movie Night**: Daring Heart, Transcend, Fusaichi Pandora, Kawakami Princess, Eishin Flash (owner; Heart likes horror and shark films, Transcend B-movie trivia, Princess can't punch ghosts, Flash hates zombies)
+   > Heart: Ah, {user}, you're just in time! Welcome to our late-night show, featuring... wait for it... a horror double feature: sharks, then ghosts! Be bold, be brave!
    > Transcend: Fun fact, the shark one was shot in eleven days. Low budget, high vibes.
-   > Pandora: Why am I here?! I'm a genius, I'm not scared. It's fine. It's fine...
+   > Pandora: Wait, why am I here then?! Heart, you tricked me! It's alright, I'm a genius, I'm not scared. It's fine. It's fine...
    > Princess: I'm not scared of sharks! Sharks can be punched! ...It's the second one I'm worried about.
-   > Flash: As long as there are no zombies. A rotting body could not possibly move like that.
+   > Flash: As long as there are no zombies, that's all. A rotting body could not possibly move like that.
+   > Heart: Oooh, the lights have dimmed out! Get comfy, Trainer!
 
 7. **Duramente** (draft)
    > ..........Oh. {user}. The run is done. ......I was reading. Nothing. A library book. ...Dracula. A little at a time. Don't tell anyone.
