@@ -73,13 +73,13 @@ not yet reviewed.
    > Duramente: ...Ah. Yes. I've just been... hooked on this vampire thing. Dracula, for now. Have you noticed how different every interpretation of vampires is? And sunlight being their weakness? Tachyon once told me it must be the UV, and that makes no sense at all!
    > Rob Roy: Mhm... you seem very interested in this topic! How about this: I'll check the book out for you, after hours, just this once... but return it on time, okay?
 
-8. **Windy-chan's Evil Plan** (name placeholder): Shinko Windy, Twin Turbo, Royce and Royce, Biko Pegasus (draft; Windy digs holes and plays villain to Biko's hero; Royce studies Windy for "character research" and nags Turbo; Biko is scared of ghosts; the trap is for the night patrol, Fenomeno, whom Windy secretly admires)
-   > Windy: Nishishi! {user}, you're just in time, noda! Windy-chan's evil plan: a pitfall right outside the dorm gate! When the night patrol walks by... gabu!
-   > Turbo: Turbo dug the whole thing at full blast! Vroom vroom! ...Turbo's arms are dead now.
-   > Royce: Fascinating. The nighttime "villain" character has excellent time performance. Taking notes for Royce-chan's next persona.
+8. **Windy-chan's Evil Plan** (name placeholder): Shinko Windy, Twin Turbo, Royce and Royce, Biko Pegasus (owner; Windy digs holes and plays villain to Biko's hero; Royce studies Windy for "character research" and nags Turbo; Biko is scared of ghosts; the trap is for the night patrol, Fenomeno, whom Windy secretly admires)
+   > Windy: にししっ！ {user}, you're just in time, noda! Welcome to Windy-chan's evil plan: a pitfall right outside the dorm gate! When the night patrol walks by... gabu!
+   > Turbo: Hey Trainer! Turbo dug the whole thing at full blast! Vroom vroom! ...Turbo's arms are dead now though, haiii...
+   > Royce: Fascinating. The nighttime "villain" character has excellent time performance. If we can have you use this for races, you'll be dominating in no time. Taking notes for Royce-chan's next persona.
    > Biko: Stop right there, Windy! Justice Biko won't let you trap the patrol! The patrol is an ally of justice too!
    > Windy: Then you're on lookout, hero! Unless you're scared of the dark, noda?
-   > Biko: I-I'm not scared! ...It's just, um. Very dark. Trainer, stand next to me.
+   > Biko: I-I'm not scared! ...It's just, um. Very dark. Trainer, get over here. There. Stand next to me.
 
 9. **Agnes Tachyon & Manhattan Cafe** (draft; Tachyon "can never sneak an experiment past Cafe", voice 91000)
    > Tachyon: Fuun... {user}-kun, perfect timing. Your run's done, and my 3 AM experiment needs a subject. Hold out your arm.
