@@ -81,13 +81,18 @@ not yet reviewed.
    > Windy: Then you're on lookout, hero! Unless you're scared of the dark, noda?
    > Biko: I-I'm not scared! ...It's just, um. Very dark. Trainer, get over here. There. Stand next to me.
 
-9. **3 AM Experiment** (name placeholder): Agnes Tachyon, Dantsu Flame, Jungle Pocket, Manhattan Cafe (draft; Tachyon can never sneak an experiment past Cafe, voice 91000; Dantsu cooks for Tachyon and helps her experiments; Pocket is Tachyon's rival, "wash your neck and wait", and Cafe spooks her by smiling at things behind her)
-   > Tachyon: Fuun... {user}-kun, perfect timing. My 3 AM experiment needs a subject. Hold out your arm.
+9. **3 AM Experiment** (name placeholder): Agnes Tachyon, Dantsu Flame, Jungle Pocket, Manhattan Cafe (owner; Tachyon can never sneak an experiment past Cafe, voice 91000; her chuckle ククッ and laugh アーッハッハッハ; a real voice line: "If your body glows, that's proof it's working")
+   > Tachyon: Ahaha, {user}-kun, perfect timing! I've been waiting for my favourite guinea pig-kun, and as you can see, my 3 AM experiment needs a subject. Hold out your arm.
    > Dantsu: Ehehe... Tachyon-chan asked me for a late-night snack, so I made cheese toast! ...And somehow I'm the lab assistant now?
-   > Pocket: Oi, Tachyon! Turn that light off, I can't sleep! ...Wait, you're experimenting on my partner?! Wash your neck and wait!
+   > Pocket: TACHYON! FOR GOD'S SAKE, IT'S SO LATE! Turn that light off, I can't sleep! ...Wait, you're experimenting on my partner?! Wash your neck and wait!
    > Cafe: ...Tachyon-san. I can see the light under your door. Again.
    > Pocket: GAH! Cafe! Don't sneak up– and stop smiling at whatever's behind me!!
-   > Tachyon: Kukuk... I can never sneak anything past you, can I.
+   > Tachyon: ククッ... I can never sneak anything past you lot, can I. Anyway, guinea pig, I hope the results go well! Gotta go, アーッハッハッハ~
+
+   Outcomes (owner idea; odds hidden like Ramonu's):
+   - Success: "The results were splendid! Tachyon's prototype has your legs humming. For the next Y runs, gain an X% chance of a special." (suggested +2%, 20 runs)
+   - Failure: "Unfortunately, the results were not as expected. At least you're now half-translucent and glowing. Is that a good thing? Tachyon says it's proof it's working." Then the box border cycles rainbow colours for the next N pings (suggested 6). Word-by-word rainbow text is only possible in an ansi code block, desktop only, so not planned.
+   - Open: odds, X, Y, N.
 
 10. **...Get in the Car?**: Stay Gold (name by owner; line to rewrite later, maybe with Maruzensky and her car 'Tacchan'; the draft below is a placeholder)
     > Shh. {user}. The gate's locked, so the journey starts over the wall. Your run's done; you can come too. A golden journey... but a quiet one. Let's not get caught, eh?
