@@ -43,23 +43,26 @@ not yet reviewed.
    > Teio: Yay! One more! ...Orrr maybe... five more.
    > Urara: Ooooh, can Urara's plane be a carrot? Waaah~!
 
-5. **Mahjong Mafia**: Rulership, Sirius Symboli, Nakayama Festa, Tanino Gimlet, Vodka, Daiwa Scarlet (owner)
+5. **Mahjong Mafia**: Rulership, Sirius Symboli, Nakayama Festa, Tanino Gimlet, Vodka, Daiwa Scarlet (owner; speaker label "Daiwa")
    > Rulership: So you've arrived, {user}. Come in. We have some special guests tonight. Oh, and this stays a secret.
    > Sirius: Well, if it isn't the puppy. You look ready for all of us... especially me~
    > Festa: Pfft. Pipe down and draw your tile. Alright, my turn. Trainer, if you will, wait a bit, we're almost done. Well... once Gimlet and Vodka are done, that is.
    > Gimlet: Hmm. Chii. ...Even this tile shall be intoxicated by me.
    > Vodka: Pon! Hah, kakkee! Gimu-senpai, watch this, I'm going full thr–
-   > Scarlet: VODKAAAA! It's past lights-out and you're not in our room! ...Mahjong?! MAHJONG?! And you're *losing*?!
+   > Daiwa: VODKAAAA! It's past lights-out and you're not in our room! ...Mahjong?! MAHJONG?! And you're *losing*?!
    > Vodka: H-HEY! Pipe down! How did you get in here?! And how would you know I'm losing anyway?!–
    > Sirius: Heh. Thanks for the discard, Vodka. Ron. That 8 bam was very nice. Like it, puppy?
    > Vodka: Wha– that's so dasse!!
    > Rulership: Nice! Next hand's mi– *rings* ...Hm. Air Groove-san just sent a LANE. It says "I know." ...Everyone. Scatter.
    > Gimlet: Oh. Oh sh–
-   > Scarlet: Hey! This is PG-13!
+   > Daiwa: Hey! This is PG-13!
 
-6. **Daring Heart & Fusaichi Pandora** (draft)
-   > Heart: {user}, your run's done, perfect timing: horror movie night! Be bold, be brave!
-   > Pandora: Anta too?! She drags me into these every night... I'm a genius, I'm not scared. It's fine. It's fine...
+6. **Horror Movie Night**: Daring Heart, Transcend, Fusaichi Pandora, Kawakami Princess, Eishin Flash (draft, owner-approved shape; Heart likes horror and shark films, Transcend B-movie trivia, Princess can't punch ghosts, Flash hates zombies)
+   > Heart: {user}, you're just in time! Horror double feature: sharks, then ghosts! Be bold, be brave!
+   > Transcend: Fun fact, the shark one was shot in eleven days. Low budget, high vibes.
+   > Pandora: Why am I here?! I'm a genius, I'm not scared. It's fine. It's fine...
+   > Princess: I'm not scared of sharks! Sharks can be punched! ...It's the second one I'm worried about.
+   > Flash: As long as there are no zombies. A rotting body could not possibly move like that.
 
 7. **Duramente** (draft)
    > ..........Oh. {user}. The run is done. ......I was reading. Nothing. A library book. ...Dracula. A little at a time. Don't tell anyone.
