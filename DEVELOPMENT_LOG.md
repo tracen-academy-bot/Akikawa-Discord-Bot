@@ -6,6 +6,29 @@ Newest first. Each entry records what changed and, more importantly, why.
 
 
 
+## 2026-12-07 — Set 5.1: Tracen After Dark, part 1 (Rule-breakers)
+
+- Owner: the first After Dark set, ten scenes of dorm life after lights-out,
+  the owner's copy (docs/special-sets/after-dark.md). Set `after-dark`,
+  number 5.1, name "Tracen After Dark: Rule-breakers", open to everyone.
+  Ids `after-dark.<scene>`. "...Get in the Car!" plays
+  `stay-gold-get-in-the-car.mp4` (720p, 11.4 MB: needs the server's 50 MB
+  boost limit), credited to AnnaAnon.
+- 3 AM Experiment outcomes, a hidden coin flip: success, +2% on After Dark
+  lines for 20 runs; failure, the next 15 pings get a rainbow box border
+  (`TimerUserSettings.rainbowRuns`, migration `20261207130000_rainbow_runs`;
+  `rainbowAccent` cycles six colours; a repeat starts over).
+- Night shift (owner): 22:00-06:00 JST, After Dark lines count twice in the
+  usual pool (`nightWeighted`, applied in the scheduler and the Boosts view),
+  so they come up twice as often and the rest a little less; the total
+  chance is unchanged. The Boosts view says so at night.
+- Pages: Set 4 (the tent) now sits between Set 3.5 and Set 5.1.
+- No curfew check (owner). Part 2, the Enforcers, comes later as its own set.
+- Notice `2026-12-07-after-dark-1`, posted on deploy.
+- Tests pass with the real clock, at JST night and at JST day.
+
+---
+
 ## 2026-11-30 — Cutoff history: the last 7 days from each band; reading day fixed
 
 Fwoxie: "dig into history: go to the top x-y clubs and dig through the

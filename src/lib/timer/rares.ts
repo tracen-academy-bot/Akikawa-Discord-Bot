@@ -135,7 +135,10 @@ const SET_PAGES: readonly SpecialsPage[] = [
 function pagesAt(now: Date): readonly SpecialsPage[] {
     // A set with no line open yet (Set 1.2 before the tent) has no page.
     const shown = SET_PAGES.filter((p) => p.kind === 'reminders' || p.kind === 'fortune' || SPECIAL_SETS[p.set]!.openers.some((o) => isOpenAt(o, now)));
-    return tentIsOpen(now) ? [...shown, { kind: 'fortune' }] : shown;
+    if (!tentIsOpen(now)) return shown;
+    // Set 4 (the tent) sits between Set 3.5 and Set 5.1.
+    const after4 = shown.findIndex((p) => (p.kind === 'set' || p.kind === 'extras') && Number(setNumber(SPECIAL_SETS[p.set]!)) > 4);
+    return after4 === -1 ? [...shown, { kind: 'fortune' }] : [...shown.slice(0, after4), { kind: 'fortune' }, ...shown.slice(after4)];
 }
 
 /** The Fortune Tent's set number and name, after the special sets. */
@@ -735,6 +738,14 @@ export async function applyOutcome(
     let guaranteedInRuns: number | null = fulfilled ? null : state.guaranteedInRuns;
     let losingStreak = state.losingStreak;
     if (rolled?.boost) await grantOutcomeBoost(guildId, discordUserId, rolled.boost);
+    // A rainbow (a failed 3 AM Experiment) starts over; it does not stack.
+    if (rolled?.rainbow) {
+        await prisma.timerUserSettings.upsert({
+            where: { guildId_discordUserId: { guildId, discordUserId } },
+            create: { guildId, discordUserId, rainbowRuns: rolled.rainbow },
+            update: { rainbowRuns: rolled.rainbow },
+        });
+    }
     if (rolled?.win || rolled?.forced) losingStreak = [];
     if (rolled?.lose) {
         losingStreak = [...losingStreak, rolled.mishap ?? rolled.outcome];

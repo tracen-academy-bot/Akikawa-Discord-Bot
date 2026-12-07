@@ -161,7 +161,7 @@ async function main() {
     // Sets with a line open at PRE (Set 1.2 has none before the tent, so no page).
     const lastPage = SETS.filter((x) => x.openers.some((o) => isOpenAt(o, PRE))).length + extrasPages;
     const last = json(rares.specialsView(tally, lastPage, undefined, PRE));
-    check('pages: the last page is the last set\'s extras, numbered on its own, Next off', [last.embeds[0]!.description?.startsWith('**Set 3.5: The Mejiro Estate Extras**'), last.embeds[0]!.fields?.[0]?.value.split('\n')[0], last.components[0]!.components.at(-1)?.disabled, last.embeds[0]!.footer?.text.endsWith(`Page ${lastPage + 1} of ${lastPage + 1}`)], [true, '???', true, true]);
+    check('pages: the last page is Set 5.1 (Tracen After Dark), Next off', [last.embeds[0]!.description?.startsWith('**Set 5.1: Tracen After Dark: Rule-breakers**'), last.embeds[0]!.fields?.[0]?.value.split('\n')[0], last.components[0]!.components.at(-1)?.disabled, last.embeds[0]!.footer?.text.endsWith(`Page ${lastPage + 1} of ${lastPage + 1}`)], [true, '**1.** ???', true, true]);
     check('pages: a set\'s page lists only its lines', json(rares.specialsView(tally, rares.pageOfSet('mejiro-estate', PRE), undefined, PRE)).embeds[0]!.description?.startsWith('**Set 3: The Mejiro Estate**: 0 of 9 found'), true);
     check('pages: a page out of range is clamped', [json(rares.specialsView(tally, 99, undefined, PRE)).embeds[0]!.description, json(rares.specialsView(tally, -5, undefined, PRE)).embeds[0]!.title], [last.embeds[0]!.description, 'Set 0: Reminders']);
     const { buildPanel, BUTTON_SPECIALS } = await import('../src/lib/timer/panel');
@@ -224,7 +224,7 @@ async function main() {
     check('fill: every {user} and {set_name}', [openers.fillOpener(loves.text, 'u9').includes('{'), openers.fillOpener(loves.text, 'u9').split('<@u9>').length - 1, openers.fillOpener(loves.text, 'u9').includes('in #OnlineSensations.')], [false, 2, true]);
     check('locks: each gated set is locked until its special (Curren Chan, the Mejiro Family line)', await rares.lockedSetsFor(XG, 'u1'), ['online-sensations', 'mejiro-estate']);
     // Set 1 and Set 1.2 (Fukukitaru, from TENT_OPENS) are the ungated sets.
-    check('locks: a locked set is out of the pool', openers.rarePoolFor([], ['online-sensations', 'mejiro-estate']).length, RARE_OPENERS.filter((o) => (o.set === 'set1' || o.set === 'set1-2') && !o.extra && openers.isOpenAt(o)).length);
+    check('locks: a locked set is out of the pool', openers.rarePoolFor([], ['online-sensations', 'mejiro-estate']).length, RARE_OPENERS.filter((o) => (o.set === 'set1' || o.set === 'set1-2' || o.set === 'after-dark') && !o.extra && openers.isOpenAt(o)).length);
     await rares.recordRareOpener(XG, 'u1', curren.text);
     check('locks: open once Curren Chan is found (only that set)', [await rares.lockedSetsFor(XG, 'u1'), await rares.lockedSetsFor(XG, 'u2')], [['mejiro-estate'], ['online-sensations', 'mejiro-estate']]);
     const collabs = openers.boostPool('online-sensations', 'collab');
@@ -407,7 +407,7 @@ async function main() {
         await us0.toggleSetting(SN, ty, 'set:online-sensations');
         const oneOff = (await boostsView(SN, ty, OFF_SEASON)).embeds[0]!.toJSON().description ?? '';
         check('boosts view: a turned-off set\'s boost says inactive; her personal boosts stay live', [oneOff.includes('**+4%** #OnlineSensations collab lines, 50 runs left. (inactive)'), oneOff.includes('**+4%** Ei, Ei, Mun!: Machitan cheers on her Leading Mambologist!\n'), oneOff.includes('All sets have been disabled')], [true, true, false]);
-        for (const id of ['set1', 'set1-2', 'mejiro-estate']) await us0.toggleSetting(SN, ty, `set:${id}`);
+        for (const id of ['set1', 'set1-2', 'mejiro-estate', 'after-dark']) await us0.toggleSetting(SN, ty, `set:${id}`);
         const allOff = (await boostsView(SN, ty, OFF_SEASON)).embeds[0]!.toJSON().description ?? '';
         check('boosts view: all sets off says so, lists her personal boosts as inactive, total 0%', [allOff.startsWith('**All sets have been disabled. Enable one to find specials!**'), allOff.includes('**+4%** Ei, Ei, Mun!: Machitan cheers on her Leading Mambologist! (inactive)'), allOff.includes('Early Start: start your next run'), allOff.includes('**Your next ping: 0% chance of a special.**')], [true, true, false, true]);
     }
@@ -821,7 +821,7 @@ async function main() {
     check('auto-off: the pool leaves resting lines out', await rares.trainerPool(AG, AU, mejiroAll), [ramonu.text]);
     // The usual pool hunts guests too (owner, 2026-11-19): a resting Estate with the other sets off is Ramonu plus unfound guests; a found guest rests.
     {
-        const usual = () => rares.trainerPool(AG, AU, openers.rarePoolFor(['set1', 'set1-2', 'online-sensations']));
+        const usual = () => rares.trainerPool(AG, AU, openers.rarePoolFor(['set1', 'set1-2', 'online-sensations', 'after-dark']));
         const guestTexts5 = RARE_OPENERS.filter((o) => o.guest).map((o) => o.text);
         check('usual pool: Ramonu and every unlocked unfound guest', (await usual()).sort(), [ramonu.text, ...guestTexts5].sort());
         await rares.recordRareOpener(AG, AU, openers.specialById('guest.teio')!.text);
@@ -845,12 +845,38 @@ async function main() {
         check('wake: a finished set with a line not found wakes', await rares.wakeForNewLines(WG, 'w1', after), ['set1']);
         const woke = await usA.getUserSettings(WG, 'w1');
         check('wake: on and resting (not kept), no longer done', [woke.disabledSets, woke.autoOffSets?.includes('set1'), woke.autoOffSets?.includes('set1:all'), rares.isResting('set1', woke.autoOffSets ?? [])], [[], true, false, true]);
-        check('wake: only the unfound line is live', await rares.trainerPool(WG, 'w1', openers.rarePoolFor(['set1-2'], ['online-sensations', 'mejiro-estate'], after)), [set1Lines[1]!.text]);
+        check('wake: only the unfound line is live', await rares.trainerPool(WG, 'w1', openers.rarePoolFor(['set1-2', 'after-dark'], ['online-sensations', 'mejiro-estate'], after)), [set1Lines[1]!.text]);
         check('wake: once is enough', await rares.wakeForNewLines(WG, 'w1', after), []);
         await prisma.timerUserSettings.update({ where: { guildId_discordUserId: { guildId: WG, discordUserId: 'w1' } }, data: { disabledSets: ['set1'], autoOffSets: ['set1', 'set1:all', 'set1:kept'] } });
         check('wake: a kept set stays as the trainer left it', await rares.wakeForNewLines(WG, 'w1', after), []);
         await prisma.rareOpenerHit.deleteMany({ where: { guildId: WG } });
         await prisma.timerUserSettings.deleteMany({ where: { guildId: WG } });
+    }
+    // Tracen After Dark, part 1 (owner, 2026-12-07): Set 5.1, the experiment's outcomes, the rainbow, the night shift.
+    {
+        const ad = openers.SPECIAL_SETS.find((x) => x.id === 'after-dark')!;
+        check('after dark: Set 5.1, ten lines, one {user} each, no em dashes', [openers.setNumber(ad), ad.name, ad.openers.length, ad.openers.every((o) => o.text.split('{user}').length - 1 === 1), ad.openers.some((o) => o.text.includes('\u2014'))], ['5.1', 'Tracen After Dark: Rule-breakers', 10, true, false]);
+        const car = openers.specialById('after-dark.getinthecar')!;
+        const fsMod = await import('fs');
+        check('after dark: the car clip is there and credited', [fsMod.existsSync(openers.specialMediaPath(car.text) ?? ''), car.credit], [true, 'Video: <https://x.com/TheSafeAnnaAnon/status/2053956931832926545>']);
+        const exp = openers.specialById('after-dark.experiment')!;
+        const ok = openers.rollOutcome(exp, 0.25)!;
+        const bad = openers.rollOutcome(exp, 0.75)!;
+        check('experiment: a coin flip; success +2% After Dark for 20 runs, failure a 15-ping rainbow', [ok.outcome, ok.boost?.set, ok.boost?.chance, ok.boost?.runs, ok.rainbow, bad.outcome, bad.boost, bad.rainbow], ['success', 'after-dark', 0.02, 20, undefined, 'failure', undefined, 15]);
+        const RG2 = `test-rainbow-${Date.now()}`;
+        await rares.applyOutcome(RG2, 'r1', exp.text, bad);
+        check('experiment: a failure sets 15 rainbow pings; another one starts over', [(await prisma.timerUserSettings.findUnique({ where: { guildId_discordUserId: { guildId: RG2, discordUserId: 'r1' } } }))?.rainbowRuns], [15]);
+        await prisma.timerUserSettings.deleteMany({ where: { guildId: RG2 } });
+        const pb = await import('../src/lib/timer/pingBox');
+        check('rainbow: six colours in order, cycling over 15 pings', [pb.rainbowAccent(15), pb.rainbowAccent(14), pb.rainbowAccent(10), pb.rainbowAccent(9), pb.rainbowAccent(1)], [pb.RAINBOW[0], pb.RAINBOW[1], pb.RAINBOW[5], pb.RAINBOW[0], pb.RAINBOW[2]]);
+        check('rainbow: the box takes the colour; plain pings stay orange', [(pb.pingBox({ text: 'x', accent: 0x123456 }).components[0]!.toJSON() as { accent_color?: number }).accent_color, (pb.pingBox({ text: 'x' }).components[0]!.toJSON() as { accent_color?: number }).accent_color], [0x123456, 0xf2a87a]);
+        // 22:00 JST = 13:00 UTC; 06:00 JST = 21:00 UTC.
+        const at = (h: number, m = 0) => new Date(Date.UTC(2026, 11, 7, h, m));
+        check('night shift: 22:00 to 06:00 JST', [openers.isNightShift(at(12, 59)), openers.isNightShift(at(13)), openers.isNightShift(at(20, 59)), openers.isNightShift(at(21))], [false, true, true, false]);
+        const mixed = [ad.openers[0]!.text, openers.specialById('set1.tachyon')!.text];
+        check('night shift: After Dark lines count twice in the pool at night, once by day', [openers.nightWeighted(mixed, at(15)).length, openers.nightWeighted(mixed, at(15)).filter((t) => t === ad.openers[0]!.text).length, openers.nightWeighted(mixed, at(3)).length], [3, 2, 2]);
+        const OPEN2 = new Date('2026-12-08T03:00:00Z');
+        check('pages: Set 4 sits between Set 3.5 and Set 5.1', [rares.pageOfSet('after-dark', OPEN2) - rares.pageOfSet('mejiro-estate', OPEN2)], [3]);
     }
     // Per-line boosts (owner, 2026-11-19): Ramonu's footwork boost (+5%, any Mejiro line) on a resting Estate is a ninth of it, on Ramonu only.
     {
@@ -945,7 +971,7 @@ async function main() {
     const chuMedia = openers.specialMediaPath(chu.text);
     check('media: #ChuChuChallenge has its video, and the file exists', [chuMedia?.endsWith('chu-chu-challenge.mp4'), chuMedia ? fs.existsSync(chuMedia) : false], [true, true]);
     check('media: under Discord\'s 10 MB upload limit', chuMedia ? fs.statSync(chuMedia).size < 10 * 1024 * 1024 : false, true);
-    check('credit: each video or picture is credited in its own field (#ChuChuChallenge, the photograph, Teio\'s pose), never in the text', [RARE_OPENERS.filter((o) => o.credit).map((o) => [o.id, o.credit]), RARE_OPENERS.some((o) => /youtu\.?be/.test(o.text))], [[['os.chu', 'Video: <https://youtu.be/hJ78i-6uwGM>'], ['mejiro.photo', 'Art: <https://x.com/mokumoku_warabi/status/1783425000428757341>'], ['guest.teio', 'Video: <https://youtube.com/shorts/l-8i2u6T4CM>']], false]);
+    check('credit: each video or picture is credited in its own field (#ChuChuChallenge, the photograph, Teio\'s pose), never in the text', [RARE_OPENERS.filter((o) => o.credit).map((o) => [o.id, o.credit]), RARE_OPENERS.some((o) => /youtu\.?be/.test(o.text))], [[['os.chu', 'Video: <https://youtu.be/hJ78i-6uwGM>'], ['mejiro.photo', 'Art: <https://x.com/mokumoku_warabi/status/1783425000428757341>'], ['guest.teio', 'Video: <https://youtube.com/shorts/l-8i2u6T4CM>'], ['after-dark.getinthecar', 'Video: <https://x.com/TheSafeAnnaAnon/status/2053956931832926545>']], false]);
     const teioMedia = openers.specialMediaPath(openers.specialById('guest.teio')!.text);
     check('media: Teio\'s pose clip exists, under 10 MB', [teioMedia?.endsWith('halloween-pose.mp4'), teioMedia ? fs.existsSync(teioMedia) : false, teioMedia ? fs.statSync(teioMedia).size < 10 * 1024 * 1024 : false], [true, true, true]);
     // The media box: main text, subtext, media, credit under it, then the extras.
@@ -1160,11 +1186,11 @@ async function main() {
         type VJ = { embeds: { title?: string; description?: string; fields?: { name: string; value: string }[]; footer?: { text: string } }[]; components: { components: { custom_id: string; label?: string; options?: { label: string; value: string }[] }[] }[] };
         const vj = (v: { embeds: { toJSON(): unknown }[]; components: { toJSON(): unknown }[] }) => ({ embeds: v.embeds.map((e) => e.toJSON()), components: v.components.map((c) => c.toJSON()) }) as VJ;
         const lastBefore = vj(await rares.mySpecialsView(FG, 't1', 99, BEFORE));
-        check('set 4: no page before the opening (the last page is still Set 3.5, page 6 with Set 1.2)', [lastBefore.embeds[0]!.description?.startsWith('**Set 3.5'), lastBefore.embeds[0]!.footer?.text.endsWith('Page 6 of 6')], [true, true]);
+        check('set 4: no page before the opening (the last page is Set 5.1, page 7 of 7)', [lastBefore.embeds[0]!.description?.startsWith('**Set 5.1'), lastBefore.embeds[0]!.footer?.text.endsWith('Page 7 of 7')], [true, true]);
         const s4 = vj(await rares.mySpecialsView(FG, 't1', 6, OPEN)); // after Set 1.2's page (owner, 2026-11-22)
         const s4e = s4.embeds[0]!;
         const s4col = (n: number) => s4e.fields?.[n]?.value.split('\n') ?? [];
-        check('set 4: the last page, after Set 3.5, titled and counted', [s4e.description, s4e.footer?.text.endsWith('Page 7 of 7'), s4e.fields?.map((f) => f.name), s4col(0).length], ["**Set 4: Fuku-chan's Fortune Tent**: 2 of 13 drawn", true, ['Fortune', 'Times', 'First drawn'], 14]); // the intro + 13
+        check('set 4: after Set 3.5, before Set 5.1, titled and counted', [s4e.description, s4e.footer?.text.endsWith('Page 7 of 8'), s4e.fields?.map((f) => f.name), s4col(0).length], ["**Set 4: Fuku-chan's Fortune Tent**: 2 of 13 drawn", true, ['Fortune', 'Times', 'First drawn'], 14]); // the intro + 13
         // The intro heads the list (seen by t1), unnumbered, never counted (owner, 2026-11-22).
         check('set 4: the intro row first, then ??? until drawn; the drawn one by name, count and when', [s4col(0)[0], s4col(1)[0], s4col(0)[1], s4col(0)[3], s4col(1)[3], s4col(2)[3]?.startsWith('<t:'), s4col(0)[4], s4col(0)[5]], ['**Intro.** Welcome to the Matikane Fortune Tent', '—', '**1.** ???', '**3.** 大吉: Tea Stalks', '**×1**', true, '**4.** 大吉: Taiki Shuttle', '**5.** ???']);
         check('set 4: the row names, in order', fortune.FORTUNE_LINES.map((l) => l.name), ["Shiraoki-sama's Oracle", '超吉: Copano Rickey', '大吉: Tea Stalks', '大吉: Taiki Shuttle', '吉: Rice Shower', '吉: Blue Machitan', '吉: Silence Suzuka', '小吉: Matikanetannhauser', '小吉: Nice Nature', '凶: The Cloudy Crystal Ball', '凶: Meisho Doto', '大凶: The Black Cat', '大凶: Air Groove']);

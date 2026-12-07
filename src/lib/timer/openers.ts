@@ -102,6 +102,12 @@ export interface SpecialOutcome {
     win?: boolean;
     /** A loss: adds its mishap to the streak and guarantees the trainer's next ping is this special again. */
     lose?: boolean;
+    /**
+     * The trainer's next this-many pings get a rainbow box border, one colour
+     * per ping (owner, 2026-12-07: Tachyon's failed experiment, 15). A repeat
+     * starts it over; it does not stack.
+     */
+    rainbow?: number;
 }
 
 /**
@@ -337,6 +343,27 @@ const REHEARSAL_FORCED: ForcedSuccess = {
 };
 
 /**
+ * Tachyon's 3 AM experiment (owner, 2026-12-07): a coin flip, never shown.
+ * Success: +2% on After Dark lines for 20 runs. Failure: you glow (her
+ * own voice line: "if your body glows, that's proof it's working"), and
+ * your next 15 pings have a rainbow box border.
+ */
+const EXPERIMENT_OUTCOMES: readonly SpecialOutcome[] = [
+    {
+        id: 'success',
+        weight: 1,
+        footer: "-# The results were splendid! Tachyon's prototype has your legs humming. For the next 20 runs, gain a 2% chance of a Tracen After Dark line.",
+        boost: { key: 'after-dark.experiment:success', set: 'after-dark', chance: 0.02, runs: 20, label: 'Tracen After Dark: any line, {runs}, after a splendid experiment.' },
+    },
+    {
+        id: 'failure',
+        weight: 1,
+        footer: "-# Unfortunately, the results were not as expected. At least you're now half-translucent and glowing. Is that a good thing? Tachyon says it's proof it's working. Your next 15 pings shine in every colour.",
+        rainbow: 15,
+    },
+];
+
+/**
  * The special sets, in order: rare openers that together come up
  * `RARE_OPENER_CHANCE` of the time. A new set of umas is a new entry here,
  * with its own id. Trainers can turn sets off in the panel's Settings. A
@@ -429,6 +456,25 @@ export const SPECIAL_SETS: readonly SpecialSet[] = [
         { id: 'set1.matikane', name: 'Matikanetannhauser', text: "Wasshoi~ *trips* Oooooow!... ooh- *tears up, sniffles*, I'm okay, {user}! You're here now! Please come take a look at your trainee!" },
         // Owner, 2026-11-15: with Machitan, she opens Fuku-chan's Fortune Tent (see fortune.ts). From TENT_OPENS only.
         { id: 'set1-2.fukukitaru', name: 'Matikanefukukitaru', text: "Mumu...! {user}-san, Shiraoki-sama's oracle was right, you came! The run is done, and my crystal ball says the results are lucky. ...It also says something about a tent, and Machitan. I'm sure it's nothing! Namu, namu!", opensAt: TENT_OPENS },
+        ],
+    },
+    // Owner, 2026-12-07: Tracen After Dark, part 1 (docs/special-sets/after-dark.md).
+    // Dorm life after lights-out; part 2 (the Enforcers) comes later as its own set.
+    {
+        id: 'after-dark',
+        number: '5.1',
+        name: 'Tracen After Dark: Rule-breakers',
+        openers: [
+        { id: 'after-dark.cafeteria', name: "Cafeteria Stash", text: "Oh, hi {user}-san. Your trainee is back at rest? Good.\nWhy am I here? The head lady of the cafeteria always leaves some snacks for me at night. Well... yeah, she knew I'd have a run tonight. Even without a race soon, gotta get prepared, right?\nDon't tell anyone about this stash, okay? I need to get back soon, or Fuji will be scolding..." },
+        { id: 'after-dark.frontview', name: "Late-Night Front View", text: "Ah, evening {user}-san. It's pretty cool tonight, yes? How did the preparations go? ...Ah, good to hear.\nOh, you heard about my request to Groove? Yeah, I mean... would you not want to run some more with such great views? Alone, with cool air running through my body, the front view all to myself... I think it's pretty nice.\nThanks for worrying about me. I understand rest is also important, so I'll head back. Well, after one more lap. Of the entire school. You can join me if you want." },
+        { id: 'after-dark.tagalong', name: "Tired Tagalong", text: "Oh, {user}-san... Hah, one moment... Hi, Trainer...-san... Suzuka-san runs s-so fast, hah...\nYeah, she asked me to come along on one of her late-night runs, and who am I to say no to a run *with* a friend? But I'm namara tired now, and... what time is it... OH CARROTS, IT'S PAST CURFEW?! I–hah–I have to tell Suzuka-san and rush back to the dorm! Sorry, gotta go!" },
+        { id: 'after-dark.flightsim', name: "Flight Simulator", text: "Teio: Oh, Trainer! Hi! We're playing this flight shooting game, and Teio-sama's on a winning streak, so don't tell Kaichou we're still up!\nMaya: Oh hey, {user}-chan~ Maya's been locked in on ConflictCat for a while... You should see Maya's F-22! Pew pew, everyone's down! Maya's taking off for one more round!\nTeio: Yay! One more! ...Orrr maybe... five more.\nUrara: Ooooh, can Urara's plane be a carrot? Waaah~!" },
+        { id: 'after-dark.mahjong', name: "Mahjong Mafia", text: "Rulership: So you've arrived, {user}. Come in. We have some special guests tonight. Oh, and this stays a secret.\nSirius: Well, if it isn't the puppy. You look ready for all of us... especially me~\nFesta: Pfft. Pipe down and draw your tile. Alright, my turn. Trainer, if you will, wait a bit, we're almost done. Well... once Gimlet and Vodka are done, that is.\nGimlet: Hmm. Chii. ...Even this tile shall be intoxicated by me.\nVodka: Pon! Hah, kakkee! Gimu-senpai, watch this, I'm going full thr–\nDaiwa: VODKAAAA! It's past lights-out and you're not in our room! ...Mahjong?! MAHJONG?! And you're *losing*?!\nVodka: H-HEY! Pipe down! How did you get in here?! And how would you know I'm losing anyway?!–\nSirius: Heh. Thanks for the discard, Vodka. Ron. That 8 bam was very nice. Like it, puppy?\nVodka: Wha– that's so dasse!!\nRulership: Nice! Next hand's mi– *rings* ...Hm. Air Groove-san just sent a LANE. It says \"I know.\" ...Everyone. Scatter.\nGimlet: Oh. Oh sh–\nDaiwa: Hey! This is PG-13!" },
+        { id: 'after-dark.movienight', name: "Horror Movie Night", text: "Heart: Ah, {user}, you're just in time! Welcome to our late-night show, featuring... wait for it... a horror double feature: sharks, then ghosts! Be bold, be brave!\nTranscend: Fun fact, the shark one was shot in eleven days. Low budget, high vibes.\nPandora: Wait, why am I here then?! Heart, you tricked me! It's alright, I'm a genius, I'm not scared. It's fine. It's fine...\nPrincess: I'm not scared of sharks! Sharks can be punched! ...It's the second one I'm worried about.\nFlash: As long as there are no zombies, that's all. A rotting body could not possibly move like that.\nHeart: Oooh, the lights have dimmed out! Get comfy, Trainer!" },
+        { id: 'after-dark.fangs', name: "Fangs & Footnotes", text: "Duramente: Oh... oh my. She... she did that?! Does he even have blood?! But– but I thought the Cullens– why would he cut himself–......\nRob Roy: Oh, hello, Duramente-san! Enjoying a read at this hour?\nDuramente: W-WHA–?! ZENNO?! {user} TOO?!\nRob Roy: Yes! We're closing up now, since it's almost curfew. I'm surprised you didn't notice the lights dimming... it's fine, I tend to go unnoticed anyway. Fufu.\nDuramente: ...Ah. Yes. I've just been... hooked on this vampire thing. Dracula, for now. Have you noticed how different every interpretation of vampires is? And sunlight being their weakness? Tachyon once told me it must be the UV, and that makes no sense at all!\nRob Roy: Mhm... you seem very interested in this topic! How about this: I'll check the book out for you, after hours, just this once... but return it on time, okay?" },
+        { id: 'after-dark.evilplan', name: "Windy-chan's Evil Plan", text: "Windy: にししっ！ {user}, you're just in time, noda! Welcome to Windy-chan's evil plan: a pitfall right outside the dorm gate! When the night patrol walks by... gabu!\nTurbo: Hey Trainer! Turbo dug the whole thing at full blast! Vroom vroom! ...Turbo's arms are dead now though, haiii...\nRoyce: Fascinating. The nighttime \"villain\" character has excellent time performance. If we can have you use this for races, you'll be dominating in no time. Taking notes for Royce-chan's next persona.\nBiko: Stop right there, Windy! Justice Biko won't let you trap the patrol! The patrol is an ally of justice too!\nWindy: Then you're on lookout, hero! Unless you're scared of the dark, noda?\nBiko: I-I'm not scared! ...It's just, um. Very dark. Trainer, get over here. There. Stand next to me." },
+        { id: 'after-dark.experiment', name: "3 AM Experiment", text: "Tachyon: Ahaha, {user}-kun, perfect timing! I've been waiting for my favourite guinea pig-kun, and as you can see, my 3 AM experiment needs a subject. Hold out your arm.\nDantsu: Ehehe... Tachyon-chan asked me for a late-night snack, so I made cheese toast! ...And somehow I'm the lab assistant now?\nPocket: TACHYON! FOR GOD'S SAKE, IT'S SO LATE! Turn that light off, I can't sleep! ...Wait, you're experimenting on my partner?! Wash your neck and wait!\nCafe: ...Tachyon-san. I can see the light under your door. Again.\nPocket: GAH! Cafe! Don't sneak up– and stop smiling at whatever's behind me!!\nTachyon: ククッ... I can never sneak anything past you lot, can I. Anyway, guinea pig, I hope the results go well! Gotta go, アーッハッハッハ~", outcomes: EXPERIMENT_OUTCOMES },
+        { id: 'after-dark.getinthecar', name: "...Get in the Car!", text: "Stay Gold: Wahoo, {user}. Surprised you're out here. The gate's locked, so the journey starts over the wall. ...Well, you're here now. Coming?\n*A red supercar rolls up, headlights off.*\nMaru: Evening, night owls~ Just saw y'all standing there. Going somewhere? Onee-san's out for a midnight drive, and Tacchan's all warmed up. ...Get in the car.\nStay Gold: ...Huh. Didn't expect to have an outing that easily. Oh well, a good journey has detours. Alright, let me just hop over the wall...", media: 'stay-gold-get-in-the-car.mp4', credit: 'Video: <https://x.com/TheSafeAnnaAnon/status/2053956931832926545>' },
         ],
     },
 ];
@@ -660,6 +706,7 @@ export interface RolledOutcome {
     boost?: OutcomeBoost;
     schedule?: { special: string; within: number };
     guaranteeGuest?: boolean;
+    rainbow?: number;
     win: boolean;
     lose: boolean;
 }
@@ -707,6 +754,7 @@ export function rollOutcome(special: Special, r: number, streak: readonly string
         ...(picked.boost ? { boost: picked.boost } : {}),
         ...(picked.schedule ? { schedule: picked.schedule } : {}),
         ...(picked.guaranteeGuest ? { guaranteeGuest: true } : {}),
+        ...(picked.rainbow ? { rainbow: picked.rainbow } : {}),
         win: picked.win ?? false,
         lose: picked.lose ?? false,
     };
@@ -856,4 +904,25 @@ export function claimOpener(text: string, foundIds: ReadonlySet<string>): string
 /** The credit shown under `opener`'s media, or null. */
 export function specialCredit(opener: string): string | null {
     return RARE_OPENERS.find((o) => o.text === opener)?.credit ?? null;
+}
+
+/** The set the night shift favours (owner, 2026-12-07). */
+export const NIGHT_SET = 'after-dark';
+
+/** True from 22:00 to 06:00 JST: the night shift, when After Dark lines come up twice as often. */
+export function isNightShift(now: Date = new Date()): boolean {
+    const jstHour = (now.getUTCHours() + 9) % 24;
+    return jstHour >= 22 || jstHour < 6;
+}
+
+/**
+ * A trainer's usual pool with the night shift applied: at night, each
+ * Tracen After Dark line in it counts twice, so those lines come up twice as
+ * often and every other special a little less (the total chance of a special
+ * is unchanged). By day the pool is returned as it is.
+ */
+export function nightWeighted(pool: readonly string[], now: Date = new Date()): string[] {
+    if (!isNightShift(now)) return [...pool];
+    const night = new Set(RARE_OPENERS.filter((o) => o.set === NIGHT_SET).map((o) => o.text));
+    return [...pool, ...pool.filter((t) => night.has(t))];
 }

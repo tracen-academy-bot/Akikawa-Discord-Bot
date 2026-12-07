@@ -208,6 +208,8 @@ model TimerUserSettings {
     /// Rehearsal). Until then the Rehearsal is not done for auto-off: a
     /// resting Estate keeps Ramonu, and its extras are not finished.
     secondLove    Boolean  @default(false)
+    /// Rainbow box borders left (a failed 3 AM Experiment: 15); counts down one per ping.
+    rainbowRuns   Int      @default(0)
     /// Fuku-chan's Fortune Tent: its unlock was announced ("Congrats!") on a ping.
     tentUnlocked  Boolean  @default(false)
     /// The tent's introduction is owed: it is the trainer's next run's ping

@@ -17,8 +17,8 @@ import { applyOutcome, chooseOpener, wakeForNewLines, completionNotice, endBoost
 import { extraChances, fortuneBaseAdjust } from './boosts';
 import { tentUnlockNotice } from './fortune';
 import { nextForcedPing } from './forced';
-import { commonsFor, fillOpener, outcomeLines, pickOpener, rarePoolFor, rollOutcome, setsUnlockedBy, specialByText, specialCredit, specialMediaPath, type RolledOutcome } from './openers';
-import { pingBox } from './pingBox';
+import { commonsFor, fillOpener, nightWeighted, outcomeLines, pickOpener, rarePoolFor, rollOutcome, setsUnlockedBy, specialByText, specialCredit, specialMediaPath, type RolledOutcome } from './openers';
+import { pingBox, rainbowAccent } from './pingBox';
 import { getUserSettings, pingMinutes } from './userSettings';
 import { checkAllStickies, currentPanelMessageId, postRoleWinNotice, postScheduledNotices, flushLiveBoards, keepPanelAtBottom, markAllLiveBoardsDirty, markLiveBoardsDirty, noteChannelActivity } from './livePanel';
 
@@ -181,7 +181,8 @@ async function processExpiredTimers(client: Client): Promise<void> {
                 const settings = await getUserSettings(timer.guildId, timer.discordUserId);
                 const lockedSets = await lockedSetsFor(timer.guildId, timer.discordUserId);
                 // Specials that wait on others (Special.after) stay out of the pool and the boosts until then.
-                const pool = await trainerPool(timer.guildId, timer.discordUserId, rarePoolFor(settings.disabledSets, lockedSets));
+                // The night shift (22:00-06:00 JST): After Dark lines count twice in the usual pool.
+                const pool = nightWeighted(await trainerPool(timer.guildId, timer.discordUserId, rarePoolFor(settings.disabledSets, lockedSets)), now);
                 const extras = await Promise.all(
                     (await extraChances(timer.guildId, timer.discordUserId, settings, lockedSets, timer.earlyStart, pool)).map(async (e) => ({
                         ...e,
@@ -193,6 +194,8 @@ async function processExpiredTimers(client: Client): Promise<void> {
                 // Forced pings (forced.ts): a guaranteed special (a lesson, a guest, a rig),
                 // then the tent's intro. The highest priority due fires; the rest wait.
                 const state = await outcomeState(timer.guildId, timer.discordUserId);
+                // Rainbow borders left (a failed 3 AM Experiment), read before this ping changes it.
+                const rainbowLeft = (await prisma.timerUserSettings.findUnique({ where: { guildId_discordUserId: { guildId: timer.guildId, discordUserId: timer.discordUserId } }, select: { rainbowRuns: true } }))?.rainbowRuns ?? 0;
                 const forced = await nextForcedPing({ guildId: timer.guildId, discordUserId: timer.discordUserId, state, lockedSets, now });
                 const guaranteed = forced?.opener;
                 // A forced scene (no special): the tent's intro.
@@ -228,8 +231,11 @@ async function processExpiredTimers(client: Client): Promise<void> {
                         mediaPath: specialMediaPath(opener),
                         credit: specialCredit(opener),
                         extraLines: pingExtraLines(summary, lagSeconds, milestoneRoleId, unlocked, [...(tent ? [tent.line] : []), ...(completion ? [completion.line] : [])]),
+                        ...(rainbowLeft > 0 ? { accent: rainbowAccent(rainbowLeft) } : {}),
                     });
                 const message = await channel.send({ ...payload(), allowedMentions: { users: [timer.discordUserId] } });
+                // A rainbow ping (a failed 3 AM Experiment) uses one of its runs.
+                if (rainbowLeft > 0) await prisma.timerUserSettings.updateMany({ where: { guildId: timer.guildId, discordUserId: timer.discordUserId, rainbowRuns: { gt: 0 } }, data: { rainbowRuns: { decrement: 1 } } });
                 await scheduleNotificationDeletion(timer.channelId, message.id, pingMinutes(settings));
                 // Boosts tick down only while on (off pauses them). A boost
                 // this ping grants starts after it, with its full count. The

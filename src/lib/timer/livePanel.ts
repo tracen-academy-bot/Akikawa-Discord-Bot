@@ -173,6 +173,16 @@ export const SCHEDULED_NOTICES: readonly { key: string; at: Date; text: string }
             RAMONU_TEASER,
         ].join('\n'),
     },
+    {
+        // Owner, 2026-12-07: Tracen After Dark, part 1. Posted on deploy (inside its 24h window).
+        key: '2026-12-07-after-dark-1',
+        at: new Date('2026-12-07T12:00:00Z'),
+        text: [
+            "**Tracen After Dark: Part 1 is out!** The last bell rings, curfew's set, and the dorms go quiet... mostly. In **Set 5.1: Rule-breakers**, ten groups of Umamusume are sneaking out, staying up, or up to something. Between 22:00 and 06:00 JST, they turn up twice as often.",
+            '',
+            'When the lights go out, the real school day begins.',
+        ].join('\n'),
+    },
 ];
 
 /** How long after its time a scheduled notice may still be set (the bot was down). */

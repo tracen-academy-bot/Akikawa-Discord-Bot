@@ -38,6 +38,8 @@ export interface PingBoxParts {
     extraLines?: readonly string[];
     /** Shown above everything, e.g. the special's name in the read view. */
     heading?: string;
+    /** The box's border colour, instead of the timer's orange (e.g. a rainbow ping). */
+    accent?: number;
 }
 
 /** Splits a line into its main text and its "-#" subtext lines. */
@@ -56,7 +58,7 @@ export function splitSubtext(text: string): { main: string; sub: string } {
  */
 export function pingBox(parts: PingBoxParts) {
     const { main, sub } = splitSubtext(parts.text);
-    const box = new ContainerBuilder().setAccentColor(ACCENT);
+    const box = new ContainerBuilder().setAccentColor(parts.accent ?? ACCENT);
     if (parts.heading) box.addTextDisplayComponents(new TextDisplayBuilder().setContent(`### ${parts.heading}`));
     // A line of just "---" in the main text is a divider between its parts
     // (e.g. a Rehearsal's forced success, after the Rehearsal line).
@@ -90,4 +92,12 @@ export function noticeBox(text: string) {
         .setAccentColor(ACCENT)
         .addTextDisplayComponents(new TextDisplayBuilder().setContent('### Notice'), new TextDisplayBuilder().setContent(text));
     return { components: [box], flags: MessageFlags.IsComponentsV2 as const, allowedMentions: { parse: [] as [] } };
+}
+
+/** The rainbow a failed 3 AM Experiment gives (owner, 2026-12-07): red, orange, yellow, green, blue, violet. */
+export const RAINBOW = [0xe74c3c, 0xe67e22, 0xf1c40f, 0x2ecc71, 0x3498db, 0x9b59b6] as const;
+
+/** The border for a rainbow ping, given how many rainbow pings were left before it (of `total`). */
+export function rainbowAccent(left: number, total = 15): number {
+    return RAINBOW[(((total - left) % RAINBOW.length) + RAINBOW.length) % RAINBOW.length]!;
 }

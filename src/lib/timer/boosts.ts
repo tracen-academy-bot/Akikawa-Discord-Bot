@@ -1,6 +1,6 @@
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle, EmbedBuilder } from 'discord.js';
 import { prisma } from '../../db/prisma';
-import { EARLY_START, PAUSED_SETS, setLinesPool, PERSONAL_BOOSTS, RARE_OPENER_CHANCE, effectiveChance, SEASONAL_BUFFS, SPECIAL_SETS, activeSeasonals, boostPool, isOpenAt, guestSlice, outcomeBoostByKey, outcomeBoostLabel, outcomeBoostPool, rarePoolFor, specialById, type SeasonalBuff } from './openers';
+import { EARLY_START, NIGHT_SET, RARE_OPENERS, isNightShift, nightWeighted, PAUSED_SETS, setLinesPool, PERSONAL_BOOSTS, RARE_OPENER_CHANCE, effectiveChance, SEASONAL_BUFFS, SPECIAL_SETS, activeSeasonals, boostPool, isOpenAt, guestSlice, outcomeBoostByKey, outcomeBoostLabel, outcomeBoostPool, rarePoolFor, specialById, type SeasonalBuff } from './openers';
 import { fortuneButton, fortuneToday, hasTent } from './fortune';
 import { activeBoosts, foundSpecialIds, lockedSetsFor, trainerPool, wakeForNewLines, type ExtraChance } from './rares';
 import { getUserSettings, type UserSettings } from './userSettings';
@@ -163,7 +163,8 @@ export async function boostsView(guildId: string, discordUserId: string, now: Da
         lockedSetsFor(guildId, discordUserId),
         prisma.trainingTimer.findUnique({ where: { guildId_discordUserId: { guildId, discordUserId } } }),
     ]);
-    const pool = await trainerPool(guildId, discordUserId, rarePoolFor(settings.disabledSets, lockedSets, now));
+    // The night shift: After Dark lines count twice in the usual pool (as on a ping).
+    const pool = nightWeighted(await trainerPool(guildId, discordUserId, rarePoolFor(settings.disabledSets, lockedSets, now)), now);
     // Listed as if Boosts were on, so paused ones still show.
     const all = await extraChances(guildId, discordUserId, { ...settings, boosts: true }, lockedSets, timer?.earlyStart ?? false, pool, now);
     // Every set they could have on is turned off (owner, 2026-11-20): boosts on
@@ -199,6 +200,10 @@ export async function boostsView(guildId: string, discordUserId: string, now: Da
     if (extras.length === 0 && inactive.length === 0) lines.push('No boosts right now.');
     for (const e of extras) lines.push(`**+${percent(e.chance)}** ${e.label ?? ''}${settings.boosts || e.content ? '' : ' (paused)'}`);
     for (const e of inactive) lines.push(`**+${percent(e.chance)}** ${e.label ?? ''} (inactive)`);
+    // Owner, 2026-12-07: from 22:00 to 06:00 JST, After Dark lines come up twice as often (no extra chance overall).
+    if (isNightShift(now) && pool.some((t) => RARE_OPENERS.some((o) => o.set === NIGHT_SET && o.text === t))) {
+        lines.push('-# Night shift: Tracen After Dark lines come up twice as often until 06:00 JST.');
+    }
     if (!timer?.earlyStart && !nothing) {
         lines.push(
             `-# Early Start: start your next run quickly for +${percent(EARLY_START.chance)} overall!`,
