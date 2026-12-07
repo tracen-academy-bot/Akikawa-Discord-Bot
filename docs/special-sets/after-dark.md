@@ -28,7 +28,7 @@ not yet reviewed.
    > Why am I here? The head lady of the cafeteria always leaves some snacks for me at night. Well... yeah, she knew I'd have a run tonight. Even without a race soon, gotta get prepared, right?
    > Don't tell anyone about this stash, okay? I need to get back soon, or Fuji will be scolding...
 
-2. **One More Lap (Of the Entire School)**: Silence Suzuka (owner; "after one more lap")
+2. **Late-Night Front View**: Silence Suzuka (owner; "after one more lap")
    > Ah, evening {user}-san. It's pretty cool tonight, yes? How did the preparations go? ...Ah, good to hear.
    > Oh, you heard about my request to Groove? Yeah, I mean... would you not want to run some more with such great views? Alone, with cool air running through my body, the front view all to myself... I think it's pretty nice.
    > Thanks for worrying about me. I understand rest is also important, so I'll head back. Well, after one more lap. Of the entire school. You can join me if you want.
