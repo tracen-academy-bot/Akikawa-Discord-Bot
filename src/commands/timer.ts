@@ -1,6 +1,6 @@
 import type { StringSelectMenuInteraction } from 'discord.js';
 import { SETTINGS_PREFIX, getUserSettings, runMinutes, settingsView, toggleSetting } from '../lib/timer/userSettings';
-import { READ_MENU_ID, SPECIALS_FIRST_PAGE, SPECIALS_PAGE_PREFIX, SPECIALS_SET_PREFIX, lockedSetsFor, mySpecialsView, pageOfSet, readSpecial, serverSpecialsView } from '../lib/timer/rares';
+import { READ_MENU_ID, SPECIALS_FIRST_PAGE, SPECIALS_JUMP_PREFIX, SPECIALS_PAGE_PREFIX, SPECIALS_SET_PREFIX, lockedSetsFor, mySpecialsView, pageOfSet, readSpecial, serverSpecialsView } from '../lib/timer/rares';
 import { EARLY_START } from '../lib/timer/openers';
 import { pingBox } from '../lib/timer/pingBox';
 import {
@@ -717,6 +717,27 @@ async function refreshFromInteraction(interaction: ButtonInteraction, guildId: s
 /** True for the "Read a special" menu under a trainer's Specials list. */
 export function isSpecialReadMenu(customId: string): boolean {
     return customId === READ_MENU_ID;
+}
+
+/** True for the "Jump to a set" menu on a Specials list (owner, 2026-12-08). */
+export function isSpecialJumpMenu(customId: string): boolean {
+    return customId.startsWith(SPECIALS_JUMP_PREFIX);
+}
+
+/** Opens the chosen page of the Specials list: the trainer's own, or the server's (Club Managers only). */
+export async function handleSpecialJump(interaction: StringSelectMenuInteraction) {
+    if (!interaction.inGuild()) return;
+    const mode = interaction.customId.slice(SPECIALS_JUMP_PREFIX.length);
+    const page = Number(interaction.values[0] ?? 0);
+    if (mode === 'all') {
+        if (!isOfficer(interaction.member as GuildMember)) {
+            await interaction.reply({ content: "Only Club Managers can see the whole server's specials.", flags: MessageFlags.Ephemeral });
+            return;
+        }
+        await interaction.update({ ...(await serverSpecialsView(interaction.guildId, page)), allowedMentions: { parse: [] } });
+        return;
+    }
+    await interaction.update({ ...(await mySpecialsView(interaction.guildId, interaction.user.id, page)), allowedMentions: { parse: [] } });
 }
 
 /** Shows the chosen special in full, only to the trainer, if they unlocked it. */

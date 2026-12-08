@@ -102,6 +102,26 @@ export async function postPanelPair(client: Client, guild: Guild, channelId: str
 }
 
 /**
+ * Reposts every panel (board, panel, notice), like `/timer panel` in each
+ * channel (owner, 2026-12-07: "autorun /timer panel"). Run at startup, so a
+ * notice changed in the database (a migration) is shown without anyone
+ * reposting it. Returns how many were reposted.
+ */
+export async function repostAllPanels(client: Client): Promise<number> {
+    let done = 0;
+    for (const panel of await prisma.timerPanel.findMany()) {
+        const guild = await client.guilds.fetch(panel.guildId).catch(() => null);
+        if (!guild) continue;
+        const ok = await postPanelPair(client, guild, panel.channelId).catch((e) => {
+            console.error(`Timer panel repost failed in ${panel.channelId}:`, e instanceof Error ? e.message : e);
+            return false;
+        });
+        if (ok) done += 1;
+    }
+    return done;
+}
+
+/**
  * Takes the sticky out of `channelId` (`/timer panel remove:true`): deletes
  * its board, panel and notice messages and forgets the channel, so nothing
  * is reposted or set there again. False when there was no panel.

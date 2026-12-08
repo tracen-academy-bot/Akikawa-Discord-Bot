@@ -18,7 +18,7 @@ import { registerCommands } from './lib/registerCommands';
 import { handleClubRoleDeleted, syncMemberRole, syncMemberRoles } from './lib/roleAssignment';
 import { connect } from './lib/startup';
 import { runMigrations } from './lib/migrate';
-import { handleSpecialRead, handleTimerButton, handleTimerNoticeModal, isSpecialReadMenu, isTimerButton, isTimerNoticeModal } from './commands/timer';
+import { handleSpecialJump, handleSpecialRead, handleTimerButton, handleTimerNoticeModal, isSpecialJumpMenu, isSpecialReadMenu, isTimerButton, isTimerNoticeModal } from './commands/timer';
 import { onChannelMessage } from './lib/timer/livePanel';
 import { handlePostModal, isPostModal } from './commands/post';
 import { handleClubModal, isClubModal } from './commands/club';
@@ -182,6 +182,15 @@ client.on(Events.InteractionCreate, async (interaction) => {
 
     // The /help topic menu, routed by custom ID like the panel buttons.
     // A trainer reading one of the specials they unlocked.
+    // Jumping to a page of a Specials list (owner, 2026-12-08).
+    if (interaction.isStringSelectMenu() && isSpecialJumpMenu(interaction.customId)) {
+        try {
+            await handleSpecialJump(interaction);
+        } catch (e) {
+            console.error('Error handling the specials jump menu:', e);
+        }
+        return;
+    }
     if (interaction.isStringSelectMenu() && isSpecialReadMenu(interaction.customId)) {
         try {
             await handleSpecialRead(interaction);
