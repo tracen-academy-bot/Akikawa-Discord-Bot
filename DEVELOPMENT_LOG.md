@@ -6,6 +6,19 @@ Newest first. Each entry records what changed and, more importantly, why.
 
 
 
+## 2026-12-08 — Specials: "Jump to a set" menu; "(X of Y)" headers
+
+- Owner: a way to find sets as there are more. Every Specials page (own and
+  server lists) ends with a "Jump to a set..." menu listing every page by
+  title, the current one marked (`jumpRow`, `SPECIALS_JUMP_PREFIX`,
+  `handleSpecialJump`; the server list stays Club Managers only). A name
+  search was not built: unfound specials are hidden, so it could only find
+  what you already have.
+- Owner: page headers read "**Set 1.1: Lobby Loungers 1** (2 of 12)" instead
+  of "...: 2 of 12 found" (and "drawn" on Set 4).
+
+---
+
 ## 2026-12-07 — Panels are reposted at startup
 
 - Owner: "autorun /timer panel". `repostAllPanels` (livePanel.ts) reposts

@@ -140,7 +140,7 @@ async function main() {
     const col = (n: number) => embed.fields?.[n]?.value.split('\n') ?? [];
     check('specials: one set per page, three columns', [embed.title, embed.description, embed.fields?.map((f) => f.name), col(0).length, col(2).length], [
         `Specials found: 2 of ${RARE_OPENERS.filter((o) => !o.extra && isOpenAt(o, PRE)).length}`,
-        `**Set 1.1: ${SETS[0]!.name}**: 2 of ${SETS[0]!.openers.filter((o) => isOpenAt(o, PRE)).length} found`,
+        `**Set 1.1: ${SETS[0]!.name}** (2 of ${SETS[0]!.openers.filter((o) => isOpenAt(o, PRE)).length})`,
         ['Special', 'Times', 'First found by'],
         SETS[0]!.openers.filter((o) => isOpenAt(o, PRE)).length,
         SETS[0]!.openers.filter((o) => isOpenAt(o, PRE)).length,
@@ -154,7 +154,7 @@ async function main() {
         ['Next', `${rares.SPECIALS_PAGE_PREFIX}all:2`, false],
     ]);
     const set0 = json(rares.specialsView(tally, 0, undefined, PRE));
-    check('set 0: the reminders, in full, Back off', [set0.embeds[0]!.title, PING_OPENERS.every((o) => set0.embeds[0]!.description?.includes(o.replaceAll('{user}', '@trainer'))), set0.components[0]!.components[0]!.disabled, set0.components.length], ['Set 0: Reminders', true, true, 1]);
+    check('set 0: the reminders, in full, Back off', [set0.embeds[0]!.title, PING_OPENERS.every((o) => set0.embeds[0]!.description?.includes(o.replaceAll('{user}', '@trainer'))), set0.components[0]!.components[0]!.disabled, set0.components.length], ['Set 0: Reminders', true, true, 2]); // Back/Next, then Jump
     check('set 0: the same for a trainer, no toggle', json(rares.specialsView(tally, 0, { lockedSets: [], disabledSets: [], boosts: [], boostsOn: true }, PRE)).components[0]!.components.map((b) => b.label), ['Back', 'Next']);
     // Pages: Set 0, each set, and a "Set <n>.5" extras page right after a set with extras (owner, 2026-11-15).
     const extrasPages = SETS.filter((x) => RARE_OPENERS.some((o) => o.set === x.id && o.extra)).length;
@@ -162,7 +162,7 @@ async function main() {
     const lastPage = SETS.filter((x) => x.openers.some((o) => isOpenAt(o, PRE))).length + extrasPages;
     const last = json(rares.specialsView(tally, lastPage, undefined, PRE));
     check('pages: the last page is the last open set\'s extras (Set 5.1 opens later), Next off', [last.embeds[0]!.description?.startsWith('**Set 3.5: The Mejiro Estate Extras**'), last.embeds[0]!.fields?.[0]?.value.split('\n')[0], last.components[0]!.components.at(-1)?.disabled, last.embeds[0]!.footer?.text.endsWith(`Page ${lastPage + 1} of ${lastPage + 1}`)], [true, '???', true, true]);
-    check('pages: a set\'s page lists only its lines', json(rares.specialsView(tally, rares.pageOfSet('mejiro-estate', PRE), undefined, PRE)).embeds[0]!.description?.startsWith('**Set 3: The Mejiro Estate**: 0 of 9 found'), true);
+    check('pages: a set\'s page lists only its lines', json(rares.specialsView(tally, rares.pageOfSet('mejiro-estate', PRE), undefined, PRE)).embeds[0]!.description?.startsWith('**Set 3: The Mejiro Estate** (0 of 9)'), true);
     check('pages: a page out of range is clamped', [json(rares.specialsView(tally, 99, undefined, PRE)).embeds[0]!.description, json(rares.specialsView(tally, -5, undefined, PRE)).embeds[0]!.title], [last.embeds[0]!.description, 'Set 0: Reminders']);
     const { buildPanel, BUTTON_SPECIALS } = await import('../src/lib/timer/panel');
     const panelJson = JSON.stringify(buildPanel([], { runsToday: 0, topToday: null } as never));
@@ -182,8 +182,11 @@ async function main() {
     // Reading an unlocked special in full. u2 found only special 2 (index 1); u3 found index 3.
     const menu = mineView.components[1]?.components[0];
     check('read menu: only your unlocked specials of this set', [menu?.custom_id, menu?.options?.map((o) => [o.label, o.value])], [rares.READ_MENU_ID, [[`2. ${RARE_OPENERS[1]!.name}`, RARE_OPENERS[1]!.id]]]);
-    check('read menu: none when nothing is unlocked', json(rares.specialsView(await rares.rareTally(RG, 'nobody'), 1, noExtras, PRE)).components.length, 1);
-    check('read menu: none on the server list', page0.components.length, 1);
+    check('read menu: none when nothing is unlocked', json(rares.specialsView(await rares.rareTally(RG, 'nobody'), 1, noExtras, PRE)).components.length, 2); // Back/Next, Jump
+    check('read menu: none on the server list', page0.components.length, 2); // Back/Next, Jump
+    // Jump to a set (owner, 2026-12-08): every page by title, the current one marked, last row.
+    const jump = page0.components.at(-1)!.components[0]! as unknown as { custom_id: string; options: { label: string; value: string; default?: boolean }[] };
+    check('jump: a menu of every page, the current one marked', [jump.custom_id, jump.options[0]?.label, jump.options.find((o) => o.default)?.value, jump.options.length], [`${rares.SPECIALS_JUMP_PREFIX}all`, 'Set 0: Reminders', String(rares.SPECIALS_FIRST_PAGE), json(rares.specialsView(tally, 99, undefined, PRE)).embeds[0]!.footer!.text.match(/of (\d+)/)!.map(Number)[1]]);
     const read = await rares.readSpecial(RG, 'u2', RARE_OPENERS[1]!.id);
     check('read: an unlocked special shows in full, as you', [read?.name, read?.text === RARE_OPENERS[1]!.text.replace('{user}', '<@u2>')], [RARE_OPENERS[1]!.name, true]);
     check("read: someone else's special stays locked", await rares.readSpecial(RG, 'u2', RARE_OPENERS[3]!.id), null);
@@ -306,7 +309,7 @@ async function main() {
     check('odds: common lines stay even', commonCounts.every((c) => Math.abs(c - commonEach) <= 1), true);
     const lockedPage = json(await rares.mySpecialsView(XG, 'u2', rares.pageOfSet('online-sensations', PRE), PRE));
     check('pages: a locked set hides its rows, toggle greyed out', [lockedPage.embeds[0]!.description, lockedPage.embeds[0]!.fields ?? [], lockedPage.components[0]!.components[1]?.label, lockedPage.components[0]!.components[1]?.disabled], [
-        `**Set 2: #OnlineSensations**: 0 of ${openers.SPECIAL_SETS[1]!.openers.length} found\nLocked: find **Curren Chan** to open it.`,
+        `**Set 2: #OnlineSensations** (0 of ${openers.SPECIAL_SETS[1]!.openers.length})\nLocked: find **Curren Chan** to open it.`,
         [],
         '#OnlineSensations: Locked',
         true,
@@ -679,7 +682,7 @@ async function main() {
     const mejiroPage = json(rares.specialsView(await rares.rareTally(CB, 'c-eight'), rares.pageOfSet('mejiro-estate', POST), { lockedSets: [], disabledSets: [], boosts: [], boostsOn: true }, POST));
     const mNames = mejiroPage.embeds[0]!.fields?.[0]?.value.split('\n') ?? [];
     const mejiroExtras = json(rares.specialsView(await rares.rareTally(CB, 'c-eight'), rares.pageOfSet('mejiro-estate', POST) + 1, { lockedSets: [], disabledSets: [], boosts: [], boostsOn: true }, POST));
-    check('page: the Mejiro page has just its 9; the Rehearsal is on Set 3.5, counted there only', [mejiroPage.embeds[0]!.description?.startsWith('**Set 3: The Mejiro Estate**: 8 of 9 found'), mNames.length, mejiroExtras.embeds[0]!.description?.startsWith('**Set 3.5: The Mejiro Estate Extras**: 1 of 6 found'), mejiroExtras.embeds[0]!.fields?.[0]?.value.split('\n')[0]], [true, 9, true, "Ramonu's Remedial Rehearsal"]);
+    check('page: the Mejiro page has just its 9; the Rehearsal is on Set 3.5, counted there only', [mejiroPage.embeds[0]!.description?.startsWith('**Set 3: The Mejiro Estate** (8 of 9)'), mNames.length, mejiroExtras.embeds[0]!.description?.startsWith('**Set 3.5: The Mejiro Estate Extras** (1 of 6)'), mejiroExtras.embeds[0]!.fields?.[0]?.value.split('\n')[0]], [true, 9, true, "Ramonu's Remedial Rehearsal"]);
     check('page: ??? until found', json(rares.specialsView(await rares.rareTally(CB, 'c-nine'), rares.pageOfSet('mejiro-estate', PRE) + 1, { lockedSets: [], disabledSets: [], boosts: [], boostsOn: true }, PRE)).embeds[0]!.fields?.[0]?.value.split('\n')[0], '???');
     const readOpts = mejiroExtras.components[1]?.components[0]?.options?.map((o) => o.label) ?? [];
     check('read menu: the Rehearsal can be read once found, from Set 3.5', readOpts, ["Ramonu's Remedial Rehearsal"]);
@@ -937,7 +940,7 @@ async function main() {
     check('guests: not in the board\'s special count', gb.specialCount, RARE_OPENERS.filter((o) => !o.extra && !o.guest && isOpenAt(o, POST)).length + 13);
     const gEight = json(rares.specialsView(await rares.rareTally(GB, 'g-eight'), rares.pageOfSet('mejiro-estate', PRE) + 1, { lockedSets: [], disabledSets: [], boosts: [], boostsOn: true }, PRE));
     const gNames = gEight.embeds[0]!.fields?.[0]?.value.split('\n') ?? [];
-    check('page: Set 3.5 lists the Rehearsal then the guests, counted on their own, never in the overall total', [gEight.embeds[0]!.title, gEight.embeds[0]!.description?.startsWith('**Set 3.5: The Mejiro Estate Extras**: 5 of 6 found'), gNames], [
+    check('page: Set 3.5 lists the Rehearsal then the guests, counted on their own, never in the overall total', [gEight.embeds[0]!.title, gEight.embeds[0]!.description?.startsWith('**Set 3.5: The Mejiro Estate Extras** (5 of 6)'), gNames], [
         `Your specials: 8 of ${RARE_OPENERS.filter((o) => !o.extra && isOpenAt(o, PRE)).length}`,
         true,
         ['???', ...guests.map((g) => g.name)],
@@ -1073,8 +1076,8 @@ async function main() {
         // Lines open by the tent's week (later sets, e.g. After Dark from 2026-12-07, are not).
         const nAll = RARE_OPENERS.filter((o) => !o.extra && openers.isOpenAt(o, OPEN)).length;
         check('hidden: her row and counts, before and after the opening (personal)', [await hv(BEFORE, true), await hv(OPEN, true)], [
-            [`Your specials: 0 of ${nAll - 1}`, '**Set 1.2: Lobby Loungers 2**: 0 of 1', false, 1],
-            [`Your specials: 1 of ${nAll + 13}`, '**Set 1.2: Lobby Loungers 2**: 1 of 2', true, 2],
+            [`Your specials: 0 of ${nAll - 1}`, '**Set 1.2: Lobby Loungers 2** (0 of 1)', false, 1],
+            [`Your specials: 1 of ${nAll + 13}`, '**Set 1.2: Lobby Loungers 2** (1 of 2)', true, 2],
         ]);
         check('hidden: the same on the server list', [(await hv(BEFORE, false))[0], (await hv(BEFORE, false))[2], (await hv(OPEN, false))[0], (await hv(OPEN, false))[2]], [`Specials found: 0 of ${nAll - 1}`, false, `Specials found: 1 of ${nAll + 13}`, true]);
         const hb = async (now: Date) => { const b = await rares.specialsBoard(FG, 15, now); return [b.specialCount, b.rows.find((r) => r.discordUserId === 'h1')?.found ?? 0]; };
@@ -1192,7 +1195,7 @@ async function main() {
         const s4 = vj(await rares.mySpecialsView(FG, 't1', 6, OPEN)); // after Set 1.2's page (owner, 2026-11-22)
         const s4e = s4.embeds[0]!;
         const s4col = (n: number) => s4e.fields?.[n]?.value.split('\n') ?? [];
-        check('set 4: after Set 3.5, before Set 5.1, titled and counted', [s4e.description, s4e.footer?.text.endsWith('Page 7 of 7'), s4e.fields?.map((f) => f.name), s4col(0).length], ["**Set 4: Fuku-chan's Fortune Tent**: 2 of 13 drawn", true, ['Fortune', 'Times', 'First drawn'], 14]); // the intro + 13
+        check('set 4: after Set 3.5, before Set 5.1, titled and counted', [s4e.description, s4e.footer?.text.endsWith('Page 7 of 7'), s4e.fields?.map((f) => f.name), s4col(0).length], ["**Set 4: Fuku-chan's Fortune Tent** (2 of 13)", true, ['Fortune', 'Times', 'First drawn'], 14]); // the intro + 13
         // The intro heads the list (seen by t1), unnumbered, never counted (owner, 2026-11-22).
         check('set 4: the intro row first, then ??? until drawn; the drawn one by name, count and when', [s4col(0)[0], s4col(1)[0], s4col(0)[1], s4col(0)[3], s4col(1)[3], s4col(2)[3]?.startsWith('<t:'), s4col(0)[4], s4col(0)[5]], ['**Intro.** Welcome to the Matikane Fortune Tent', '—', '**1.** ???', '**3.** 大吉: Tea Stalks', '**×1**', true, '**4.** 大吉: Taiki Shuttle', '**5.** ???']);
         check('set 4: the row names, in order', fortune.FORTUNE_LINES.map((l) => l.name), ["Shiraoki-sama's Oracle", '超吉: Copano Rickey', '大吉: Tea Stalks', '大吉: Taiki Shuttle', '吉: Rice Shower', '吉: Blue Machitan', '吉: Silence Suzuka', '小吉: Matikanetannhauser', '小吉: Nice Nature', '凶: The Cloudy Crystal Ball', '凶: Meisho Doto', '大凶: The Black Cat', '大凶: Air Groove']);

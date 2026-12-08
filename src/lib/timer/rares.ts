@@ -153,6 +153,27 @@ function pageTitle(pages: readonly SpecialsPage[], page: number): string {
     return pg.kind === 'set' ? `Set ${setNumber(set)}: ${set.name}` : `Set ${setNumber(set)}.5: ${set.name} Extras`;
 }
 
+/** Custom ID prefix of the "Jump to a set" menu on a Specials page: `<prefix><mine|all>`; the value is the page. */
+export const SPECIALS_JUMP_PREFIX = 'timer:specials:jump:';
+
+/**
+ * The "Jump to a set" menu (owner, 2026-12-08: a way to find sets as there
+ * are more of them): every page of the list by its title, the current one
+ * marked. Discord allows 25 options; past that, the pages nearest the current
+ * one are kept.
+ */
+function jumpRow(mode: 'mine' | 'all', pages: readonly SpecialsPage[], current: number): ActionRowBuilder<StringSelectMenuBuilder> {
+    const all = pages.map((_, i) => i);
+    const start = Math.max(0, Math.min(current - 12, all.length - 25));
+    const shown = all.slice(start, start + 25);
+    return new ActionRowBuilder<StringSelectMenuBuilder>().addComponents(
+        new StringSelectMenuBuilder()
+            .setCustomId(`${SPECIALS_JUMP_PREFIX}${mode}`)
+            .setPlaceholder('Jump to a set...')
+            .addOptions(shown.map((i) => ({ label: pageTitle(pages, i).slice(0, 100), value: String(i), default: i === current }))),
+    );
+}
+
 /** The Back/Next row of a Specials page, with `middle` (the set's toggle) between them. */
 function navRow(mode: 'mine' | 'all', page: number, pageCount: number, middle?: ButtonBuilder): ActionRowBuilder<ButtonBuilder> {
     const row = new ActionRowBuilder<ButtonBuilder>().addComponents(
@@ -179,7 +200,7 @@ function remindersPage(mode: 'mine' | 'all', footerHead: string, pages: readonly
         .setTitle(pageTitle(pages, 0))
         .setDescription(['The usual ping lines. Always on.', '', ...lines].join('\n').slice(0, 4096))
         .setFooter({ text: `${footerHead}\nPage 1 of ${pages.length}` });
-    return { embeds: [embed], components: [navRow(mode, 0, pages.length)] as ActionRowBuilder<ButtonBuilder | StringSelectMenuBuilder>[] };
+    return { embeds: [embed], components: [navRow(mode, 0, pages.length), jumpRow(mode, pages, 0)] as ActionRowBuilder<ButtonBuilder | StringSelectMenuBuilder>[] };
 }
 
 /** One fortune's tally (Set 4): how often it was drawn, and who drew it first. */
@@ -284,7 +305,7 @@ export function specialsView(allTally: RareTally[], page: number, extras?: Perso
             .setTitle(title)
             // Locked like a set (owner, 2026-11-25): which Matikanes to find.
             .setDescription(
-                `**${FORTUNE_SET_TITLE}**: ${drawnHere} of ${fortunes.length} drawn` +
+                `**${FORTUNE_SET_TITLE}** (${drawnHere} of ${fortunes.length})` +
                     (more.tentMissing && more.tentMissing.length > 0 ? `\nLocked: find ${more.tentMissing.map((n) => `**${n}**`).join(' and ')} to open it.` : ''),
             )
             .addFields(
@@ -305,6 +326,7 @@ export function specialsView(allTally: RareTally[], page: number, extras?: Perso
         if (options.length > 0) {
             components.push(new ActionRowBuilder<StringSelectMenuBuilder>().addComponents(new StringSelectMenuBuilder().setCustomId(READ_MENU_ID).setPlaceholder("Read a fortune from Fuku-chan's Fortune Tent").addOptions(options)));
         }
+        components.push(jumpRow(mode, pages, pg));
         return { embeds: [embed], components };
     }
 
@@ -333,7 +355,7 @@ export function specialsView(allTally: RareTally[], page: number, extras?: Perso
     const embed = new EmbedBuilder()
         .setColor(0xf2a87a)
         .setTitle(title)
-        .setDescription(`**${pageTitle(pages, pg)}**: ${foundHere} of ${rows.length} found${status}`);
+        .setDescription(`**${pageTitle(pages, pg)}** (${foundHere} of ${rows.length})${status}`);
     if (!locked) {
         // Found, or (server list) a kept first finder with no find left (TimerFirstFinder).
         const seen = (t: RareTally) => t.count > 0 || (t.firstUserId !== null && t.firstAt !== null);
@@ -372,6 +394,7 @@ export function specialsView(allTally: RareTally[], page: number, extras?: Perso
             ),
         );
     }
+    components.push(jumpRow(mode, pages, pg));
     return { embeds: [embed], components };
 }
 
