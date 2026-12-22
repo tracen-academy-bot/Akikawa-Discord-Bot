@@ -6,6 +6,14 @@ Newest first. Each entry records what changed and, more importantly, why.
 
 
 
+## 2026-12-22 — Tent copy: no em dash
+
+- Owner: Air Groove's great-curse fortune had Fuku cut off with an em dash
+  ("and—"); it is an en dash now ("and–"), like every other cut-off.
+  Line ids are unchanged, so draws already made are unaffected.
+
+---
+
 ## 2026-12-08 — Specials: "Jump to a set" menu; "(X of Y)" headers
 
 - Owner: a way to find sets as there are more. Every Specials page (own and

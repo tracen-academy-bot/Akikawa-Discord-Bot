@@ -1157,7 +1157,7 @@ async function main() {
         const inDoc = (t: string) => t.split('\n').every((l) => doc.includes(l));
         check('lines: verbatim from the doc', [all13.filter((l) => l.id !== 'great-curse.groove').every((l) => inDoc(l.text)), T.every((t) => doc.includes(`### ${t.heading}`) && doc.includes(t.effect)), inDoc(fortune.TENT_INTRO), doc.includes(fortune.TENT_UNLOCK_LINE), doc.includes(fuku.text)], [true, true, true, true, true]);
         check('lines: Air Groove\'s, the owner\'s final copy', fortune.fortuneTier('great-curse')!.lines[1]!.text, [
-            'Fuku: "D-daikyou... {user}-san, it\'s a GREAT curse, and the black cat is back, and—"',
+            'Fuku: "D-daikyou... {user}-san, it\'s a GREAT curse, and the black cat is back, and–"',
             'Groove: "Mattaku. What is this racket outside the student council room? ...Fukukitaru. It is a cat. Not the end of the world."',
             'Groove: "...Still. Kisama, take this. A Shigaraki tanuki. Fukukitaru insisted it would bring luck, and I am in no mood to argue with a crystal ball. Just in case."',
             'Fuku: "Air Groove-san... you kept it all this time?!"',

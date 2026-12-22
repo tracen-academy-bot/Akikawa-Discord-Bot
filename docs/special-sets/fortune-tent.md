@@ -278,7 +278,7 @@ Each result's box: a heading, the scene, then its effect line.
     from Fuku, voice 91004)
 
     ```text
-    Fuku: "D-daikyou... {user}-san, it's a GREAT curse, and the black cat is back, and—"
+    Fuku: "D-daikyou... {user}-san, it's a GREAT curse, and the black cat is back, and–"
     Groove: "Mattaku. What is this racket outside the student council room? ...Fukukitaru. It is a cat. Not the end of the world."
     Groove: "...Still. Kisama, take this. A Shigaraki tanuki. Fukukitaru insisted it would bring luck, and I am in no mood to argue with a crystal ball. Just in case."
     Fuku: "Air Groove-san... you kept it all this time?!"
