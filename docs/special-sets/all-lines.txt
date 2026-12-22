@@ -1,0 +1,417 @@
+AKIKAWA TIMER: EVERY LINE (as of 2026-12-22)
+Copied from the live code, in Specials page order. Set 5.2 at the end is a draft, not live.
+{user} is the trainer's mention. [outcome] lines are the footers a special can roll.
+
+SET 0: REMINDERS (the usual ping lines)
+
+1. Time, {user}! Your Independent Training is complete!
+2. The timer has reached zero, {user}. Go again?
+3. Training complete! Prepare yourself for the next one, {user}!
+4. Excellent work, {user}! Rest a moment, then go again!
+5. Tick tock, {user}, the clock has reached its end!
+6. {user}, your uma has been calling. Get back to her soon!
+7. {user}-san, the training has been completed. Please get back to your uma soon.
+8. The Chairwoman declares {user}'s run complete! Splendid work!
+9. Tazuna-san reports that {user}'s trainee is waiting by the track!
+10. Time's up, {user}! Don't keep a future champion waiting!
+11. {user}, your trainee just crossed the line. Go see how she did!
+12. Ding! Independent Training complete. On to the next, {user}!
+13. There goes the bell! {user}, your trainee awaits!
+14. Run finished, {user}. Your uma is cooling down; check in when you can.
+15. That's another run logged, {user}. Whenever you're ready.
+16. The stopwatch did its job, {user}. Now do yours.
+17. {user}'s trainee is on the bench, swinging her legs and very obviously waiting.
+18. Session over, {user}. Check her condition before the next one.
+19. {user}, your uma came back and is pretending she wasn't waiting for you.
+20. {user}, your uma is stretching very loudly in your general direction.
+
+============================================================
+
+SET 1.1: LOBBY LOUNGERS 1 (12 lines)
+
+1. Overslept?!
+{user} zzzzzzzzz- OOOH AEUHHHH! Oh, right. Trainer, trainer, the timer!
+
+2. Agnes Tachyon
+{user} Hayaku, はやく! Tachyon is hungry, so get to finishing the training and cook her some food! And then some guinea pigging activities too...
+
+3. Mihono Bourbon
+{user} Master-san, I have been provided intel of your underling's completion. Please proceed at haste. I will provide chocolate afterwards.
+
+4. Rulership
+{user} Yada yada yadaaaaaaaaaaa! Why are you ignoring me?! Didn't you promise you'd game with me after finishing the run?! Where are you at HAEH? Get back here, you gotta play with 「dominare」! YADAAAAAA! >.<
+
+5. Aston Machan
+{user} *tugs at shirt* Machan wants your attention...  can we hang out after you finish the run...
+
+6. Taiki Shuttle
+Torena-san, there's a new burger place in town! I'll ask El and Grass to come too, so come with me, okay {user}? We can host a party afterwards too! I can't wait...
+
+7. Mejiro Family
+The Mejiro Estate welcomes your return, {user}. Please attend to your trainee as soon as possible. We have provided detailed updates on her development.
+
+8. Rice Shower
+{user} Onii-samaaa~ I don't want to cause much trouble, but the independent run has finished! Will you come take a look with me?
+
+9. Symboli Rudolf
+Your trainer has declared her in-dependence from the pack. A mare-velous revolution. ...ehem. Anyways, please look into it, {user}.
+
+10. Air Groove
+...Teio probably heard one of her *horrible* jokes again, so you will have to excuse this da- *meeting*... as I cater to her, {user}. Want to come to my garden later?
+
+11. Tokai Teio
+I don't want to have to wait for my leg! I want to meet your trainee! Teio wants to runnnn >.< Can I meet her, please {user}?
+
+12. Curren Chan
+{user}-channnn~! Here you are! Heard you've been handling #Trainee runs, but see, Curren has #DefinitelyAccidentally leaked that you're #TheBestManager that Tracen has so... You're coming with me, #SpecialCollabs full week! #LookAtCurren #ManagerDebut
+
+============================================================
+
+SET 1.2: LOBBY LOUNGERS 2 (2 lines)
+
+1. Matikanetannhauser
+Wasshoi~ *trips* Oooooow!... ooh- *tears up, sniffles*, I'm okay, {user}! You're here now! Please come take a look at your trainee!
+
+2. Matikanefukukitaru
+Mumu...! {user}-san, Shiraoki-sama's oracle was right, you came! The run is done, and my crystal ball says the results are lucky. ...It also says something about a tent, and Machitan. I'm sure it's nothing! Namu, namu!
+
+============================================================
+
+SET 2: #ONLINESENSATIONS (13 lines)
+
+1. #Celebrate
+{user}, it's time to #Celebrate! It took so much #Preparation but we finally got #ThreeMillionFollowers on release! Thank you for being my #FavoriteManager, and it's time to get a bazillion more! #WorkHard
+
+2. #ForYourEyesOnly
+{user}, it's such a long dayyyy~ #SoTired It was fun but a #DozenDresses takes so long for the producers... So I just want to *closes door behind* show you something #ForYourEyesOnly~
+...ya like it, m'fated #BelovedManager? shh, it's only for you now... and maybe when we truly #BecomeAPair~
+
+3. #CopanoRickey
+Hey {user}, have you seen that #Viral Umastagram photo? The #Rickey☆Buzz one? She wanted to raise 15 million #ChristmasOrnies... Either way, that's why we're streaming with her to garner more support! Here comes the #FengShui train! #CurrenxRickey #RickeyLuckyHappy
+
+4. #LovesOnlyYou
+#Woah #Surprised Loves? What are you doing here?! I'm surprised you'd be #WalkingAround- oh my god you're #LiveStreaming! {user}, get in here! Introducing to everyone, #TheBestManager that Tracen can ask for! And also mine~ #CurrensManager #CurrenxLoves
+-# {user} became so famous that even Montjeu #L'ArcChampion requested a collaboration! For the next 50 runs, gain a 4% chance of getting an entry in {set_name}.
+
+5. #TosenJordan
+You know Tosen right? Yeah, her #FancyNails are amazing! Look how that fits her #CircusCostume though! We *have* to make one- yes {user}-chan... #ComeOn have you not seen Gojo-kun?! You can do the same! #CurrenxTosen #IWantGojoKun #MakeMeMarin
+
+6. #GoldCity
+Ugh, I want to actually do a #RealCollab with Gold City but she's always busy... Last time she even asked if you'd be her #UmastaCameraman; when are you doing *my* photos huh {user}-chan? Come onnn, at least act like a #RealMan~ #CityWaitingRoom #SpoilYourPrincess
+
+7. #Transcend
+Transcend said thanks for the collab, {user}-chan! Her followers went #Explosive overnight, and she called Curren a total #Charisma~ Now she's offering a whole jar of #Hachimi for intel on #TheBestManager... sorry Trans-chan, that scoop is #NotForSale! #CurrenxTranscend
+
+8. #SmartFalcon
+#TwoTrillionFans has become so popular #OhMyFreakinGod! Smart Falcon is so #UmadolFamoussss it's insane! {user}, we have to come support one of her #GrandLive concerts, please please-please#PWEASE! I will even do #ProperTraining this time! #FalconConcertIncoming #MoodBoost
+
+9. #HishiAkebono
+{user}-chan, have you thought of #VarietyPosting? Yeah, Akebono is soooo good at it #Exasperated (It's a #FancyWord I just learned!) Yes {user}, we must do something #NewAndCool today- What do you mean we have #StaminaTraining?! Nooooo! #ReleaseCurren
+
+10. #TaikiShuttle
+Ugh, Taiki just doesn't #NoticeMyRivalry at all! She's so #PartyFun and her Texan burgers are so #Deliciousss... That's right! {user}, time to make some noise in UmaTube! Surely we can get a collab out of her! #MakeCurrenNoticeableAgain
+
+11. #BikoPegasus
+Biko's got a new #UmaTokPost? Oh my GAWDDD I love Biko! Have you seen her animations? Her #PowerRanger series is also soooo cool... wait... You got me a #RangerCollab?! No weiii! (#PalmerHelios taught me that!) Thank you shooo much {user}! Time to get my #DressUp ready! #CurrenxBiko #PinkRanger
+
+12. #DaitakuHelios
+Wei weeeiiii! {user}, I've heard of how gyatdamnnn vibey you are! So here's the thing Torepiii *wink*: Gold City and I have been doing a pretty s'mexy looksmaxxing Zombie☆Makeover, and I think Curren be such a cutieee, frfr! I'll be looking for six or seven- HAHAH SIX SEVENNN- more ladies, so hook me up... and also ||teach me how to bag Daiichi-ojou too pweaseee!|| See ya, Helios☆Out! #LookAtHelios #ScaryCurren #DoveyVibey
+
+13. #ChuChuChallenge
+{user}-chan! Everyone on UmaTok is doing the #ChuChuChallenge, so obviously Curren does it the #Kawaiiest~ Got the #FancyCam ready? Here we go! Chu♡ Chu♡ Chu♡... wait, why are you smiling at me like that?! S-stop, Curren’s supposed to be #Unshakeable! Curren is NOT ドキドキ #Flustered right now! ...Ugh, my face is so warm.. Cut, CUT! Another take! バカ！ #CurrenxTrainer #ChuChuChallenge #DummyTrainer #IHateTrainer
+-# As #Revenge, Curren Chan vows to #TireYouOut with more #SpecialCollabs. For the next 50 runs, gain a 4% chance of getting an entry in {set_name}.
+[media: chu-chu-challenge.mp4] Video: <https://youtu.be/hJ78i-6uwGM>
+
+============================================================
+
+SET 3: THE MEJIRO ESTATE (9 lines)
+
+1. Grandmother
+Ah, so you are {user}, the trainer the girls cannot stop writing home about. Do come in; you are very welcome here.
+You see, this family has chased one dream for a very long time, and I am told you have been helping the girls carry it. They are all rather fond of you.
+Tea is at three in the east garden, and I should be glad of your company. Do mind the pond, dear, and do keep McQueen away from the dessert cart until after dinner; I am told she has a plan. Not that she is being terribly discreet about it, hoho.
+
+2. Mejiro McQueen
+ごきげんよう, {user}-san. Welcome to the Mejiro Estate. I shall be your guide this afternoon, desu wa. The garden, the pond, the trophy room where the Tenno Sho shield shall one day hang... and the patisserie cart, which simply happens to lie on our route. *Ahem.* You know me, Trainer-san, one parfait is perfectly reasonable.
+...Gold Ship? ...Why the h- why would she be in the hedge? I refuse to dignify it. Shall we?
+
+3. Mejiro Ryan
+{user}-san, glad to see you here! *waves* Grandmother made me wear a dress tonight, for you, and... it's frilly. Very frilly... I told myself it's fine: shoulders back, chin up, it's basically posture training. Let's Muscle!
+...It's not working. *sigh* Everyone keeps saying it looks nice, but they're just being polite, right? Kuu~... this is exactly the chapter where the heroine flees to the balcony...
+...Oh, did I say that out loud? W-well, we do have a batting cage out back. Want to come with me? ...McQueen insists it's for guests.
+
+4. Mejiro Dober
+{user}. ...You came. I'd rather you didn't wander off now. ...Look, I know the Mejiros have appearances to keep up, but having the Satonos over tonight is a bit much for me. Men in suits, and everyone looks so poised... I just feel small next to them.
+You always say I'm enough, just the way I am. ...F-forget I said that. And what do you mean my ears are twitching? 別に... Just shut up and have this ginger tea that definitely wasn't premade.
+"Bell-chan~?" Oh, my dad? ...I'll go pummel him real quick. And *you* too, if you ever *tattle*.
+
+5. Mejiro Palmer
+{user}! Okay, so I, Palmer-san, complimented Grandmother's gown last Christmas, and she made me dance. Tonight it's your turn, I already told her. Sorry not sorry~
+Two rules: don't step on her feet, and do NOT bolt halfway through. Running away at full speed is Palmer-san's move, ssho~?
+Oh, Helios? It's for a surprise, okay? Besties gotta protect 'em #SweetieSecrecies! Sounds just like her, eh?
+
+6. Mejiro Ardan
+Good evening, {user}-san. ...My my, you look tired. Business talk with the Satonos, I take it? No overdoing it, Trainer-san... めっ！ Fufu, Creek-san taught me that one.
+I had the kitchen brew a pot of herbal tea. Oh yes, Baaya's recipe; she swears by it. I added a few notes of my own. And yes, before any dancing. ...You're fine, you say? Fufu. Hush, and drink. The moon is lovely tonight, isn't it?
+Oh dear, your shoulders are up by your ears again. Nervous, are we? I've watched you practise; you are far better than you think, and "I can't dance" is not an answer I accept tonight. 参りましょう。
+
+7. Mejiro Bright
+...zzz... oh? Ah~ {user}-sama, good evening~ I dozed off while sewing, desu wa~ Look: a tiny suit for Maki-chan, just like yours~ Now she can come to the party with you too. Ufufu~
+You came to fetch me for... the party? Oh, right. I'll be down in a moment~ But hold still first... Yes, the length is perfect~ Oh, what was I measuring? It gets rather cold here in winter, so I'm knitting you a scarf. Well, the beginnings of one anyway. It will be ready by winter... next winter, perhaps. Good things take their time, after all~
+
+8. Mejiro Ramonu
+Ah, {user}. Your arrival is appreciated. Offer me your arm. Mmm... you're warm.
+...Still thinking about our training analysis? How... boorish of you. First the Symbolis, and now this. Eyes here, if you please. ...There we go. Good. Look all you want; I did *not* dress like this for no one, after all.
+Ardan is dancing tonight, you see. Isn't her stubbornness lovely? You had better keep up too. The track can wait until tomorrow... tonight, it's just you and me.
+[outcome: lesson] Ramonu is still not quite satisfied with how distracted you were, and has insisted you join her next dance practice. She will summon you for a lesson sometime in the next 25 runs.
+[outcome: footwork] Ramonu remains unimpressed... but your footwork convinced her your attention was where it belonged. For the next 50 runs, gain a 5% chance of meeting another Mejiro.
+
+9. The Family Photograph
+Everyone, gather round. No, {user}, I shall take this one myself. I have taken plenty of these with them, after all.
+Ramonu, in the centre; yes, just like that. You look radiant, dear. McQueen, the cake can wait. ...Hoho, am I wrong? Ryan, it looks lovely, stop tugging the hem. Dober, eyes up; nobody is looking at anyone but you, and that is the point. Palmer, wake Bright. Brighttt, eyes here... yes, good. Ardan, beside your sister, please.
+Very well... there. One for the album. Now then, {user}: how does it feel, knowing that every road these girls ever ran somehow led them to you?
+They are all smiling at you, you know. I would say that settles it. Welcome to the Mejiro Family, {user}.
+[media: mejiro-family-photograph.jpg] Art: <https://x.com/mokumoku_warabi/status/1783425000428757341>
+
+============================================================
+
+SET 3.5: THE MEJIRO ESTATE EXTRAS (6 lines)
+
+1. Ramonu's Remedial Rehearsal
+Ah, {user}. Welcome back. We both know why you are here: your footwork has become... rather insufficient. Eyes on me, not on your feet. Now, shall we begin?
+[outcome: win] Your practice paid off. As a pair, your steps flow a little smoother now. For the next 25 runs, gain a 3% chance of meeting another Mejiro.
+[outcome: lose / tail] You tried. Admittedly. You still stepped on her tail, and she was *displeased*. She has cleared your schedule: your next run ends in another lesson.
+[outcome: lose / dress] You tried. Admittedly. You still caught the hem of her dress, and she was *displeased*. She has cleared your schedule: your next run ends in another lesson.
+[outcome: lose / feet] You tried. Admittedly. You still trod on her toes, and she was *displeased*. She has cleared your schedule: your next run ends in another lesson.
+[forced success after 3 losses] Finally, {user} succeeded in not failing. Ramonu couldn't help but crack a tiny smile, amused by how pleased you were with yourself... and, secretly, already missing your clumsiness.
+[forced success, role] You obtained {role}.
+[forced success, already had it] Ramonu's Second Love, still.
+
+2. #MejiroAfterParty (guest)
+Weeei, Tore-pippi! SURPRIIISE~☆ ...Huh? You didn't expect me?! ぴえん... #DJHelios is literally everywhere, no cap! Okok, so why am I here? Pama-chin was like "I wanna party", and also like "my テンアゲ playlist deserves to be heard by ALL the Meji-uwus!", and I was like, say less! So I made her smuggle my decks into the ballroom, and Grandmother said "one hour". ONE HOUR?! よいちょまる, that's basically a #MusicalEternity, frfr! The whole Estate's gonna be shook, ya know! Oh, it's timeeeee! {user}, get on the floor, Pama-chin's already mega age-age! #MejiroAfterParty #ZuttomoDJ #BakunigeBPM
+[outcome: introductions] Despite being initially confused by both Helios's more... special taste in music and her slang, the Mejiros warmed up and had a good time. Helios even convinced Palmer to introduce you to the other guests in the house!
+
+3. Satono & Kita (guest)
+Diamond: "Good evening, {user}-san. McQueen-san invited the Satono house to dinner, along with some... discussions. Ah, you have informed McQueen-san... how thoughtful of you. Speaking of which, I may have brought a plus-one... fufu."
+Kitasan: "Wasshoi, Trainer-san! Dia-chan, this place is HUGE! Can we have a festival in the east garden? Just a little one? ドドン!"
+Diamond: "Kita-chan, it's a dinner party. ...ふむふむ. Then again, nobody has ever tried. A jinx worth breaking, perhaps? Trainer-san, would you mind letting McQueen-san know of our little plan?~"
+McQueen: "Ah, right on time! Welcome to the Mejiro Estate. A festival? ...We shall see, desu wa. Thank you for greeting them for me, Trainer-san. Please, come in!"
+
+4. Golshi's Crashdown (guest)
+Gorushi-chan, out of the hedge and into the ballroom! Target: McQueen! GORUSHI DROPKIIICK~!! ...She dodged?! Kkaa! {user}, you saw that, right? Missed her again. I always miss her... Not like THAT. Oi, I *said* don't look at me like that.
+Anyways. Here, hold this: a KFC bucket, family size. And yes, a parfait for McQueen... what? Don't ask where I got it. I'm so nice, you know?☆
+Now listen up: I may have failed this time, but next time, I'll come in through the chandelier with my water gun! ...What do you mean you don't want to get involved? You're on rope duty, end of story. Yes, you have to! Gorushi-sama has spoken~ じゃあね, gotta prepare my next escapade!
+
+5. The Symboli-cs (guest)
+Rudolf: "Good evening, {user}-kun. I suppose you're aware already, but we come at Ramonu's invitation in particular. After all, she once called our lunches *boring*, so tonight I intend to prove otherwise. Our two houses at one table... rather Symboli-c, wouldn't you say?"
+Sirius: "...And that's why she calls them boring. Unbelievable. Evening, Trainer. Hmm... must say you look pretty good tonight, puppy~ Either way, I came to watch the Emperor squirm. Now be a good puppy and fetch me a drink while she does~"
+Ramonu: "*Excuse me*, Sirius? Fawn over your own. Good evening, Symbolis; we have things to discuss. And Trainer... you had *better* not have enjoyed that."
+[outcome: daggers] Ramonu kept staring daggers at you for a week afterwards. It didn't help that Helios told her it was a Massive☆Skill♪Issue... jokingly, of course. Helios is still scared of Ramonu to this day. Welp... that makes two.
+
+6. Teio's Tag-along (guest)
+Hey hey, {user}! Kaichou brought me as her plus-one, so Teio-sama is officially Symboli-house company tonight! Did you see McQueen's face when I walked in? Priceless~
+Well yeaaa, I'm still her rival, of course! Like, look at this pose I made to tease her! Like it?~
+...But hey, realsies. Don't tell her I said this, but she looks really happy tonight. Guess that's your fault, huh? Hehe~
+Now come on, Trainer. One Teio Step with me, then we're raiding the kitchen for はちみー. Muteki!
+[media: halloween-pose.mp4] Video: <https://youtube.com/shorts/l-8i2u6T4CM>
+[outcome: pose] To make matters worse, Teio did the #HalloweenStupid pose, and McQueen, shockingly, recognized it immediately. Well, at least neither of them broke their legs. What a chaotic kid. Still, it's nice to see McQueen... happy? I guess?
+
+============================================================
+
+SET 4: FUKU-CHAN'S FORTUNE TENT
+
+[unlock] **Congrats!** Fuku-chan's Fortune Tent unlocked!
+
+[intro]
+Machitan: "Babaan! {user}, welcome to the Matikane Fortune Tent! Every morning, Fuku-chan senpai reads my fortune before breakfast... and this morning it said a very special visitor was coming. Uhihi, and here you are!"
+Fuku: "Mumu! Shiraoki-sama's oracles are never wrong! Machitan carries my charm, I carry the crystal ball, and together we are... the Matikanes! ...Not sisters, by the way!"
+Machitan: "Totally not sisters! I'm ordinary at everything, but meeting you was the one lucky thing that's special. So I want to share the luck back. Ei, ei, mun!"
+Fuku: "One omikuji a day, Trainer-san. Great blessing or great curse, Shiraoki-sama decides! Namu, namu!"
+Fuku-chan's Fortune Tent is open: draw one omikuji a day from **Boosts**. Blessings raise your special chance for the day; curses lower it.
+
+--- Shiraoki-sama's Oracle (Shiraoki-sama's Oracle: +5% chance of a special line until the daily reset.) ---
+* Shiraoki-sama's Oracle
+Fuku: "N-nyaa-san...?! {user}-san, don't move! Sky-san dozed off on the table, every cat in Tracen followed her in, and now Shiraoki-sama's own messenger is sitting on the crystal ball! This isn't a fortune, it's an ORACLE! Namu, namu, namu!"
+Sky: "Nyahaha... Sei-chan's just napping. Don't mind me~"
+Machitan: "B-babaaan?! That's good, right?! Ei, ei, MUN!"
+
+--- 超吉 Super blessing (Today's fortune: +3% chance of a special line until the daily reset.) ---
+* 超吉: Copano Rickey
+Rickey: "Rikkii Rakkii! I turned the whole tent to face today's lucky direction. Go on, draw!"
+Fuku: "Th-this is beyond great blessing... a SUPER blessing! {user}-san, for today you're invincible!"
+Rickey: "Daikisshou! See? Feng shui is basically statistics!"
+
+--- 大吉 Great blessing (Today's fortune: +2% chance of a special line until the daily reset.) ---
+* 大吉: Tea Stalks
+Fuku: "Daikichi! {user}-san, three tea stalks stood up in my cup this morning, and not one of them sank! Grab that good fortune before it runs off!"
+Machitan: "Uhihi, that beats mine! I got a small blessing. Very ordinary!"
+
+* 大吉: Taiki Shuttle
+Taiki: "Howdy! Fuku and I baked fortune cookies, and this one is for {user}! Crack it open!"
+Fuku: "Mumu! Great blessing! Taiki-san, your cookies have spiritual power!"
+Taiki: "Yippee-ki-yay! Fortune party!"
+
+--- 吉 Blessing (Today's fortune: +1% chance of a special line until the daily reset.) ---
+* 吉: Rice Shower
+Fuku: "A blessing! {user}-san, a good, honest blessing... and look, Rice-san drew one too!"
+Rice: "R-Rice did? Not a curse? ...Rice really did. Ganbaru zo, oh!"
+Machitan: "Uhihi, a good day for everyone! Mun!"
+
+* 吉: Blue Machitan
+Fuku: "A blessing! {user}-san, today's lucky colour is blue, and the lucky item is... potato salad?"
+Machitan: "Blue Machitan and potato salad?! Fuku-chan senpai, that's just my lunch! Babaan!"
+
+* 吉: Silence Suzuka
+Fuku: "A blessing! {user}-san, I prayed for Suzuka-san this morning, and some of it must have spilled over onto you!"
+Suzuka: "Fufu... thank you, Fukukitaru. Then I'll run a little extra today. The view from the front should be nice..."
+
+--- 小吉 Small blessing (Today's fortune: +0.5% chance of a special line until the daily reset.) ---
+* 小吉: Matikanetannhauser
+Fuku: "A small blessing! {user}-san, it's small, but a blessing is a blessing! The crystal ball says: take it slow, and don't skip lunch."
+Machitan: "Very ordinary. I love it! Ei, ei, mun!"
+
+* 小吉: Nice Nature
+Fuku: "Small blessing! {user}-san, that's not bad at all!"
+Nature: "Not great, not bad... very me. My usual third place! ...Just kidding."
+
+--- 凶 Curse (Today's fortune: -1% chance of a special line until the daily reset.) ---
+* 凶: The Cloudy Crystal Ball
+Fuku: "A curse... {user}-san, I'm so sorry, the crystal ball went all cloudy... namu, namu..."
+Machitan: "Don't cry, Fuku-chan senpai! We'll draw again tomorrow! Ei, ei, mun!"
+
+* 凶: Meisho Doto
+Doto: "Hiee... I only wanted to help hang the charms, and now they're all tangled, and {user}-san drew a curse... someone like me shouldn't touch lucky things... sumimaseeen!"
+Fuku: "Doto-san, the charms aren't cursed, the ribbon is just knotted! ...Mostly."
+
+--- 大凶 Great curse (Today's fortune: -2% chance of a special line until the daily reset.) ---
+* 大凶: The Black Cat
+Fuku: "D-daikyou... a GREAT curse... and a black cat just walked right past the tent... {user}-san, it's hopeless~!"
+Machitan: "Hiii! Fuku-chan senpai, quick, call the Charm Army!"
+
+* 大凶: Air Groove
+Fuku: "D-daikyou... {user}-san, it's a GREAT curse, and the black cat is back, and—"
+Groove: "Mattaku. What is this racket outside the student council room? ...Fukukitaru. It is a cat. Not the end of the world."
+Groove: "...Still. Kisama, take this. A Shigaraki tanuki. Fukukitaru insisted it would bring luck, and I am in no mood to argue with a crystal ball. Just in case."
+Fuku: "Air Groove-san... you kept it all this time?!"
+Machitan: "Ei, ei, mun! ...It's still a great curse though, isn't it."
+Groove: "Yes. But perhaps a smaller one."
+
+============================================================
+
+SET 5.1: TRACEN AFTER DARK: RULE-BREAKERS (10 lines)
+
+1. Cafeteria Stash
+Oh, hi {user}-san. Your trainee is back at rest? Good.
+Why am I here? The head lady of the cafeteria always leaves some snacks for me at night. Well... yeah, she knew I'd have a run tonight. Even without a race soon, gotta get prepared, right?
+Don't tell anyone about this stash, okay? I need to get back soon, or Fuji will be scolding...
+
+2. Late-Night Front View
+Ah, evening {user}-san. It's pretty cool tonight, yes? How did the preparations go? ...Ah, good to hear.
+Oh, you heard about my request to Groove? Yeah, I mean... would you not want to run some more with such great views? Alone, with cool air running through my body, the front view all to myself... I think it's pretty nice.
+Thanks for worrying about me. I understand rest is also important, so I'll head back. Well, after one more lap. Of the entire school. You can join me if you want.
+
+3. Tired Tagalong
+Oh, {user}-san... Hah, one moment... Hi, Trainer...-san... Suzuka-san runs s-so fast, hah...
+Yeah, she asked me to come along on one of her late-night runs, and who am I to say no to a run *with* a friend? But I'm namara tired now, and... what time is it... OH CARROTS, IT'S PAST CURFEW?! I–hah–I have to tell Suzuka-san and rush back to the dorm! Sorry, gotta go!
+
+4. Flight Simulator
+Teio: Oh, Trainer! Hi! We're playing this flight shooting game, and Teio-sama's on a winning streak, so don't tell Kaichou we're still up!
+Maya: Oh hey, {user}-chan~ Maya's been locked in on ConflictCat for a while... You should see Maya's F-22! Pew pew, everyone's down! Maya's taking off for one more round!
+Teio: Yay! One more! ...Orrr maybe... five more.
+Urara: Ooooh, can Urara's plane be a carrot? Waaah~!
+
+5. Mahjong Mafia
+Rulership: So you've arrived, {user}. Come in. We have some special guests tonight. Oh, and this stays a secret.
+Sirius: Well, if it isn't the puppy. You look ready for all of us... especially me~
+Festa: Pfft. Pipe down and draw your tile. Alright, my turn. Trainer, if you will, wait a bit, we're almost done. Well... once Gimlet and Vodka are done, that is.
+Gimlet: Hmm. Chii. ...Even this tile shall be intoxicated by me.
+Vodka: Pon! Hah, kakkee! Gimu-senpai, watch this, I'm going full thr–
+Daiwa: VODKAAAA! It's past lights-out and you're not in our room! ...Mahjong?! MAHJONG?! And you're *losing*?!
+Vodka: H-HEY! Pipe down! How did you get in here?! And how would you know I'm losing anyway?!–
+Sirius: Heh. Thanks for the discard, Vodka. Ron. That 8 bam was very nice. Like it, puppy?
+Vodka: Wha– that's so dasse!!
+Rulership: Nice! Next hand's mi– *rings* ...Hm. Air Groove-san just sent a LANE. It says "I know." ...Everyone. Scatter.
+Gimlet: Oh. Oh sh–
+Daiwa: Hey! This is PG-13!
+
+6. Horror Movie Night
+Heart: Ah, {user}, you're just in time! Welcome to our late-night show, featuring... wait for it... a horror double feature: sharks, then ghosts! Be bold, be brave!
+Transcend: Fun fact, the shark one was shot in eleven days. Low budget, high vibes.
+Pandora: Wait, why am I here then?! Heart, you tricked me! It's alright, I'm a genius, I'm not scared. It's fine. It's fine...
+Princess: I'm not scared of sharks! Sharks can be punched! ...It's the second one I'm worried about.
+Flash: As long as there are no zombies, that's all. A rotting body could not possibly move like that.
+Heart: Oooh, the lights have dimmed out! Get comfy, Trainer!
+
+7. Fangs & Footnotes
+Duramente: Oh... oh my. She... she did that?! Does he even have blood?! But– but I thought the Cullens– why would he cut himself–......
+Rob Roy: Oh, hello, Duramente-san! Enjoying a read at this hour?
+Duramente: W-WHA–?! ZENNO?! {user} TOO?!
+Rob Roy: Yes! We're closing up now, since it's almost curfew. I'm surprised you didn't notice the lights dimming... it's fine, I tend to go unnoticed anyway. Fufu.
+Duramente: ...Ah. Yes. I've just been... hooked on this vampire thing. Dracula, for now. Have you noticed how different every interpretation of vampires is? And sunlight being their weakness? Tachyon once told me it must be the UV, and that makes no sense at all!
+Rob Roy: Mhm... you seem very interested in this topic! How about this: I'll check the book out for you, after hours, just this once... but return it on time, okay?
+
+8. Windy-chan's Evil Plan
+Windy: にししっ！ {user}, you're just in time, noda! Welcome to Windy-chan's evil plan: a pitfall right outside the dorm gate! When the night patrol walks by... gabu!
+Turbo: Hey Trainer! Turbo dug the whole thing at full blast! Vroom vroom! ...Turbo's arms are dead now though, haiii...
+Royce: Fascinating. The nighttime "villain" character has excellent time performance. If we can have you use this for races, you'll be dominating in no time. Taking notes for Royce-chan's next persona.
+Biko: Stop right there, Windy! Justice Biko won't let you trap the patrol! The patrol is an ally of justice too!
+Windy: Then you're on lookout, hero! Unless you're scared of the dark, noda?
+Biko: I-I'm not scared! ...It's just, um. Very dark. Trainer, get over here. There. Stand next to me.
+
+9. 3 AM Experiment
+Tachyon: Ahaha, {user}-kun, perfect timing! I've been waiting for my favourite guinea pig-kun, and as you can see, my 3 AM experiment needs a subject. Hold out your arm.
+Dantsu: Ehehe... Tachyon-chan asked me for a late-night snack, so I made cheese toast! ...And somehow I'm the lab assistant now?
+Pocket: TACHYON! FOR GOD'S SAKE, IT'S SO LATE! Turn that light off, I can't sleep! ...Wait, you're experimenting on my partner?! Wash your neck and wait!
+Cafe: ...Tachyon-san. I can see the light under your door. Again.
+Pocket: GAH! Cafe! Don't sneak up– and stop smiling at whatever's behind me!!
+Tachyon: ククッ... I can never sneak anything past you lot, can I. Anyway, guinea pig, I hope the results go well! Gotta go, アーッハッハッハ~
+[outcome: success] The results were splendid! Tachyon's prototype has your legs humming. For the next 20 runs, gain a 2% chance of a Tracen After Dark line.
+[outcome: failure] Unfortunately, the results were not as expected. At least you're now half-translucent and glowing. Is that a good thing? Tachyon says it's proof it's working. Your next 15 pings shine in every colour.
+
+10. ...Get in the Car!
+Stay Gold: Wahoo, {user}. Surprised you're out here. The gate's locked, so the journey starts over the wall. ...Well, you're here now. Coming?
+*A red supercar rolls up, headlights off.*
+Maru: Evening, night owls~ Just saw y'all standing there. Going somewhere? Onee-san's out for a midnight drive, and Tacchan's all warmed up. ...Get in the car.
+Stay Gold: ...Huh. Didn't expect to have an outing that easily. Oh well, a good journey has detours. Alright, let me just hop over the wall...
+[media: stay-gold-get-in-the-car.mp4] Video: <https://x.com/TheSafeAnnaAnon/status/2053956931832926545>
+
+============================================================
+
+
+SET 5.2: TRACEN AFTER DARK: ENFORCERS (drafts, not live; Claude's wording unless noted)
+
+11. Fenomeno (reworked: falls into Windy's pit from "Windy-chan's Evil Plan")
+Fenomeno: Night patrol, reporting in, {user}-Boss! Honkan has spotted a light in the lobby at this hour: your run has finished, de arimasu! Proceeding along the dorm gate– *WHUMP*
+Fenomeno: ...Boss. Honkan is in a hole. A very deep hole. ...It is not a ghost hole. It is NOT a ghost hole.
+Windy (from the bushes): にししっ！ Gabu!
+
+12. Fuji Kiseki (reworked: catches Spe from "Tired Tagalong" and Oguri from "Cafeteria Stash")
+Fuji: Fufu, welcome back, pony-chans. A little late, aren't we, Spe-chan? ...And Oguri, is that a rice cooker under your arm?
+Spe: W-we were just... training! Right, {user}-san?!
+Oguri: ...Mu. It was empty when I found it.
+Fuji: Then I'll let this one slide. Just this once. A small kiseki, for tonight.
+
+13. Air Groove (reworked: the payoff to "Mahjong Mafia"; Kiseki's manga is from a real Groove voice line)
+Groove: Kisama, {user}. Out at this hour... the run, I suppose. Fine. Now. Rulership. Where do you think you're going with that box under your arm?
+Rulership: ...Air Groove-san. This is... a lunchbox.
+Groove: It is rattling.
+Vodka: R-run, Gimu-senpai!
+Gimlet: Hah! Let the night be intoxicated by our esc– *thud* ...A wall.
+Groove: Eei! All of you, back to your rooms! ...And Kiseki. I can see the light under your door. Pen down.
+
+14. Bamboo Memory & Sakura Bakushin O
+Bamboo: Osu! {user}-san, Disciplinary Committee night round-ssu! A breach of discipline is a breach of racing!
+Bakushin: And the class president is on patrol too! Bakushiiin!
+Bamboo: Not so loud-ssu! Everyone's asleep-ssu!!
+
+15. Symboli Rudolf (reworked: catches Teio and Maya from "Flight Simulator")
+Rudolf: Good evening, {user}-kun. I heard a fighter jet from Teio's room at this hour. ...Teio. Mayano.
+Teio: K-Kaichou?! We were just... uh... studying aerodynamics!
+Rudolf: Lights-out passed long ago. As council president, I must put my hoof down... and so I have. Hoof. Down. ...Fufufu. Off to bed, both of you.
+
+16. Epiphaneia
+{user}! The Voice of Fate says it's LIGHTS OUT! I'm walking the halls to make sure everyone's asleep! ...Wait, did I just wake them all up again? ...That's fate too!
+
+17. Finale: Hishi Amazon & Fuji Kiseki
+Hishiama: Oi, {user}! Joint night check! Every bed counted... except yours, Tore-kou.
+Fuji: Fufu, and your run's finished too. Pony-chans, lights out. Good night.
