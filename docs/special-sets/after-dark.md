@@ -144,6 +144,13 @@ Dropped: Rulership's solo "the night is my board" (she is in Mahjong Mafia).
 16. **Epiphaneia** (draft; woke the dorm walking the halls at night)
     > {user}! The Voice of Fate says it's LIGHTS OUT! I'm walking the halls to make sure everyone's asleep! ...Wait, did I just wake them all up again? ...That's fate too!
 
+16b. **...Get Off the Gate!**: Hishi Amazon, Stay Gold, Maruzensky (draft; the payoff to "...Get in the Car!": Stay Gold never made it over, and is stuck on the gate's spikes, a JoJo gag kept cartoonish. Her own phrase: "let's get caught quietly" (大人しく捕まろう). "Ste-chan" is Claude's guess at Maru's nickname for her)
+    > Hishiama: Oi oi oi... Stay Gold?! What're you doing up on the gate?!
+    > Stay Gold: ...Hanging around. Ma, a good journey has detours. This one's just... pointier.
+    > Maru (from the car, engine running): Ste-chan~? Onee-san's still idling here! Are you still coming, or? Tacchan's getting impatient~
+    > Hishiama: Hold still, I'm getting the ladder! ...And you, {user}! You were about to get in that car, weren't you?!
+    > Stay Gold: Mm. Let's get caught quietly.
+
 17. **Finale: Hishi Amazon & Fuji Kiseki** (draft)
     > Hishiama: Oi, {user}! Joint night check! Every bed counted... except yours, Tore-kou.
     > Fuji: Fufu, and your run's finished too. Pony-chans, lights out. Good night.
