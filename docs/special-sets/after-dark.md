@@ -212,3 +212,12 @@ Gating (owner, 2026-12-23): each catch unlocks only once the trainer has found t
   runs-per-hour query (`TrainingRun.completedAt`).
 - Oguri may be held for a Cinderella Gray set.
 - Length: Mahjong Mafia (12 lines) and Flight Simulator (4) are long boxes.
+
+## Part 3 (Set 5.3): ideas, not drafted (owner, 2026-12-23)
+
+- Why 5.2 ends on Luna's tug: it leads into 5.3.
+- **Cast:** the people who are tireless in the night. The student council with the papers; night guarding; and someone who just wants to talk about giving up. That last one is an undertone across the set, not its announced theme.
+- **Tone:** quieter. "There's a silence in failure." The trainer mostly listens.
+- **Candidates:** Tachyon (her research exists because her legs are fragile). Teio considers retiring after repeated fractures in the anime's second season (Claude's suggestion; check before writing).
+- **Mechanic:** a permanent buff during the night shift. Locked until after everyone is apprehended, i.e. Sets 5.1 and 5.2 are complete.
+- **Open:** is Luna the frame for the whole set? Does "giving up" resolve, or stay open?
