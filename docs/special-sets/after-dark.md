@@ -146,15 +146,15 @@ Dropped: Rulership's solo "the night is my board" (she is in Mahjong Mafia).
     > Laurel: Fufu... Bamboo-san, would you like a financier with that? Se-no... bribery?
     > Bamboo: ...Is that sakura mochi-ssu? ...Confiscated-ssu. *munch* ...Okay, that's really good-ssu.
 
-15. **Symboli Rudolf** (draft; catches Teio, Maya and Urara from "Flight Simulator"; she feigns interest "for council review"; Rudolf can't stop making puns; Groove, down the hall from "The Queen's Checkmate", hears it)
-    > Rudolf: Good evening, {user}-kun. I heard a fighter jet from Teio's room at this hour. ...Teio. Mayano. Urara.
-    > Teio: K-Kaichou?! We were just... uh... studying aerodynamics!
-    > Maya: Kaichou, look! Maya's F-22! Wanna try?
-    > Rudolf: Hm. A flight simulator. ...And how does one take off? Purely for council review, of course.
-    > Urara: Kaichou can fly the carrot plane!
-    > Rudolf: A carrot plane... a plane-ly superior aircraft. Fufufu.
-    > Groove (from down the hall): EEI! KAICHOU?! IS THAT A PUN I HEAR?!
-    > Rudolf: ...Ahem. Lights-out passed long ago. As council president, I must put my hoof down. Off to bed, all three of you.
+15. **Luna's Wingman**: Symboli Rudolf, Tokai Teio, Mayano Top Gun, Haru Urara (name by owner; draft, owner's shape. Rudolf has joined "Flight Simulator" in her relaxed "Luna" mode, a fan interpretation, not official; her official motif is the moon. Teio calls her Kaichou; Maya talks like a pilot)
+    > Rudolf: Teio, Teio! Look, the carrot plane can do a barrel roll!
+    > Teio: Kaichou, you're doing the Luna face again... Not that I'm complaining.
+    > Maya: Luna-chan's on Maya's wing! Do you copy?
+    > Rudolf: I copy~! Fufu...
+    > Urara: Waaah! The carrot is flying!
+    > Rudolf: ...Ah. {user}-kun. Good evening. This is, of course... purely for council review.
+    > Teio: She's been here for an hour.
+    > Rudolf: ...Fufu. Then come in. Take a controller, Trainer-kun. Luna could use a wingman. One more round, and then everyone goes to sleep. ...Probably.
 
 16. **Epiphaneia** (draft; woke the dorm walking the halls at night)
     > {user}! The Voice of Fate says it's LIGHTS OUT! I'm walking the halls to make sure everyone's asleep! ...Wait, did I just wake them all up again? ...That's fate too!
