@@ -177,9 +177,16 @@ Dropped: Rulership's solo "the night is my board" (she is in Mahjong Mafia).
 
     Effect (owner): grounded. For 30 runs, After Dark lines are out of the trainer's pool (night shift included), and +2% special chance from everything else they have on. A repeat resets it to 30 (no stacking). Covers both After Dark sets, 5.1 and 5.2 (owner, 2026-12-23).
 
-17. **Finale: Hishi Amazon & Fuji Kiseki** (draft)
-    > Hishiama: Oi, {user}! Joint night check! Every bed counted... except yours, Tore-kou.
-    > Fuji: Fufu, and your run's finished too. Pony-chans, lights out. Good night.
+17. **Night Check Report** (name placeholder): the finale with all seven enforcers, Hishi Amazon, Fenomeno, Fuji Kiseki, Bamboo Memory, Air Groove, Symboli Rudolf, Epiphaneia (draft, owner's ask: "all of them"; each report calls back to that enforcer's own line)
+    > Hishiama: Alright, night check! Report in. Who caught what?
+    > Fenomeno: Honkan reports... one pit, one villain, one hero, de arimasu. Honkan is still a little muddy.
+    > Fuji: Two late pony-chans and one rice cooker, returned. Fufu.
+    > Bamboo: One Victory Club meeting-ssu! Mochi confiscated-ssu! ...The evidence was eaten-ssu.
+    > Groove: The Mahjong Mafia. Partially. And one manga artist. ...Kaichou, where were *you*?
+    > Rudolf: Reviewing... aviation. For the council. Thoroughly.
+    > Epiphaneia: And I woke up the whole east wing! Fate!
+    > Hishiama: ...Plus one on the gate. So everyone's accounted for– wait. Oi, {user}. You've been out all night too, haven't you?
+    > Fuji: Fufu. Good night, Trainer. Lights out.
 
 ## Open questions
 
