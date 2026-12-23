@@ -113,10 +113,12 @@ Dropped: Rulership's solo "the night is my board" (she is in Mahjong Mafia).
 
 ## Part 2: Enforcers
 
-11. **Officer Down (a Hole)**: Fenomeno, Shinko Windy, Biko Pegasus (name by owner; draft. Biko's dad is a police officer, from her voice lines; Fenomeno falls into the pit from "Windy-chan's Evil Plan"; she calls herself "honkan", ends with "de arimasu", patrols at night, and is scared of ghosts)
+11. **Officer Down (a Hole)**: Fenomeno, Shinko Windy, Twin Turbo, Royce and Royce, Biko Pegasus (name by owner; draft. Biko's dad is a police officer, from her voice lines; Fenomeno falls into the pit from "Windy-chan's Evil Plan"; she calls herself "honkan", ends with "de arimasu", patrols at night, and is scared of ghosts)
     > Fenomeno: Night patrol, reporting in, {user}-Boss! Honkan has spotted a light in the lobby at this hour: your run has finished, de arimasu! Proceeding along the dorm gate– *WHUMP*
     > Fenomeno: ...Boss. Honkan is in a hole. A very deep hole. ...It is not a ghost hole. It is NOT a ghost hole.
     > Windy (from the bushes): にししっ！ Gabu!
+    > Turbo: Haha! Turbo dug that at full blast! ...Wait. Turbo didn't say that. Turbo was asleep the whole time!
+    > Royce: Fascinating. "Officer in a pit": excellent reaction data. Switching to Royce-chan's "innocent bystander" character... now.
     > Biko: Officer! Hang on! My dad's a police officer, so Justice Biko never leaves one behind! ...It's really dark down there. Trainer, hold my hand.
 
 12. **Fuji Kiseki** (draft; at the door)
