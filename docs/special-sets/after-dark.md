@@ -164,7 +164,7 @@ Dropped: Rulership's solo "the night is my board" (she is in Mahjong Mafia).
     > Heart: Be bold, be brave... b-but knock first!
     > Flash: ...Statistically, that was the scariest part of the film.
     > Epiphaneia: ...Wait. Did I just scare everyone? ...That's fate too! Now, BED!
-    > Fuku (poking her head in): Ooh, who mentioned fate?
+    > Fuku (poking her head in): Ooh, who mentioned fate? Mumu... my crystal ball says an early night will help everyone run well tomorrow! Namu, namu!
 
 16b. **...Get Off the Gate!**: Hishi Amazon, Stay Gold, Maruzensky (draft; the payoff to "...Get in the Car!": Stay Gold never made it over, and is stuck on the gate's spikes, a JoJo gag kept cartoonish. Her own phrase: "let's get caught quietly" (大人しく捕まろう). "Ste-chan" is Claude's guess at Maru's nickname for her)
     > Hishiama: Oi oi oi... Stay Gold?! What're you doing up on the gate?!
