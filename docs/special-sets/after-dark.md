@@ -113,6 +113,8 @@ Dropped: Rulership's solo "the night is my board" (she is in Mahjong Mafia).
 
 ## Part 2: Enforcers
 
+Night shift (owner, 2026-12-23): the 22:00-06:00 JST double rate covers Set 5.2 too.
+
 Gating (owner, 2026-12-23): each catch unlocks only once the trainer has found the Part 1 line(s) it answers; the finale only once everything else in both sets is found. 3 AM Experiment has no catch.
 
 11. **Officer Down (a Hole)**: Fenomeno, Shinko Windy, Twin Turbo, Royce and Royce, Biko Pegasus (name by owner; draft. Biko's dad is a police officer, from her voice lines; Fenomeno falls into the pit from "Windy-chan's Evil Plan"; she calls herself "honkan", ends with "de arimasu", patrols at night, and is scared of ghosts)
@@ -142,7 +144,7 @@ Gating (owner, 2026-12-23): each catch unlocks only once the trainer has found t
     > Groove: –doesn't mean you can fiddle with your pen. Bed, now. ...And you, Rulership. My room.
     > Rulership: Fine. Checkmate, then. A queen's move I didn't read. ...Your room? Then at least let me bring the board. Best of three. ...No? Trainer, did you see this?! Yadaaaaaa~ All of creation is a trash game!!
 
-13b. **(name TBD)**: Air Groove, Duramente, Zenno Rob Roy (draft; Groove's accidental catch, answering "Fangs & Footnotes"; Duramente calls Groove "Guru-nee" and admires her)
+13b. **Garlic & Guru-nee** (name placeholder, mirrors Fangs & Footnotes): Air Groove, Duramente, Zenno Rob Roy (draft; Groove's accidental catch, answering "Fangs & Footnotes"; Duramente calls Groove "Guru-nee" and admires her)
     > Groove: Evening, Zenno. I see we're closing; do you mind if I return– Duramente?! At this hour??
     > Duramente: G-Guru-nee?! This is– it's Dracula. For research. On... the strongest.
     > Rob Roy: She's checking it out properly! After hours, but properly!
