@@ -213,11 +213,24 @@ Gating (owner, 2026-12-23): each catch unlocks only once the trainer has found t
 - Oguri may be held for a Cinderella Gray set.
 - Length: Mahjong Mafia (12 lines) and Flight Simulator (4) are long boxes.
 
-## Part 3 (Set 5.3): ideas, not drafted (owner, 2026-12-23)
+## Part 3 (Set 5.3): plan (owner, 2026-12-23)
 
-- Why 5.2 ends on Luna's tug: it leads into 5.3.
-- **Cast:** the people who are tireless in the night. The student council with the papers; night guarding; and someone who just wants to talk about giving up. That last one is an undertone across the set, not its announced theme.
-- **Tone:** quieter. "There's a silence in failure." The trainer mostly listens.
-- **Candidates:** Tachyon (her research exists because her legs are fragile). Teio considers retiring after repeated fractures in the anime's second season (Claude's suggestion; check before writing).
-- **Mechanic:** a permanent buff during the night shift. Locked until after everyone is apprehended, i.e. Sets 5.1 and 5.2 are complete.
-- **Open:** is Luna the frame for the whole set? Does "giving up" resolve, or stay open?
+**Structure:** strictly one scene at a time. Each line has `after` on the one before it, all in one set, so any roll on a locked 5.3 line redirects to the next scene (the Mejiro mechanic). The set opens only once Sets 5.1 and 5.2 are complete. It comes with a permanent night-shift buff (open: does it unlock when 5.3 opens, or when it is finished?).
+
+**Tone:** quieter. "There's a silence in failure." The trainer mostly listens. Timing in-story: after the Satsuki Sho (Teio's arc and Tachyon's both turn on it; real Tachyon retired right after it).
+
+**The chain:**
+1. **Luna:** Rudolf is lonely. Luna is how she gets close to people (her listed weak spot: casual, relaxed exchanges).
+2. **Luna suggests Teio:** both know Teio will only ever see "Kaichou", not Rudolf herself. (Possibly the end of 1.)
+3. **Teio:** awake because flying and being happy, like Maya, feels empty. The lone Teio Step. (Draft in chat, 2026-12-23.)
+4. **Reunion:** Teio and Rudolf; both go to bed.
+5. **Groove in her garden** (a secret flower-gardener, per her notes): she saw them leave and has her own worries. You shush her to bed: a strong woman sometimes needs a soft shoulder.
+6. **Shouting from the 3 AM lab;** Groove knows at once who it is.
+7. **Tachyon, with Pokke:** you are still glowing. Pokke wants her rematch (revenge), and Tachyon finds a solacing kind of madness in how badly someone still wants to beat her.
+8. **The watchers** (Fenomeno, Fuji, Hishiama; Bamboo if there's room): all comment on you shining, then talk while you listen, and all end on how trustworthy you are.
+9. **Ines Fujin:** the breakaway (her arc: learning to rely on the trainer instead of carrying everything; overwork, short sleep).
+10. **Neo Universe:** "something above all of us": stargazing ("connect", "rendezvous"). You convince her it's bedtime, and you both fall asleep on the grass.
+11. **Suzuka** carries you both back to bed. (Possibly the end of 10.)
+12. **Ending:** a note from Rudolf, covered in squiggles. You slowly realise they're everyone else (not Neo) each showing off their signature to prove they care; everyone except Fuji Kiseki. Neo leaves an oddly shaped star instead.
+
+**Cut:** Laurel, Kiseki, Ardan, Doto (Pokke kept inside 7).
