@@ -113,8 +113,10 @@ Dropped: Rulership's solo "the night is my board" (she is in Mahjong Mafia).
 
 ## Part 2: Enforcers
 
-11. **Fenomeno** (draft; night patrol, scared of ghosts)
-    > Night patrol, reporting in, {user}-Boss! Honkan has spotted a light in the lobby at this hour: your run has finished, de arimasu! Mission complete. ...That tree shadow over there is not a ghost. It is NOT a ghost.
+11. **Officer Down (a Hole)**: Fenomeno, Shinko Windy (name by owner; draft. Fenomeno falls into the pit from "Windy-chan's Evil Plan"; she calls herself "honkan", ends with "de arimasu", patrols at night, and is scared of ghosts)
+    > Fenomeno: Night patrol, reporting in, {user}-Boss! Honkan has spotted a light in the lobby at this hour: your run has finished, de arimasu! Proceeding along the dorm gate– *WHUMP*
+    > Fenomeno: ...Boss. Honkan is in a hole. A very deep hole. ...It is not a ghost hole. It is NOT a ghost hole.
+    > Windy (from the bushes): にししっ！ Gabu!
 
 12. **Fuji Kiseki** (draft; at the door)
     > Fufu, welcome back, pony-chan. A little late, aren't we? ...Oh, {user}, it's you. Then the run's done, and I'll let this one slide. Just this once. A small kiseki, for tonight.
