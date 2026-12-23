@@ -208,9 +208,9 @@ export const SCHEDULED_NOTICES: readonly { key: string; at: Date; text: string }
         key: '2026-12-23-after-dark-2',
         at: new Date('2026-12-23T13:00:00Z'),
         text: [
-            "**Tracen After Dark: Part 2 is out!** The night patrol is on its rounds. In **Set 5.2: Enforcers**, the dorm leaders, the council and the Disciplinary Committee catch the rule-breakers of Set 5.1, one scene at a time: find a scene in 5.1, and its catch opens in 5.2. Catch them all, and someone might come looking for you...",
+            "With *imbeciles* (I didn't say that!) comes enforcers. In **Set 5.2: Enforcers**, the dorm leaders, the council and the Disciplinary Committee catch the rule-breakers, one at a time. Catch them all, and someone might come looking for you...",
             '',
-            "The Victory Club has a midnight meeting in Set 5.1 too. Between 22:00 and 06:00 JST, both sets turn up more.",
+            "Yes, someone was still impaled on the gate as we speak. What do you mean we're out of JoJo references?!",
         ].join('\n'),
     },
 ];
