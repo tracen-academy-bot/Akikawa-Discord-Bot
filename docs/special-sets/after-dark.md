@@ -156,7 +156,7 @@ Dropped: Rulership's solo "the night is my board" (she is in Mahjong Mafia).
     > Teio: She's been here for an hour.
     > Rudolf: ...Fufu. Then come in. Take a controller, Trainer-kun. Luna could use a wingman. One more round, and then everyone goes to sleep. ...Probably.
 
-16. **Jump Scare of Fate** (name placeholder): Epiphaneia, with Horror Movie Night (Daring Heart, Fusaichi Pandora, Kawakami Princess, Eishin Flash) (draft; Epiphaneia walks the halls at night and woke the dorm once; "fate" is her word)
+16. **Jump Scare of Fate** (name placeholder): Epiphaneia, with Horror Movie Night (Daring Heart, Fusaichi Pandora, Kawakami Princess, Eishin Flash), Matikanefukukitaru (draft; Fuku's cameo by owner; Epiphaneia walks the halls at night and woke the dorm once; "fate" is her word)
     > Epiphaneia: {user}! The Voice of Fate says it's LIGHTS OUT! *slams the door open*
     > Everyone: AAAAAAAAHHH!!
     > Pandora: I-I wasn't scared! I'm a genius! It's fine! It's... it's fine...
@@ -164,6 +164,7 @@ Dropped: Rulership's solo "the night is my board" (she is in Mahjong Mafia).
     > Heart: Be bold, be brave... b-but knock first!
     > Flash: ...Statistically, that was the scariest part of the film.
     > Epiphaneia: ...Wait. Did I just scare everyone? ...That's fate too! Now, BED!
+    > Fuku (poking her head in): Ooh, who mentioned fate?
 
 16b. **...Get Off the Gate!**: Hishi Amazon, Stay Gold, Maruzensky (draft; the payoff to "...Get in the Car!": Stay Gold never made it over, and is stuck on the gate's spikes, a JoJo gag kept cartoonish. Her own phrase: "let's get caught quietly" (大人しく捕まろう). "Ste-chan" is Claude's guess at Maru's nickname for her)
     > Hishiama: Oi oi oi... Stay Gold?! What're you doing up on the gate?!
