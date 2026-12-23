@@ -128,12 +128,11 @@ Dropped: Rulership's solo "the night is my board" (she is in Mahjong Mafia).
     > Fuji: Fufu. Then it can go back to the cafeteria empty, too. Return it, and I'll let the rest slide. Just this once. A small kiseki, for tonight.
     > Oguri: ...Mu. But I'm still hungry...
 
-13. **Air Groove** (draft; catches Kiseki drawing manga after lights-out, voice 91223, and nags Rulership on LANE, voice 91010)
-    > Groove: Kisama, {user}... your run's done. Fine. Now: Kiseki. Put the pen down. I can see the light under your blanket.
-    > Kiseki: B-but it's the climax chapter! The protagonist is about to–
-    > Groove: Bed. And Rulership. I sent you eleven LANE messages. Eleven.
-    > Rulership: ...Air Groove-san, it's ranked season...
-    > Groove: Eei! Both of you, lights out!
+13. **Air Groove** (owner; Groove misses the Mahjong Mafia and the table gives itself away; Kiseki draws manga after lights-out, a real Groove voice line; Rulership calls the trainer her "right hand", and "all of creation is a trash game" is her own line)
+    > Groove: Kiseki. I can see the light under your door. Just because I wasn't on time to catch the Mahjong Mafia–
+    > Mahjong Mafia (from down the hall): HEY!
+    > Groove: –doesn't mean you can fiddle with your pen. Bed, now. ...And you, Rulership. I'll deal with you now.
+    > Rulership: Fu... So the queen moves at last. You may have caught the king, Air Groove-san, but my right hand, {user}, still stands! ...Right hand? Hello? ...Resign. GG. All of creation is a trash game!!
 
 14. **Confiscated-ssu**: Bamboo Memory, with the Victory Club (draft; Bamboo catches "Victory Club After Hours")
     > Bamboo: OSU! {user}-san, Disciplinary Committee night round-ssu! What's all this noise after lights-out-ssu?!
