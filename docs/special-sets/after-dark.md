@@ -137,7 +137,7 @@ Dropped: Rulership's solo "the night is my board" (she is in Mahjong Mafia).
     > Groove: Kiseki. I can see the light under your door. Just because I wasn't on time to catch the Mahjong Mafia–
     > Mahjong Mafia (from down the hall): HEY!
     > Groove: –doesn't mean you can fiddle with your pen. Bed, now. ...And you, Rulership. My room.
-    > Rulership: ...Fu. Checkmate, then. A queen's move I didn't read. ...Your room? Then at least let me bring the board. Best of three. ...No? All of creation is a trash game!!
+    > Rulership: Fine. Checkmate, then. A queen's move I didn't read. ...Your room? Then at least let me bring the board. Best of three. ...No? Trainer, did you see this?! Yadaaaaaa~ All of creation is a trash game!!
 
 14. **Confiscated-ssu**: Bamboo Memory, with the Victory Club (draft; Bamboo catches "Victory Club After Hours")
     > Bamboo: OSU! {user}-san, Disciplinary Committee night round-ssu! What's all this noise after lights-out-ssu?!
