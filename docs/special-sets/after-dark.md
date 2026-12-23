@@ -113,6 +113,8 @@ Dropped: Rulership's solo "the night is my board" (she is in Mahjong Mafia).
 
 ## Part 2: Enforcers
 
+Gating (owner, 2026-12-23): each catch unlocks only once the trainer has found the Part 1 line(s) it answers; the finale only once everything else in both sets is found. 3 AM Experiment has no catch.
+
 11. **Officer Down (a Hole)**: Fenomeno, Shinko Windy, Twin Turbo, Royce and Royce, Biko Pegasus (name by owner; draft. Biko's dad is a police officer, from her voice lines; Fenomeno falls into the pit from "Windy-chan's Evil Plan"; she calls herself "honkan", ends with "de arimasu", patrols at night, and is scared of ghosts)
     > Fenomeno: Night patrol, reporting in, {user}-Boss! Honkan has spotted a light in the lobby at this hour: your run has finished, de arimasu! Proceeding along the dorm gate– *WHUMP*
     > Fenomeno: ...Boss. Honkan is in a hole. A very deep hole. ...It is not a ghost hole. It is NOT a ghost hole.
@@ -121,11 +123,12 @@ Dropped: Rulership's solo "the night is my board" (she is in Mahjong Mafia).
     > Royce: Fascinating. "Officer in a pit": excellent reaction data. Switching to Royce-chan's "innocent bystander" character... now.
     > Biko: Officer! Hang on! My dad's a police officer, so Justice Biko never leaves one behind! ...It's really dark down there. Trainer, hold my hand.
 
-12. **Curfew at the Door**: Fuji Kiseki, Special Week, Oguri Cap (name by owner; draft; catches Spe from "Tired Tagalong" and Oguri from "Cafeteria Stash", who both mention her; Spe slips into Hokkaido dialect when flustered)
+12. **Curfew at the Door**: Fuji Kiseki, Special Week, Oguri Cap, Silence Suzuka (name by owner; draft; unlocks after Cafeteria Stash, Tired Tagalong and Late-Night Front View; catches Spe from "Tired Tagalong" and Oguri from "Cafeteria Stash", who both mention her; Spe slips into Hokkaido dialect when flustered)
     > Fuji: Fufu, welcome back, pony-chans. A little late, aren't we, Spe-chan? ...And Oguri, is that a rice cooker under your arm?
     > Spe: W-w-we were just... t-training! Y-yes! N-night training! R-right, {user}-san?! It's n-namara important for... for... s-stamina!
     > Oguri: ...Mu. It was empty when I found it.
-    > Fuji: Fufu. Then it can go back to the cafeteria empty, too. Return it, and I'll let the rest slide. Just this once. A small kiseki, for tonight.
+    > Suzuka: ...Good evening, Fuji. Sorry, I did one more lap. Of the entire school.
+    > Fuji: Fufu. Then the rice cooker goes back to the cafeteria, and the three of you go to bed. I'll let the rest slide. Just this once. A small kiseki, for tonight.
     > Oguri: ...Mu. But I'm still hungry...
 
 13. **The Queen's Checkmate**: Air Groove, Rulership, Vodka, Tanino Gimlet, Kiseki, the Mahjong Mafia (owner; the payoff to "Mahjong Mafia": Groove catches the stragglers, Kiseki's manga is a real Groove voice line, Rulership's "all of creation is a trash game" is her own; Sirius, Festa and Daiwa got away and answer "HEY!")
@@ -138,6 +141,14 @@ Dropped: Rulership's solo "the night is my board" (she is in Mahjong Mafia).
     > Mahjong Mafia (from down the hall): HEY!
     > Groove: –doesn't mean you can fiddle with your pen. Bed, now. ...And you, Rulership. My room.
     > Rulership: Fine. Checkmate, then. A queen's move I didn't read. ...Your room? Then at least let me bring the board. Best of three. ...No? Trainer, did you see this?! Yadaaaaaa~ All of creation is a trash game!!
+
+13b. **(name TBD)**: Air Groove, Duramente, Zenno Rob Roy (draft; Groove's accidental catch, answering "Fangs & Footnotes"; Duramente calls Groove "Guru-nee" and admires her)
+    > Groove: I only came to return a book... Duramente? At this hour?
+    > Duramente: G-Guru-nee?! This is– it's Dracula. For research. On... the strongest.
+    > Rob Roy: She's checking it out properly! After hours, but properly!
+    > Groove: ...Hmph. Then read it in bed, under a proper lamp. Your eyes matter for racing too. {user} will tell you the same.
+    > Duramente: ......Yes, Guru-nee. ...You won't tell anyone?
+    > Groove: Kisama. Bed.
 
 14. **Confiscated-ssu**: Bamboo Memory, with the Victory Club (draft; Bamboo catches "Victory Club After Hours")
     > Bamboo: OSU! {user}-san, Disciplinary Committee night round-ssu! What's all this noise after lights-out-ssu?!
@@ -177,7 +188,7 @@ Dropped: Rulership's solo "the night is my board" (she is in Mahjong Mafia).
 
     Effect (owner): grounded. For 30 runs, After Dark lines are out of the trainer's pool (night shift included), and +2% special chance from everything else they have on. A repeat resets it to 30 (no stacking). Covers both After Dark sets, 5.1 and 5.2 (owner, 2026-12-23).
 
-17. **Night Check Report** (name placeholder): the finale with all seven enforcers, Hishi Amazon, Fenomeno, Fuji Kiseki, Bamboo Memory, Air Groove, Symboli Rudolf, Epiphaneia (draft, owner's ask: "all of them"; each report calls back to that enforcer's own line)
+17. **Night Check Report** (name placeholder): the finale, unlocked only once every other line of Sets 5.1 and 5.2 is found; Luna's tug is its footnote. All seven enforcers, Hishi Amazon, Fenomeno, Fuji Kiseki, Bamboo Memory, Air Groove, Symboli Rudolf, Epiphaneia (draft, owner's ask: "all of them"; each report calls back to that enforcer's own line)
     > Hishiama: Alright, night check! Report in. Who caught what?
     > Fenomeno: Honkan reports... one pit, one villain, one hero, de arimasu. Honkan is still a little muddy.
     > Fuji: Two late pony-chans and one rice cooker, returned. Fufu.
@@ -187,13 +198,7 @@ Dropped: Rulership's solo "the night is my board" (she is in Mahjong Mafia).
     > Epiphaneia: And I woke up the whole east wing! Fate!
     > Hishiama: ...Plus one on the gate. Yes, *on*. So everyone's accounted for– wait. Oi, {user}. You've been out all night too, haven't you? Get to bed, now. You still have us to look after, remember?
     > Fuji: Fufu. Indeed. Good night, Trainer. Lights out, everyone.
-
-18. **Secret ending** (name to choose; owner): unlocked only once a trainer has completed both Set 5.1 and Set 5.2. "Luna" may be a plush or puppet Rudolf talks through (the paw). To be continued in later content.
-    > As you are about to head to bed, you feel a tug from... a paw?!
-    > Luna: Hey, {user}... you free to talk to Kaichou?
-    > *To be continued.*
-
-    How it comes up (to decide): a forced ping on the trainer's next run after completing both sets (a new `FORCED_SOURCES` entry, like the tent intro), or the next After Dark roll becomes it (like the Family Photograph).
+    > -# As you are about to head to bed, you feel a tug from... a paw?! "Hey... you free to talk to Kaichou?" (To be continued.)
 
 ## Open questions
 
