@@ -185,8 +185,15 @@ Dropped: Rulership's solo "the night is my board" (she is in Mahjong Mafia).
     > Groove: The Mahjong Mafia. Partially. And one manga artist. ...Kaichou, where were *you*?
     > Rudolf: Reviewing... aviation. For the council. Thoroughly.
     > Epiphaneia: And I woke up the whole east wing! Fate!
-    > Hishiama: ...Plus one on the gate. So everyone's accounted for– wait. Oi, {user}. You've been out all night too, haven't you?
-    > Fuji: Fufu. Good night, Trainer. Lights out.
+    > Hishiama: ...Plus one on the gate. Yes, *on*. So everyone's accounted for– wait. Oi, {user}. You've been out all night too, haven't you? Get to bed, now. You still have us to look after, remember?
+    > Fuji: Fufu. Indeed. Good night, Trainer. Lights out, everyone.
+
+18. **Secret ending** (name to choose; owner): unlocked only once a trainer has completed both Set 5.1 and Set 5.2. "Luna" may be a plush or puppet Rudolf talks through (the paw). To be continued in later content.
+    > As you are about to head to bed, you feel a tug from... a paw?!
+    > Luna: Hey, {user}... you free to talk to Kaichou?
+    > *To be continued.*
+
+    How it comes up (to decide): a forced ping on the trainer's next run after completing both sets (a new `FORCED_SOURCES` entry, like the tent intro), or the next After Dark roll becomes it (like the Family Photograph).
 
 ## Open questions
 
