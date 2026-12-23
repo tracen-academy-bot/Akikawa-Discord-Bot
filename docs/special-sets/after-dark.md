@@ -121,8 +121,12 @@ Dropped: Rulership's solo "the night is my board" (she is in Mahjong Mafia).
     > Royce: Fascinating. "Officer in a pit": excellent reaction data. Switching to Royce-chan's "innocent bystander" character... now.
     > Biko: Officer! Hang on! My dad's a police officer, so Justice Biko never leaves one behind! ...It's really dark down there. Trainer, hold my hand.
 
-12. **Fuji Kiseki** (draft; at the door)
-    > Fufu, welcome back, pony-chan. A little late, aren't we? ...Oh, {user}, it's you. Then the run's done, and I'll let this one slide. Just this once. A small kiseki, for tonight.
+12. **Fuji Kiseki** (draft; catches Spe from "Tired Tagalong" and Oguri from "Cafeteria Stash", who both mention her; Spe slips into Hokkaido dialect when flustered)
+    > Fuji: Fufu, welcome back, pony-chans. A little late, aren't we, Spe-chan? ...And Oguri, is that a rice cooker under your arm?
+    > Spe: W-w-we were just... t-training! Y-yes! N-night training! R-right, {user}-san?! It's n-namara important for... for... s-stamina!
+    > Oguri: ...Mu. It was empty when I found it.
+    > Fuji: Fufu. Then it can go back to the cafeteria empty, too. Return it, and I'll let the rest slide. Just this once. A small kiseki, for tonight.
+    > Oguri: ...Mu.
 
 13. **Air Groove** (draft; catches Kiseki drawing manga after lights-out, voice 91223, and nags Rulership on LANE, voice 91010)
     > Groove: Kisama, {user}... your run's done. Fine. Now: Kiseki. Put the pen down. I can see the light under your blanket.
