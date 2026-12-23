@@ -126,7 +126,7 @@ Dropped: Rulership's solo "the night is my board" (she is in Mahjong Mafia).
     > Spe: W-w-we were just... t-training! Y-yes! N-night training! R-right, {user}-san?! It's n-namara important for... for... s-stamina!
     > Oguri: ...Mu. It was empty when I found it.
     > Fuji: Fufu. Then it can go back to the cafeteria empty, too. Return it, and I'll let the rest slide. Just this once. A small kiseki, for tonight.
-    > Oguri: ...Mu.
+    > Oguri: ...Mu. But I'm still hungry...
 
 13. **Air Groove** (draft; catches Kiseki drawing manga after lights-out, voice 91223, and nags Rulership on LANE, voice 91010)
     > Groove: Kisama, {user}... your run's done. Fine. Now: Kiseki. Put the pen down. I can see the light under your blanket.
