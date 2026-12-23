@@ -121,7 +121,7 @@ Dropped: Rulership's solo "the night is my board" (she is in Mahjong Mafia).
     > Royce: Fascinating. "Officer in a pit": excellent reaction data. Switching to Royce-chan's "innocent bystander" character... now.
     > Biko: Officer! Hang on! My dad's a police officer, so Justice Biko never leaves one behind! ...It's really dark down there. Trainer, hold my hand.
 
-12. **Fuji Kiseki** (draft; catches Spe from "Tired Tagalong" and Oguri from "Cafeteria Stash", who both mention her; Spe slips into Hokkaido dialect when flustered)
+12. **Curfew at the Door**: Fuji Kiseki, Special Week, Oguri Cap (name by owner; draft; catches Spe from "Tired Tagalong" and Oguri from "Cafeteria Stash", who both mention her; Spe slips into Hokkaido dialect when flustered)
     > Fuji: Fufu, welcome back, pony-chans. A little late, aren't we, Spe-chan? ...And Oguri, is that a rice cooker under your arm?
     > Spe: W-w-we were just... t-training! Y-yes! N-night training! R-right, {user}-san?! It's n-namara important for... for... s-stamina!
     > Oguri: ...Mu. It was empty when I found it.
