@@ -146,8 +146,15 @@ Dropped: Rulership's solo "the night is my board" (she is in Mahjong Mafia).
     > Laurel: Fufu... Bamboo-san, would you like a financier with that? Se-no... bribery?
     > Bamboo: ...Is that sakura mochi-ssu? ...Confiscated-ssu. *munch* ...Okay, that's really good-ssu.
 
-15. **Symboli Rudolf** (draft)
-    > Good evening, {user}-kun. Your run is done, and lights-out passed long ago. As council president, I must put my hoof down... and so I have. Hoof. Down. ...Fufufu. Off to bed.
+15. **Symboli Rudolf** (draft; catches Teio, Maya and Urara from "Flight Simulator"; she feigns interest "for council review"; Rudolf can't stop making puns; Groove, down the hall from "The Queen's Checkmate", hears it)
+    > Rudolf: Good evening, {user}-kun. I heard a fighter jet from Teio's room at this hour. ...Teio. Mayano. Urara.
+    > Teio: K-Kaichou?! We were just... uh... studying aerodynamics!
+    > Maya: Kaichou, look! Maya's F-22! Wanna try?
+    > Rudolf: Hm. A flight simulator. ...And how does one take off? Purely for council review, of course.
+    > Urara: Kaichou can fly the carrot plane!
+    > Rudolf: A carrot plane... a plane-ly superior aircraft. Fufufu.
+    > Groove (from down the hall): EEI! KAICHOU?! IS THAT A PUN I HEAR?!
+    > Rudolf: ...Ahem. Lights-out passed long ago. As council president, I must put my hoof down. Off to bed, all three of you.
 
 16. **Epiphaneia** (draft; woke the dorm walking the halls at night)
     > {user}! The Voice of Fate says it's LIGHTS OUT! I'm walking the halls to make sure everyone's asleep! ...Wait, did I just wake them all up again? ...That's fate too!
