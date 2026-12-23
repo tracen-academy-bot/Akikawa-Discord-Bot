@@ -143,7 +143,7 @@ Gating (owner, 2026-12-23): each catch unlocks only once the trainer has found t
     > Rulership: Fine. Checkmate, then. A queen's move I didn't read. ...Your room? Then at least let me bring the board. Best of three. ...No? Trainer, did you see this?! Yadaaaaaa~ All of creation is a trash game!!
 
 13b. **(name TBD)**: Air Groove, Duramente, Zenno Rob Roy (draft; Groove's accidental catch, answering "Fangs & Footnotes"; Duramente calls Groove "Guru-nee" and admires her)
-    > Groove: I only came to return a book... Duramente? At this hour?
+    > Groove: Evening, Zenno. I see we're closing; do you mind if I return– Duramente?! At this hour??
     > Duramente: G-Guru-nee?! This is– it's Dracula. For research. On... the strongest.
     > Rob Roy: She's checking it out properly! After hours, but properly!
     > Groove: ...Hmph. Then read it in bed, under a proper lamp. Your eyes matter for racing too. {user} will tell you the same.
