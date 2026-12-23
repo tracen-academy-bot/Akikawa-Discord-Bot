@@ -153,7 +153,7 @@ Dropped: Rulership's solo "the night is my board" (she is in Mahjong Mafia).
     > -# Hishi Amazon was mad. *Very* mad. Not necessarily at you, but still. Somehow Stego and Maru-chan still went on their trip that night (Maruzensky really knows her way around, with her *maturity* and all), but now you're all grounded. Well, the school bell is still pretty fun. Maybe Curren can drag you around. Maybe. She's pretty mad you can't have parfait dates though... who taught her that?!
     > -# Tracen After Dark is off for you for the next 30 runs, but you gain a 2% chance of a special for those runs.
 
-    Effect (owner): grounded. For 30 runs, After Dark lines are out of the trainer's pool (night shift included), and +2% special chance from everything else they have on. A repeat resets it to 30 (no stacking). Open: does it cover Set 5.1 only, or 5.1 and 5.2?
+    Effect (owner): grounded. For 30 runs, After Dark lines are out of the trainer's pool (night shift included), and +2% special chance from everything else they have on. A repeat resets it to 30 (no stacking). Covers both After Dark sets, 5.1 and 5.2 (owner, 2026-12-23).
 
 17. **Finale: Hishi Amazon & Fuji Kiseki** (draft)
     > Hishiama: Oi, {user}! Joint night check! Every bed counted... except yours, Tore-kou.
