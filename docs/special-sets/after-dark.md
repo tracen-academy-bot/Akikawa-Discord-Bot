@@ -102,6 +102,13 @@ not yet reviewed.
     > Maru: Evening, night owls~ Just saw y'all standing there. Going somewhere? Onee-san's out for a midnight drive, and Tacchan's all warmed up. ...Get in the car.
     > Stay Gold: ...Huh. Didn't expect to have an outing that easily. Oh well, a good journey has detours. Alright, let me just hop over the wall...
 
+11. **Victory Club After Hours**: Sakura Bakushin O, Sakura Chiyono O, Sakura Laurel, Sakura Chitose O (draft, owner-approved shape; added to Set 5.1 with the Set 5.2 launch, so full 5.1 sets reopen. Chiyono makes wagashi and keeps her "Chiyonote" of proverbs; Laurel loves French food, "Se-no, Victory!"; Chitose: "food is medicine", thin data; Bakushin, model class president, helps Bamboo with committee duties)
+    > Bakushin: {user}-san! Welcome to the Victory Club's top-secret midnight meeting! Agenda item one: sakura mochi! Bakushiiin!
+    > Chiyono: Shh, Bakushin-san! ...Ah, Trainer-san! I made the anko myself. Chiyonote, entry forty: "A good snack at midnight beats a good carrot at noon"!
+    > Laurel: Fufu, and I brought financiers from home. Se-no... Victory!
+    > Chitose: Food is medicine. Even at this hour... in moderation.
+    > Laurel: ...Fufu. Did anyone else hear footsteps?
+
 Dropped: Rulership's solo "the night is my board" (she is in Mahjong Mafia).
 
 ## Part 2: Enforcers
@@ -119,10 +126,11 @@ Dropped: Rulership's solo "the night is my board" (she is in Mahjong Mafia).
     > Rulership: ...Air Groove-san, it's ranked season...
     > Groove: Eei! Both of you, lights out!
 
-14. **Bamboo Memory & Sakura Bakushin O** (draft; Disciplinary Committee; patrol partners)
-    > Bamboo: Osu! {user}-san, Disciplinary Committee night round-ssu! A breach of discipline is a breach of racing!
-    > Bakushin: And the class president is on patrol too! Bakushiiin!
-    > Bamboo: Not so loud-ssu! Everyone's asleep-ssu!!
+14. **Confiscated-ssu**: Bamboo Memory, with the Victory Club (draft; Bamboo catches "Victory Club After Hours")
+    > Bamboo: OSU! {user}-san, Disciplinary Committee night round-ssu! What's all this noise after lights-out-ssu?!
+    > Bakushin: Ah! Bamboo-san! As class president, I was... um... inspecting the kitchen! Thoroughly! With my mouth!
+    > Chiyono: Chiyonote, entry forty-one: "When the committee comes, hide the mochi"...!
+    > Bamboo: ...Is that sakura mochi-ssu? ...Confiscated-ssu. *munch* ...Okay, that's really good-ssu.
 
 15. **Symboli Rudolf** (draft)
     > Good evening, {user}-kun. Your run is done, and lights-out passed long ago. As council president, I must put my hoof down... and so I have. Hoof. Down. ...Fufufu. Off to bed.
