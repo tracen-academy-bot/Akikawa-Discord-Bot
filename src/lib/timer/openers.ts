@@ -103,6 +103,12 @@ export interface SpecialOutcome {
     /** A loss: adds its mishap to the streak and guarantees the trainer's next ping is this special again. */
     lose?: boolean;
     /**
+     * Grounded (owner, 2026-12-23): for this many runs, no Tracen After Dark
+     * lines (`AFTER_DARK_SETS`), and +2% chance of a special from everything
+     * else. A repeat starts it over.
+     */
+    grounded?: number;
+    /**
      * The trainer's next this-many pings get a rainbow box border, one colour
      * per ping (owner, 2026-12-07: Tachyon's failed experiment, 15). A repeat
      * starts it over; it does not stack.
@@ -204,6 +210,8 @@ export interface Special {
 export const TENT_OPENS = new Date('2026-11-22T15:00:00Z');
 /** Set 5.1, Tracen After Dark part 1, opens (owner, 2026-12-07): 22:00 JST, with its notice. */
 export const AFTER_DARK_OPENS = new Date('2026-12-07T13:00:00Z');
+/** Set 5.2, Tracen After Dark part 2, and Set 5.1's Victory Club line open (owner, 2026-12-23): 22:00 JST. */
+export const AFTER_DARK_2_OPENS = new Date('2026-12-23T13:00:00Z');
 
 /** One special set: a group of special lines that can be turned on or off. */
 export interface SpecialSet {
@@ -348,6 +356,14 @@ const REHEARSAL_FORCED: ForcedSuccess = {
 };
 
 /**
+ * "...Get Off the Gate!" (owner, 2026-12-23): Hishi Amazon grounds you.
+ * For 30 runs, no Tracen After Dark lines (both sets), and +2% chance of a
+ * special from everything else. The footer is in the line itself; a repeat
+ * starts the 30 over.
+ */
+const GROUNDED_OUTCOMES: readonly SpecialOutcome[] = [{ id: 'grounded', weight: 1, grounded: 30 }];
+
+/**
  * Tachyon's 3 AM experiment (owner, 2026-12-07): a coin flip, never shown.
  * Success: +2% on After Dark lines for 20 runs. Failure: you glow (her
  * own voice line: "if your body glows, that's proof it's working"), and
@@ -480,6 +496,27 @@ export const SPECIAL_SETS: readonly SpecialSet[] = [
         { id: 'after-dark.evilplan', name: "Windy-chan's Evil Plan", text: "Windy: にししっ！ {user}, you're just in time, noda! Welcome to Windy-chan's evil plan: a pitfall right outside the dorm gate! When the night patrol walks by... gabu!\nTurbo: Hey Trainer! Turbo dug the whole thing at full blast! Vroom vroom! ...Turbo's arms are dead now though, haiii...\nRoyce: Fascinating. The nighttime \"villain\" character has excellent time performance. If we can have you use this for races, you'll be dominating in no time. Taking notes for Royce-chan's next persona.\nBiko: Stop right there, Windy! Justice Biko won't let you trap the patrol! The patrol is an ally of justice too!\nWindy: Then you're on lookout, hero! Unless you're scared of the dark, noda?\nBiko: I-I'm not scared! ...It's just, um. Very dark. Trainer, get over here. There. Stand next to me.", opensAt: AFTER_DARK_OPENS },
         { id: 'after-dark.experiment', name: "3 AM Experiment", text: "Tachyon: Ahaha, {user}-kun, perfect timing! I've been waiting for my favourite guinea pig-kun, and as you can see, my 3 AM experiment needs a subject. Hold out your arm.\nDantsu: Ehehe... Tachyon-chan asked me for a late-night snack, so I made cheese toast! ...And somehow I'm the lab assistant now?\nPocket: TACHYON! FOR GOD'S SAKE, IT'S SO LATE! Turn that light off, I can't sleep! ...Wait, you're experimenting on my partner?! Wash your neck and wait!\nCafe: ...Tachyon-san. I can see the light under your door. Again.\nPocket: GAH! Cafe! Don't sneak up– and stop smiling at whatever's behind me!!\nTachyon: ククッ... I can never sneak anything past you lot, can I. Anyway, guinea pig, I hope the results go well! Gotta go, アーッハッハッハ~", outcomes: EXPERIMENT_OUTCOMES, opensAt: AFTER_DARK_OPENS },
         { id: 'after-dark.getinthecar', name: "...Get in the Car!", text: "Stay Gold: Wahoo, {user}. Surprised you're out here. The gate's locked, so the journey starts over the wall. ...Well, you're here now. Coming?\n*A red supercar rolls up, headlights off.*\nMaru: Evening, night owls~ Just saw y'all standing there. Going somewhere? Onee-san's out for a midnight drive, and Tacchan's all warmed up. ...Get in the car.\nStay Gold: ...Huh. Didn't expect to have an outing that easily. Oh well, a good journey has detours. Alright, let me just hop over the wall...", media: 'stay-gold-get-in-the-car.mp4', credit: 'Video: <https://x.com/TheSafeAnnaAnon/status/2053956931832926545>', opensAt: AFTER_DARK_OPENS },
+        // Owner, 2026-12-23: the Victory Club joins Set 5.1 with the Set 5.2 launch (full 5.1 sets reopen).
+        { id: 'after-dark.victoryclub', name: "Victory Club After Hours", text: "Bakushin: {user}-san! Welcome to the Victory Club's top-secret midnight meeting! Agenda item one: sakura mochi! Which I ran an entire 1,450 meters to get! Practically a Mile! Bakushiiin!\nChiyono: Shh, Bakushin-san! ...Ah, Trainer-san! I made the anko myself. Chiyonote, entry forty: \"A good snack at midnight beats a good carrot at noon\"!\nLaurel: Fufu, and I brought financiers from home. Se-no... Victory!\nChitose: Food is medicine. Even at this hour... in moderation.\nLaurel: ...Fufu. Did anyone else hear footsteps?", opensAt: AFTER_DARK_2_OPENS },
+        ],
+    },
+    // Owner, 2026-12-23: Tracen After Dark, part 2 (docs/special-sets/after-dark.md).
+    // Each catch opens once its Set 5.1 scene is found (`after`); the finale once everything else is.
+    {
+        id: 'after-dark-2',
+        number: '5.2',
+        name: 'Tracen After Dark: Enforcers',
+        openers: [
+        { id: 'after-dark-2.hole', name: "Officer Down (a Hole)", text: "Fenomeno: Night patrol, reporting in, {user}-Boss! Honkan has spotted a light in the lobby at this hour: your run has finished, de arimasu! Proceeding along the dorm gate– *WHUMP*\nFenomeno: ...Boss. Honkan is in a hole. A very deep hole. ...It is not a ghost hole. It is NOT a ghost hole.\nWindy (from the bushes): にししっ！ Gabu!\nTurbo: Haha! Turbo dug that at full blast! ...Wait. Turbo didn't say that. Turbo was asleep the whole time!\nRoyce: Fascinating. \"Officer in a pit\": excellent reaction data. Switching to Royce-chan's \"innocent bystander\" character... now.\nBiko: Officer! Hang on! My dad's a police officer, so Justice Biko never leaves one behind! ...It's really dark down there. Trainer, hold my hand.", after: ['after-dark.evilplan'], opensAt: AFTER_DARK_2_OPENS },
+        { id: 'after-dark-2.door', name: "Curfew at the Door", text: "Fuji: Fufu, welcome back, pony-chans. A little late, aren't we, Spe-chan? ...And Oguri, is that a rice cooker under your arm?\nSpe: W-w-we were just... t-training! Y-yes! N-night training! R-right, {user}-san?! It's n-namara important for... for... s-stamina!\nOguri: ...Mu. It was empty when I found it.\nSuzuka: ...Good evening, Fuji. Sorry, I did one more lap. Of the entire school.\nFuji: Fufu. Then the rice cooker goes back to the cafeteria, and the three of you go to bed. I'll let the rest slide. Just this once. A small kiseki, for tonight.\nOguri: ...Mu. But I'm still hungry...", after: ['after-dark.cafeteria', 'after-dark.tagalong', 'after-dark.frontview'], opensAt: AFTER_DARK_2_OPENS },
+        { id: 'after-dark-2.queen', name: "The Queen's Checkmate", text: "Groove: Kisama, {user}. Out at this hour... the run, I suppose. Fine. Now. Rulership. Where do you think you're going with that box under your arm?\nRulership: ...Air Groove-san. This is... a lunchbox.\nGroove: It is rattling.\nVodka: R-run, Gimu-senpai!\nGimlet: Hah! Let the night be intoxicated by our esc– *thud* ...A wall.\nGroove: Kiseki. I can see the light under your door. Just because I wasn't on time to catch the Mahjong Mafia–\nMahjong Mafia (from down the hall): HEY!\nGroove: –doesn't mean you can fiddle with your pen. Bed, now. ...And you, Rulership. My room.\nRulership: Fine. Checkmate, then. A queen's move I didn't read. ...Your room? Then at least let me bring the board. Best of three. ...No? Trainer, did you see this?! Yadaaaaaa~ All of creation is a trash game!!", after: ['after-dark.mahjong'], opensAt: AFTER_DARK_2_OPENS },
+        { id: 'after-dark-2.garlic', name: "Garlic & Guru-nee", text: "Groove: Evening, Zenno. I see we're closing; do you mind if I return– Duramente?! At this hour??\nDuramente: G-Guru-nee?! This is– it's Dracula. For research. On... the strongest.\nRob Roy: She's checking it out properly! After hours, but properly!\nGroove: ...Hmph. Then read it in bed, under a proper lamp. Your eyes matter for racing too. {user} will tell you the same.\nDuramente: ......Yes, Guru-nee. ...You won't tell anyone?\nGroove: Kisama. Bed.", after: ['after-dark.fangs'], opensAt: AFTER_DARK_2_OPENS },
+        { id: 'after-dark-2.confiscated', name: "Confiscated-ssu", text: "Bamboo: OSU! {user}-san, Disciplinary Committee night round-ssu! What's all this noise after lights-out-ssu?!\nBakushin: Ah! Bamboo-san! As class president, I was... um... inspecting the kitchen! Thoroughly! With my mouth!\nChiyono: Chiyonote, entry forty-one: \"When the committee comes, hide the mochi\"...!\nLaurel: Fufu... Bamboo-san, would you like a financier with that? Se-no... bribery?\nBamboo: ...Is that sakura mochi-ssu? ...Confiscated-ssu. *munch* ...Okay, that's really good-ssu.", after: ['after-dark.victoryclub'], opensAt: AFTER_DARK_2_OPENS },
+        { id: 'after-dark-2.luna', name: "Luna's Wingman", text: "Rudolf: Teio, Teio! Look, the carrot plane can do a barrel roll!\nTeio: Kaichou, you're doing the Luna face again... Not that I'm complaining.\nMaya: Luna-chan's on Maya's wing! Do you copy?\nRudolf: I copy~! Fufu...\nUrara: Waaah! The carrot is flying!\nRudolf: ...Ah. {user}-kun. Good evening. This is, of course... purely for council review.\nTeio: She's been here for an hour.\nRudolf: ...Fufu. Then come in. Take a controller, Trainer-kun. Luna could use a wingman. One more round, and then everyone goes to sleep. ...Probably.", after: ['after-dark.flightsim'], opensAt: AFTER_DARK_2_OPENS },
+        { id: 'after-dark-2.jumpscare', name: "Jump Scare of Fate", text: "Epiphaneia: {user}! The Voice of Fate says it's LIGHTS OUT! *slams the door open*\nEveryone: AAAAAAAAHHH!!\nPandora: I-I wasn't scared! I'm a genius! It's fine! It's... it's fine...\nPrincess: I almost punched her! ...Wait, she *can* be punched. That's a relief.\nHeart: Be bold, be brave... b-but knock first!\nFlash: ...Statistically, that was the scariest part of the film.\nEpiphaneia: ...Wait. Did I just scare everyone? ...That's fate too! Now, BED!\nFuku (poking her head in): Ooh, who mentioned fate? Mumu... my crystal ball says an early night will help everyone run well tomorrow! Namu, namu!", after: ['after-dark.movienight'], opensAt: AFTER_DARK_2_OPENS },
+        { id: 'after-dark-2.gate', name: "...Get Off the Gate!", text: "Hishiama: Oi oi oi... Stay Gold?! What're you doing up on the gate?!\nStay Gold: ...Hanging around. Ma, a good journey has detours. This one's just... pointier.\nMaru (from the car, engine running): Ste-chan~? Onee-san's still idling here! Are you still coming, or? Tacchan's getting impatient~\nHishiama: Hold still, I'm getting the ladder! ...And you, {user}! You were about to get in that car, weren't you?!\nStay Gold: Mm. Let's get caught quietly.\n-# Hishi Amazon was mad. *Very* mad. Not necessarily at you, but still. Somehow Stego and Maru-chan still went on their trip that night (Maruzensky really knows her way around, with her *maturity* and all), but now you're all grounded. Well, the school bell is still pretty fun. Maybe Curren can drag you around. Maybe. She's pretty mad you can't have parfait dates though... who taught her that?!\n-# Tracen After Dark is off for you for the next 30 runs, but you gain a 2% chance of a special for those runs.", after: ['after-dark.getinthecar'], opensAt: AFTER_DARK_2_OPENS, outcomes: GROUNDED_OUTCOMES },
+        // The finale: only once every other line of Sets 5.1 and 5.2 is found (owner, 2026-12-23).
+        { id: 'after-dark-2.finale', name: "Night Check Report", text: "Hishiama: Alright, night check! Report in. Who caught what?\nFenomeno: Honkan reports... one pit, one villain, one hero, de arimasu. Honkan is still a little muddy.\nFuji: Two late pony-chans and one rice cooker, returned. Fufu.\nBamboo: One Victory Club meeting-ssu! Mochi confiscated-ssu! ...The evidence was eaten-ssu.\nGroove: The Mahjong Mafia. Partially. And one manga artist. ...Kaichou, where were *you*?\nRudolf: Reviewing... aviation. For the council. Thoroughly.\nEpiphaneia: And I woke up the whole east wing! Fate!\nHishiama: ...Plus one on the gate. Yes, *on*. So everyone's accounted for– wait. Oi, {user}. You've been out all night too, haven't you? Get to bed, now. You still have us to look after, remember?\nFuji: Fufu. Indeed. Good night, Trainer. Lights out, everyone.\n-# As you are about to head to bed, you feel a tug from... a paw?! \"Hey... you free to talk to Kaichou?\" (To be continued.)", after: ['after-dark.cafeteria', 'after-dark.frontview', 'after-dark.tagalong', 'after-dark.flightsim', 'after-dark.mahjong', 'after-dark.movienight', 'after-dark.fangs', 'after-dark.evilplan', 'after-dark.experiment', 'after-dark.getinthecar', 'after-dark.victoryclub', 'after-dark-2.hole', 'after-dark-2.door', 'after-dark-2.queen', 'after-dark-2.garlic', 'after-dark-2.confiscated', 'after-dark-2.luna', 'after-dark-2.jumpscare', 'after-dark-2.gate'], opensAt: AFTER_DARK_2_OPENS },
         ],
     },
 ];
@@ -712,6 +749,7 @@ export interface RolledOutcome {
     schedule?: { special: string; within: number };
     guaranteeGuest?: boolean;
     rainbow?: number;
+    grounded?: number;
     win: boolean;
     lose: boolean;
 }
@@ -760,6 +798,7 @@ export function rollOutcome(special: Special, r: number, streak: readonly string
         ...(picked.schedule ? { schedule: picked.schedule } : {}),
         ...(picked.guaranteeGuest ? { guaranteeGuest: true } : {}),
         ...(picked.rainbow ? { rainbow: picked.rainbow } : {}),
+        ...(picked.grounded ? { grounded: picked.grounded } : {}),
         win: picked.win ?? false,
         lose: picked.lose ?? false,
     };
@@ -911,8 +950,12 @@ export function specialCredit(opener: string): string | null {
     return RARE_OPENERS.find((o) => o.text === opener)?.credit ?? null;
 }
 
-/** The set the night shift favours (owner, 2026-12-07). */
+/** The Tracen After Dark sets: the night shift favours them (owner, 2026-12-07; 5.2 too, 2026-12-23), and grounding takes them away. */
+export const AFTER_DARK_SETS: readonly string[] = ['after-dark', 'after-dark-2'];
+/** @deprecated kept for imports; see `AFTER_DARK_SETS`. */
 export const NIGHT_SET = 'after-dark';
+/** The extra special chance while grounded (owner, 2026-12-23). */
+export const GROUNDED_CHANCE = 0.02;
 
 /** True from 22:00 to 06:00 JST: the night shift, when After Dark lines come up twice as often. */
 export function isNightShift(now: Date = new Date()): boolean {
@@ -928,6 +971,6 @@ export function isNightShift(now: Date = new Date()): boolean {
  */
 export function nightWeighted(pool: readonly string[], now: Date = new Date()): string[] {
     if (!isNightShift(now)) return [...pool];
-    const night = new Set(RARE_OPENERS.filter((o) => o.set === NIGHT_SET).map((o) => o.text));
+    const night = new Set(RARE_OPENERS.filter((o) => AFTER_DARK_SETS.includes(o.set)).map((o) => o.text));
     return [...pool, ...pool.filter((t) => night.has(t))];
 }

@@ -1,8 +1,8 @@
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle, EmbedBuilder } from 'discord.js';
 import { prisma } from '../../db/prisma';
-import { EARLY_START, NIGHT_SET, RARE_OPENERS, isNightShift, nightWeighted, PAUSED_SETS, setLinesPool, PERSONAL_BOOSTS, RARE_OPENER_CHANCE, effectiveChance, SEASONAL_BUFFS, SPECIAL_SETS, activeSeasonals, boostPool, isOpenAt, guestSlice, outcomeBoostByKey, outcomeBoostLabel, outcomeBoostPool, rarePoolFor, specialById, type SeasonalBuff } from './openers';
+import { AFTER_DARK_SETS, EARLY_START, GROUNDED_CHANCE, RARE_OPENERS, isNightShift, nightWeighted, PAUSED_SETS, setLinesPool, PERSONAL_BOOSTS, RARE_OPENER_CHANCE, effectiveChance, SEASONAL_BUFFS, SPECIAL_SETS, activeSeasonals, boostPool, isOpenAt, guestSlice, outcomeBoostByKey, outcomeBoostLabel, outcomeBoostPool, rarePoolFor, specialById, type SeasonalBuff } from './openers';
 import { fortuneButton, fortuneToday, hasTent } from './fortune';
-import { activeBoosts, foundSpecialIds, lockedSetsFor, trainerPool, wakeForNewLines, type ExtraChance } from './rares';
+import { activeBoosts, foundSpecialIds, groundedLeft, groundedSettings, lockedSetsFor, trainerPool, wakeForNewLines, type ExtraChance } from './rares';
 import { getUserSettings, type UserSettings } from './userSettings';
 import { weeklyTierOf } from './rewards';
 
@@ -93,6 +93,9 @@ export async function extraChances(
     for (const personal of PERSONAL_BOOSTS) {
         if (personal.owner === discordUserId) extras.push({ chance: personal.chance, pool, label: personal.label });
     }
+    // Grounded (owner, 2026-12-23): +2% from everything else, for its runs.
+    const grounded = await groundedLeft(guildId, discordUserId);
+    if (grounded > 0) extras.push({ chance: GROUNDED_CHANCE, pool, label: `Grounded: no Tracen After Dark lines, ${grounded} run${grounded === 1 ? '' : 's'} left.` });
     const tier = await weeklyTierOf(guildId, discordUserId);
     if (tier) extras.push({ chance: tier.chance, pool, label: `${tier.label} Until next week's results.` });
     for (const buff of activeSeasonals(now, buffs)) {
@@ -158,11 +161,14 @@ export async function fortuneBaseAdjust(guildId: string, discordUserId: string, 
  */
 export async function boostsView(guildId: string, discordUserId: string, now: Date = new Date()) {
     await wakeForNewLines(guildId, discordUserId, now);
-    const [settings, lockedSets, timer] = await Promise.all([
+    const [rawSettings, lockedSets, timer, grounded] = await Promise.all([
         getUserSettings(guildId, discordUserId),
         lockedSetsFor(guildId, discordUserId),
         prisma.trainingTimer.findUnique({ where: { guildId_discordUserId: { guildId, discordUserId } } }),
+        groundedLeft(guildId, discordUserId),
     ]);
+    // Grounded: both After Dark sets count as off (as on a ping).
+    const settings = groundedSettings(rawSettings, grounded);
     // The night shift: After Dark lines count twice in the usual pool (as on a ping).
     const pool = nightWeighted(await trainerPool(guildId, discordUserId, rarePoolFor(settings.disabledSets, lockedSets, now)), now);
     // Listed as if Boosts were on, so paused ones still show.
@@ -201,7 +207,7 @@ export async function boostsView(guildId: string, discordUserId: string, now: Da
     for (const e of extras) lines.push(`**+${percent(e.chance)}** ${e.label ?? ''}${settings.boosts || e.content ? '' : ' (paused)'}`);
     for (const e of inactive) lines.push(`**+${percent(e.chance)}** ${e.label ?? ''} (inactive)`);
     // Owner, 2026-12-07: from 22:00 to 06:00 JST, After Dark lines come up twice as often (no extra chance overall).
-    if (isNightShift(now) && pool.some((t) => RARE_OPENERS.some((o) => o.set === NIGHT_SET && o.text === t))) {
+    if (isNightShift(now) && pool.some((t) => RARE_OPENERS.some((o) => AFTER_DARK_SETS.includes(o.set) && o.text === t))) {
         lines.push('-# Night shift: Tracen After Dark lines come up twice as often until 06:00 JST.');
     }
     if (!timer?.earlyStart && !nothing) {

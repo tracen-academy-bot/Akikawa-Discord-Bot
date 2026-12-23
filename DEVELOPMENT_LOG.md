@@ -6,6 +6,17 @@ Newest first. Each entry records what changed and, more importantly, why.
 
 
 
+## 2026-12-23: Tracen After Dark, part 2 (Set 5.2: Enforcers)
+
+Opens at 22:00 JST on 2026-12-23 (`AFTER_DARK_2_OPENS`, 13:00 UTC), with its notice (`2026-12-23-after-dark-2`). Lines are in `docs/special-sets/after-dark.md`, copied into code from there.
+
+- **Set 5.2, `after-dark-2`:** nine lines. Each catch has `after` on the Set 5.1 scene(s) it answers. Curfew at the Door needs all three runners (Oguri, Spe, Suzuka). The finale (Night Check Report) needs every other line of both sets. 3 AM Experiment has no catch.
+- **Set 5.1 gains Victory Club After Hours,** opening with 5.2. Trainers who finished 5.1 get it woken (resting) by `wakeForNewLines`, as with any new line.
+- **Cross-set closed lines are left out, not redirected** (`trainerPool`, `closedAcrossSets`). `redirectOpener` was built for the Mejiro Estate, inside one set. Across sets it would hand out 5.1 lines to a trainer who turned 5.1 off, and raise 5.1's odds (the finale alone would redirect for 19 lines). Same-set redirects (the finale to an unfound 5.2 catch) still work as before.
+- **Grounded** (`GROUNDED_OUTCOMES` on "...Get Off the Gate!"): `TimerUserSettings.groundedRuns` = 30 (migration `20261223090000_grounded_runs`). While above 0, both After Dark sets count as off (`groundedSettings`, in the scheduler and the Boosts view), and a +2% extra chance (`GROUNDED_CHANCE`) applies to the rest of the pool. It counts down one per ping; a repeat starts it over.
+- **Night shift covers both sets** (`AFTER_DARK_SETS`; `NIGHT_SET` kept for imports only).
+- Tests: old 5.1 checks updated (11 lines; the Victory Club opens later); new checks for 5.2's size, timing, gating (including no leak from a turned-off 5.1), grounded, the night shift and the notice. Run with the real clock and with the clock shifted past 22:00 JST: all pass.
+
 ## 2026-12-22 — Tent copy: no em dash
 
 - Owner: Air Groove's great-curse fortune had Fuku cut off with an em dash

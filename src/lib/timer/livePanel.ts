@@ -203,6 +203,16 @@ export const SCHEDULED_NOTICES: readonly { key: string; at: Date; text: string }
             'When the lights go out, the real school day begins.',
         ].join('\n'),
     },
+    {
+        // Owner, 2026-12-23: Tracen After Dark, part 2, with its set (AFTER_DARK_2_OPENS): 22:00 JST.
+        key: '2026-12-23-after-dark-2',
+        at: new Date('2026-12-23T13:00:00Z'),
+        text: [
+            "**Tracen After Dark: Part 2 is out!** The night patrol is on its rounds. In **Set 5.2: Enforcers**, the dorm leaders, the council and the Disciplinary Committee catch the rule-breakers of Set 5.1, one scene at a time: find a scene in 5.1, and its catch opens in 5.2. Catch them all, and someone might come looking for you...",
+            '',
+            "The Victory Club has a midnight meeting in Set 5.1 too. Between 22:00 and 06:00 JST, both sets turn up more.",
+        ].join('\n'),
+    },
 ];
 
 /** How long after its time a scheduled notice may still be set (the bot was down). */
