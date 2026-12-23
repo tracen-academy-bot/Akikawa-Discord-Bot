@@ -335,12 +335,12 @@ Set name idea: **Tracen After Dark: The Tireless**. One `{user}` per scene. Luna
     > Suzuka: I was heading out for my morning run anyway. ...It's fine. I'll carry you both back. One at a time. It's just one more lap.
 
 12. **Signatures** (the ending)
-    > *You wake up in your own bed. There's a note on your desk, in very neat handwriting.*
+    > *You wake up in your own bed. There's a note on your desk. The handwriting is trying very, very hard.*
     > "{user}-kun. Thank you for last night. Get some sleep: that is an order from the council. – Symboli Rudolf"
-    > *Below it are... squiggles. Lots of them. You slowly realise they're signatures, each one trying to outdo the last.*
-    > *Teio's is huge, with a little crown. Groove's is precise and elegant, with a tiny purple rose. Tachyon's looks like a chemical formula. Pokke's is crammed right next to it, bigger. Fenomeno used an official stamp. Hishiama's is one bold slash. Bamboo's is in brush, with "-ssu" at the end. Ines's is spelled out in masking tape. Suzuka's is small, in the corner.*
-    > *Fuji's is perfect. With a heart. And a smidge of lipstick.*
-    > *At the very bottom, in pencil: an oddly shaped star.*
-    > *...And a tiny paw print. Luna signed too.*
+    > *Below it are... squiggles. Lots of them. It takes you a while to realise they're signatures. It's as if everyone held the pen with a hoof.*
+    > *One might be Teio's: it hops off the edge of the page. Groove's was crossed out and redone four times, and got worse each time. Tachyon's is either a formula or a spill. Pokke's is on top of it, on purpose. Fenomeno's says "honkan" and nothing else. Hishiama's went through the paper. Bamboo's is one enormous "SSU". Ines's trails off where she fell asleep. Suzuka's is just a straight line, going left.*
+    > *And then there's Fuji's. It's perfect. With a heart. And a smidge of lipstick.*
+    > *At the very bottom: an oddly shaped star.*
+    > *...And a tiny paw print. Honestly, it's the second neatest one here.*
 
 Open points for the owner: the set name; whether 2 and 4, and 10 and 11, stay separate scenes (they read fine either way); Fuji's line in 8 leans on her real-life retirement (undefeated, injury), kept vague on purpose; Pokke's voice is from memory, not the reference notes (she isn't in them), so check it.
