@@ -13,7 +13,7 @@ import { prisma } from '../../db/prisma';
 import { refreshPanel } from './panel';
 import { awardMilestone, getTimerSettings, grantSecondLove, runWeeklyAwards, type WeeklyAward } from './rewards';
 import { weekResultsPost } from './boardImage';
-import { applyOutcome, chooseOpener, wakeForNewLines, completionNotice, endBoostsHitBy, tickGuarantee, grantBoost, trainerPool, isRareOpener, lockedSetsFor, outcomeState, recentCommons, recordRareOpener, rememberCommon, spendBoosts } from './rares';
+import { applyOutcome, chooseOpener, groundedLeft, groundedSettings, wakeForNewLines, completionNotice, endBoostsHitBy, tickGuarantee, grantBoost, trainerPool, isRareOpener, lockedSetsFor, outcomeState, recentCommons, recordRareOpener, rememberCommon, spendBoosts } from './rares';
 import { extraChances, fortuneBaseAdjust } from './boosts';
 import { tentUnlockNotice } from './fortune';
 import { nextForcedPing } from './forced';
@@ -178,7 +178,9 @@ async function processExpiredTimers(client: Client): Promise<void> {
                 // so the line posted is the one recorded.
                 // A set auto-off turned off wakes (resting) when it gains a line they have not found.
                 await wakeForNewLines(timer.guildId, timer.discordUserId).catch((e) => console.warn('Timer: waking sets failed:', e));
-                const settings = await getUserSettings(timer.guildId, timer.discordUserId);
+                // Grounded ("...Get Off the Gate!"): both After Dark sets count as off for these runs.
+                const grounded = await groundedLeft(timer.guildId, timer.discordUserId);
+                const settings = groundedSettings(await getUserSettings(timer.guildId, timer.discordUserId), grounded);
                 const lockedSets = await lockedSetsFor(timer.guildId, timer.discordUserId);
                 // Specials that wait on others (Special.after) stay out of the pool and the boosts until then.
                 // The night shift (22:00-06:00 JST): After Dark lines count twice in the usual pool.
@@ -234,6 +236,8 @@ async function processExpiredTimers(client: Client): Promise<void> {
                         ...(rainbowLeft > 0 ? { accent: rainbowAccent(rainbowLeft) } : {}),
                     });
                 const message = await channel.send({ ...payload(), allowedMentions: { users: [timer.discordUserId] } });
+                // A grounded run is used up (before this ping's outcome can start it over).
+                if (grounded > 0) await prisma.timerUserSettings.updateMany({ where: { guildId: timer.guildId, discordUserId: timer.discordUserId, groundedRuns: { gt: 0 } }, data: { groundedRuns: { decrement: 1 } } });
                 // A rainbow ping (a failed 3 AM Experiment) uses one of its runs.
                 if (rainbowLeft > 0) await prisma.timerUserSettings.updateMany({ where: { guildId: timer.guildId, discordUserId: timer.discordUserId, rainbowRuns: { gt: 0 } }, data: { rainbowRuns: { decrement: 1 } } });
                 await scheduleNotificationDeletion(timer.channelId, message.id, pingMinutes(settings));

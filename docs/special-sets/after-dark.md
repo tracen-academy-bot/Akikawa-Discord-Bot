@@ -102,37 +102,105 @@ not yet reviewed.
     > Maru: Evening, night owls~ Just saw y'all standing there. Going somewhere? Onee-san's out for a midnight drive, and Tacchan's all warmed up. ...Get in the car.
     > Stay Gold: ...Huh. Didn't expect to have an outing that easily. Oh well, a good journey has detours. Alright, let me just hop over the wall...
 
+11. **Victory Club After Hours**: Sakura Bakushin O, Sakura Chiyono O, Sakura Laurel, Sakura Chitose O (draft, owner-approved shape; added to Set 5.1 with the Set 5.2 launch, so full 5.1 sets reopen. Chiyono makes wagashi and keeps her "Chiyonote" of proverbs; Laurel loves French food, "Se-no, Victory!"; Chitose: "food is medicine", thin data; Bakushin, model class president, helps Bamboo with committee duties)
+    > Bakushin: {user}-san! Welcome to the Victory Club's top-secret midnight meeting! Agenda item one: sakura mochi! Which I ran an entire 1,450 meters to get! Practically a Mile! Bakushiiin!
+    > Chiyono: Shh, Bakushin-san! ...Ah, Trainer-san! I made the anko myself. Chiyonote, entry forty: "A good snack at midnight beats a good carrot at noon"!
+    > Laurel: Fufu, and I brought financiers from home. Se-no... Victory!
+    > Chitose: Food is medicine. Even at this hour... in moderation.
+    > Laurel: ...Fufu. Did anyone else hear footsteps?
+
 Dropped: Rulership's solo "the night is my board" (she is in Mahjong Mafia).
 
 ## Part 2: Enforcers
 
-11. **Fenomeno** (draft; night patrol, scared of ghosts)
-    > Night patrol, reporting in, {user}-Boss! Honkan has spotted a light in the lobby at this hour: your run has finished, de arimasu! Mission complete. ...That tree shadow over there is not a ghost. It is NOT a ghost.
+Night shift (owner, 2026-12-23): the 22:00-06:00 JST double rate covers Set 5.2 too.
 
-12. **Fuji Kiseki** (draft; at the door)
-    > Fufu, welcome back, pony-chan. A little late, aren't we? ...Oh, {user}, it's you. Then the run's done, and I'll let this one slide. Just this once. A small kiseki, for tonight.
+Gating (owner, 2026-12-23): each catch unlocks only once the trainer has found the Part 1 line(s) it answers; the finale only once everything else in both sets is found. 3 AM Experiment has no catch.
 
-13. **Air Groove** (draft; catches Kiseki drawing manga after lights-out, voice 91223, and nags Rulership on LANE, voice 91010)
-    > Groove: Kisama, {user}... your run's done. Fine. Now: Kiseki. Put the pen down. I can see the light under your blanket.
-    > Kiseki: B-but it's the climax chapter! The protagonist is about to–
-    > Groove: Bed. And Rulership. I sent you eleven LANE messages. Eleven.
-    > Rulership: ...Air Groove-san, it's ranked season...
-    > Groove: Eei! Both of you, lights out!
+11. **Officer Down (a Hole)**: Fenomeno, Shinko Windy, Twin Turbo, Royce and Royce, Biko Pegasus (name by owner; draft. Biko's dad is a police officer, from her voice lines; Fenomeno falls into the pit from "Windy-chan's Evil Plan"; she calls herself "honkan", ends with "de arimasu", patrols at night, and is scared of ghosts)
+    > Fenomeno: Night patrol, reporting in, {user}-Boss! Honkan has spotted a light in the lobby at this hour: your run has finished, de arimasu! Proceeding along the dorm gate– *WHUMP*
+    > Fenomeno: ...Boss. Honkan is in a hole. A very deep hole. ...It is not a ghost hole. It is NOT a ghost hole.
+    > Windy (from the bushes): にししっ！ Gabu!
+    > Turbo: Haha! Turbo dug that at full blast! ...Wait. Turbo didn't say that. Turbo was asleep the whole time!
+    > Royce: Fascinating. "Officer in a pit": excellent reaction data. Switching to Royce-chan's "innocent bystander" character... now.
+    > Biko: Officer! Hang on! My dad's a police officer, so Justice Biko never leaves one behind! ...It's really dark down there. Trainer, hold my hand.
 
-14. **Bamboo Memory & Sakura Bakushin O** (draft; Disciplinary Committee; patrol partners)
-    > Bamboo: Osu! {user}-san, Disciplinary Committee night round-ssu! A breach of discipline is a breach of racing!
-    > Bakushin: And the class president is on patrol too! Bakushiiin!
-    > Bamboo: Not so loud-ssu! Everyone's asleep-ssu!!
+12. **Curfew at the Door**: Fuji Kiseki, Special Week, Oguri Cap, Silence Suzuka (name by owner; draft; unlocks after Cafeteria Stash, Tired Tagalong and Late-Night Front View; catches Spe from "Tired Tagalong" and Oguri from "Cafeteria Stash", who both mention her; Spe slips into Hokkaido dialect when flustered)
+    > Fuji: Fufu, welcome back, pony-chans. A little late, aren't we, Spe-chan? ...And Oguri, is that a rice cooker under your arm?
+    > Spe: W-w-we were just... t-training! Y-yes! N-night training! R-right, {user}-san?! It's n-namara important for... for... s-stamina!
+    > Oguri: ...Mu. It was empty when I found it.
+    > Suzuka: ...Good evening, Fuji. Sorry, I did one more lap. Of the entire school.
+    > Fuji: Fufu. Then the rice cooker goes back to the cafeteria, and the three of you go to bed. I'll let the rest slide. Just this once. A small kiseki, for tonight.
+    > Oguri: ...Mu. But I'm still hungry...
 
-15. **Symboli Rudolf** (draft)
-    > Good evening, {user}-kun. Your run is done, and lights-out passed long ago. As council president, I must put my hoof down... and so I have. Hoof. Down. ...Fufufu. Off to bed.
+13. **The Queen's Checkmate**: Air Groove, Rulership, Vodka, Tanino Gimlet, Kiseki, the Mahjong Mafia (owner; the payoff to "Mahjong Mafia": Groove catches the stragglers, Kiseki's manga is a real Groove voice line, Rulership's "all of creation is a trash game" is her own; Sirius, Festa and Daiwa got away and answer "HEY!")
+    > Groove: Kisama, {user}. Out at this hour... the run, I suppose. Fine. Now. Rulership. Where do you think you're going with that box under your arm?
+    > Rulership: ...Air Groove-san. This is... a lunchbox.
+    > Groove: It is rattling.
+    > Vodka: R-run, Gimu-senpai!
+    > Gimlet: Hah! Let the night be intoxicated by our esc– *thud* ...A wall.
+    > Groove: Kiseki. I can see the light under your door. Just because I wasn't on time to catch the Mahjong Mafia–
+    > Mahjong Mafia (from down the hall): HEY!
+    > Groove: –doesn't mean you can fiddle with your pen. Bed, now. ...And you, Rulership. My room.
+    > Rulership: Fine. Checkmate, then. A queen's move I didn't read. ...Your room? Then at least let me bring the board. Best of three. ...No? Trainer, did you see this?! Yadaaaaaa~ All of creation is a trash game!!
 
-16. **Epiphaneia** (draft; woke the dorm walking the halls at night)
-    > {user}! The Voice of Fate says it's LIGHTS OUT! I'm walking the halls to make sure everyone's asleep! ...Wait, did I just wake them all up again? ...That's fate too!
+13b. **Garlic & Guru-nee** (name placeholder, mirrors Fangs & Footnotes): Air Groove, Duramente, Zenno Rob Roy (draft; Groove's accidental catch, answering "Fangs & Footnotes"; Duramente calls Groove "Guru-nee" and admires her)
+    > Groove: Evening, Zenno. I see we're closing; do you mind if I return– Duramente?! At this hour??
+    > Duramente: G-Guru-nee?! This is– it's Dracula. For research. On... the strongest.
+    > Rob Roy: She's checking it out properly! After hours, but properly!
+    > Groove: ...Hmph. Then read it in bed, under a proper lamp. Your eyes matter for racing too. {user} will tell you the same.
+    > Duramente: ......Yes, Guru-nee. ...You won't tell anyone?
+    > Groove: Kisama. Bed.
 
-17. **Finale: Hishi Amazon & Fuji Kiseki** (draft)
-    > Hishiama: Oi, {user}! Joint night check! Every bed counted... except yours, Tore-kou.
-    > Fuji: Fufu, and your run's finished too. Pony-chans, lights out. Good night.
+14. **Confiscated-ssu**: Bamboo Memory, with the Victory Club (draft; Bamboo catches "Victory Club After Hours")
+    > Bamboo: OSU! {user}-san, Disciplinary Committee night round-ssu! What's all this noise after lights-out-ssu?!
+    > Bakushin: Ah! Bamboo-san! As class president, I was... um... inspecting the kitchen! Thoroughly! With my mouth!
+    > Chiyono: Chiyonote, entry forty-one: "When the committee comes, hide the mochi"...!
+    > Laurel: Fufu... Bamboo-san, would you like a financier with that? Se-no... bribery?
+    > Bamboo: ...Is that sakura mochi-ssu? ...Confiscated-ssu. *munch* ...Okay, that's really good-ssu.
+
+15. **Luna's Wingman**: Symboli Rudolf, Tokai Teio, Mayano Top Gun, Haru Urara (name by owner; draft, owner's shape. Rudolf has joined "Flight Simulator" in her relaxed "Luna" mode, a fan interpretation, not official; her official motif is the moon. Teio calls her Kaichou; Maya talks like a pilot)
+    > Rudolf: Teio, Teio! Look, the carrot plane can do a barrel roll!
+    > Teio: Kaichou, you're doing the Luna face again... Not that I'm complaining.
+    > Maya: Luna-chan's on Maya's wing! Do you copy?
+    > Rudolf: I copy~! Fufu...
+    > Urara: Waaah! The carrot is flying!
+    > Rudolf: ...Ah. {user}-kun. Good evening. This is, of course... purely for council review.
+    > Teio: She's been here for an hour.
+    > Rudolf: ...Fufu. Then come in. Take a controller, Trainer-kun. Luna could use a wingman. One more round, and then everyone goes to sleep. ...Probably.
+
+16. **Jump Scare of Fate** (name placeholder): Epiphaneia, with Horror Movie Night (Daring Heart, Fusaichi Pandora, Kawakami Princess, Eishin Flash), Matikanefukukitaru (draft; Fuku's cameo by owner; Epiphaneia walks the halls at night and woke the dorm once; "fate" is her word)
+    > Epiphaneia: {user}! The Voice of Fate says it's LIGHTS OUT! *slams the door open*
+    > Everyone: AAAAAAAAHHH!!
+    > Pandora: I-I wasn't scared! I'm a genius! It's fine! It's... it's fine...
+    > Princess: I almost punched her! ...Wait, she *can* be punched. That's a relief.
+    > Heart: Be bold, be brave... b-but knock first!
+    > Flash: ...Statistically, that was the scariest part of the film.
+    > Epiphaneia: ...Wait. Did I just scare everyone? ...That's fate too! Now, BED!
+    > Fuku (poking her head in): Ooh, who mentioned fate? Mumu... my crystal ball says an early night will help everyone run well tomorrow! Namu, namu!
+
+16b. **...Get Off the Gate!**: Hishi Amazon, Stay Gold, Maruzensky (draft; the payoff to "...Get in the Car!": Stay Gold never made it over, and is stuck on the gate's spikes, a JoJo gag kept cartoonish. Her own phrase: "let's get caught quietly" (大人しく捕まろう). "Ste-chan" is Claude's guess at Maru's nickname for her)
+    > Hishiama: Oi oi oi... Stay Gold?! What're you doing up on the gate?!
+    > Stay Gold: ...Hanging around. Ma, a good journey has detours. This one's just... pointier.
+    > Maru (from the car, engine running): Ste-chan~? Onee-san's still idling here! Are you still coming, or? Tacchan's getting impatient~
+    > Hishiama: Hold still, I'm getting the ladder! ...And you, {user}! You were about to get in that car, weren't you?!
+    > Stay Gold: Mm. Let's get caught quietly.
+    > -# Hishi Amazon was mad. *Very* mad. Not necessarily at you, but still. Somehow Stego and Maru-chan still went on their trip that night (Maruzensky really knows her way around, with her *maturity* and all), but now you're all grounded. Well, the school bell is still pretty fun. Maybe Curren can drag you around. Maybe. She's pretty mad you can't have parfait dates though... who taught her that?!
+    > -# Tracen After Dark is off for you for the next 30 runs, but you gain a 2% chance of a special for those runs.
+
+    Effect (owner): grounded. For 30 runs, After Dark lines are out of the trainer's pool (night shift included), and +2% special chance from everything else they have on. A repeat resets it to 30 (no stacking). Covers both After Dark sets, 5.1 and 5.2 (owner, 2026-12-23).
+
+17. **Night Check Report** (name placeholder): the finale, unlocked only once every other line of Sets 5.1 and 5.2 is found; Luna's tug is its footnote. All seven enforcers, Hishi Amazon, Fenomeno, Fuji Kiseki, Bamboo Memory, Air Groove, Symboli Rudolf, Epiphaneia (draft, owner's ask: "all of them"; each report calls back to that enforcer's own line)
+    > Hishiama: Alright, night check! Report in. Who caught what?
+    > Fenomeno: Honkan reports... one pit, one villain, one hero, de arimasu. Honkan is still a little muddy.
+    > Fuji: Two late pony-chans and one rice cooker, returned. Fufu.
+    > Bamboo: One Victory Club meeting-ssu! Mochi confiscated-ssu! ...The evidence was eaten-ssu.
+    > Groove: The Mahjong Mafia. Partially. And one manga artist. ...Kaichou, where were *you*?
+    > Rudolf: Reviewing... aviation. For the council. Thoroughly.
+    > Epiphaneia: And I woke up the whole east wing! Fate!
+    > Hishiama: ...Plus one on the gate. Yes, *on*. So everyone's accounted for– wait. Oi, {user}. You've been out all night too, haven't you? Get to bed, now. You still have us to look after, remember?
+    > Fuji: Fufu. Indeed. Good night, Trainer. Lights out, everyone.
+    > -# As you are about to head to bed, you feel a tug from... a paw?! "Hey... you free to talk to Kaichou?" (To be continued.)
 
 ## Open questions
 

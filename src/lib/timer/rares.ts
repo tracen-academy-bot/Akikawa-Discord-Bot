@@ -2,7 +2,7 @@ import { ActionRowBuilder, ButtonBuilder, ButtonStyle, EmbedBuilder, StringSelec
 import { getUserSettings } from './userSettings';
 import { FORTUNE_LINES, TENT_INTRO, TENT_PAIR, fortuneLineById, tentIsOpen } from './fortuneLines';
 import { prisma } from '../../db/prisma';
-import { COMMON_NO_REPEAT, PING_OPENERS, RARE_OPENERS, claimOpener, countsAsSet, setNumber, closedSpecials, redirectOpener, unlockedGuests, RARE_PING_OPENERS, RARE_OPENER_CHANCE, effectiveChance, isOpenAt, PAUSED_SETS, SPECIAL_LOCKS, SPECIAL_SETS, boostOf, fillOpener, pickOpener, specialById, specialByText, specialIdOf, specialMediaPath, type OutcomeBoost, type RolledOutcome } from './openers';
+import { AFTER_DARK_SETS, COMMON_NO_REPEAT, PING_OPENERS, RARE_OPENERS, claimOpener, countsAsSet, setNumber, closedSpecials, redirectOpener, unlockedGuests, RARE_PING_OPENERS, RARE_OPENER_CHANCE, effectiveChance, isOpenAt, PAUSED_SETS, SPECIAL_LOCKS, SPECIAL_SETS, boostOf, fillOpener, pickOpener, specialById, specialByText, specialIdOf, specialMediaPath, type OutcomeBoost, type RolledOutcome } from './openers';
 
 /**
  * Rare timer-ping openers: which have come up, how often, and who found each
@@ -534,8 +534,15 @@ export async function trainerPool(guildId: string, discordUserId: string, pool: 
         const o = RARE_OPENERS.find((x) => x.text === t);
         return o?.guest === true && (o.after ?? []).some((id) => !found.has(id));
     };
+    // A closed special waiting on a line in another set (Set 5.2's catches on
+    // Set 5.1, owner, 2026-12-23) is left out too: redirecting would hand out
+    // lines from a set the trainer may have turned off, and skew its odds.
+    const closedAcrossSets = (t: string) => {
+        const o = RARE_OPENERS.find((x) => x.text === t);
+        return (o?.after ?? []).some((id) => !found.has(id) && specialById(id)?.set !== o?.set);
+    };
     return pool
-        .filter((t) => !lockedGuest(t))
+        .filter((t) => !lockedGuest(t) && !closedAcrossSets(t))
         .map((t) => redirectOpener(t, found))
         .filter((t) => !held(t))
         .map((t) => claimOpener(t, found))
@@ -761,6 +768,14 @@ export async function applyOutcome(
     let guaranteedInRuns: number | null = fulfilled ? null : state.guaranteedInRuns;
     let losingStreak = state.losingStreak;
     if (rolled?.boost) await grantOutcomeBoost(guildId, discordUserId, rolled.boost);
+    // Grounded ("...Get Off the Gate!") starts over; it does not stack.
+    if (rolled?.grounded) {
+        await prisma.timerUserSettings.upsert({
+            where: { guildId_discordUserId: { guildId, discordUserId } },
+            create: { guildId, discordUserId, groundedRuns: rolled.grounded },
+            update: { groundedRuns: rolled.grounded },
+        });
+    }
     // A rainbow (a failed 3 AM Experiment) starts over; it does not stack.
     if (rolled?.rainbow) {
         await prisma.timerUserSettings.upsert({
@@ -1027,4 +1042,16 @@ export async function specialsBoard(guildId: string, limit = 15, now: Date = new
         totalPings: hits.length,
         trainers: rows.length,
     };
+}
+
+/** Grounded runs a trainer has left ("...Get Off the Gate!"), or 0. */
+export async function groundedLeft(guildId: string, discordUserId: string): Promise<number> {
+    const row = await prisma.timerUserSettings.findUnique({ where: { guildId_discordUserId: { guildId, discordUserId } }, select: { groundedRuns: true } });
+    return row?.groundedRuns ?? 0;
+}
+
+/** A trainer's settings while grounded: both After Dark sets count as off (owner, 2026-12-23). */
+export function groundedSettings<T extends { disabledSets: string[] }>(settings: T, grounded: number): T {
+    if (grounded <= 0) return settings;
+    return { ...settings, disabledSets: [...new Set([...settings.disabledSets, ...AFTER_DARK_SETS])] };
 }

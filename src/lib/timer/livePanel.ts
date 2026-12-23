@@ -203,6 +203,16 @@ export const SCHEDULED_NOTICES: readonly { key: string; at: Date; text: string }
             'When the lights go out, the real school day begins.',
         ].join('\n'),
     },
+    {
+        // Owner, 2026-12-23: Tracen After Dark, part 2, with its set (AFTER_DARK_2_OPENS): 22:00 JST.
+        key: '2026-12-23-after-dark-2',
+        at: new Date('2026-12-23T13:00:00Z'),
+        text: [
+            "With *imbeciles* (I didn't say that!) comes enforcers. In **Set 5.2: Enforcers**, the dorm leaders, the council and the Disciplinary Committee catch the rule-breakers, one at a time. Catch them all, and someone might come looking for you...",
+            '',
+            "Yes, someone was still impaled on the gate as we speak. What do you mean we're out of JoJo references?!",
+        ].join('\n'),
+    },
 ];
 
 /** How long after its time a scheduled notice may still be set (the bot was down). */

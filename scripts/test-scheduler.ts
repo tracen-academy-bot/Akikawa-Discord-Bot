@@ -227,7 +227,7 @@ async function main() {
     check('fill: every {user} and {set_name}', [openers.fillOpener(loves.text, 'u9').includes('{'), openers.fillOpener(loves.text, 'u9').split('<@u9>').length - 1, openers.fillOpener(loves.text, 'u9').includes('in #OnlineSensations.')], [false, 2, true]);
     check('locks: each gated set is locked until its special (Curren Chan, the Mejiro Family line)', await rares.lockedSetsFor(XG, 'u1'), ['online-sensations', 'mejiro-estate']);
     // Set 1 and Set 1.2 (Fukukitaru, from TENT_OPENS) are the ungated sets.
-    check('locks: a locked set is out of the pool', openers.rarePoolFor([], ['online-sensations', 'mejiro-estate']).length, RARE_OPENERS.filter((o) => (o.set === 'set1' || o.set === 'set1-2' || o.set === 'after-dark') && !o.extra && openers.isOpenAt(o)).length);
+    check('locks: a locked set is out of the pool', openers.rarePoolFor([], ['online-sensations', 'mejiro-estate']).length, RARE_OPENERS.filter((o) => (o.set === 'set1' || o.set === 'set1-2' || o.set === 'after-dark' || o.set === 'after-dark-2') && !o.extra && openers.isOpenAt(o)).length);
     await rares.recordRareOpener(XG, 'u1', curren.text);
     check('locks: open once Curren Chan is found (only that set)', [await rares.lockedSetsFor(XG, 'u1'), await rares.lockedSetsFor(XG, 'u2')], [['mejiro-estate'], ['online-sensations', 'mejiro-estate']]);
     const collabs = openers.boostPool('online-sensations', 'collab');
@@ -824,7 +824,7 @@ async function main() {
     check('auto-off: the pool leaves resting lines out', await rares.trainerPool(AG, AU, mejiroAll), [ramonu.text]);
     // The usual pool hunts guests too (owner, 2026-11-19): a resting Estate with the other sets off is Ramonu plus unfound guests; a found guest rests.
     {
-        const usual = () => rares.trainerPool(AG, AU, openers.rarePoolFor(['set1', 'set1-2', 'online-sensations', 'after-dark']));
+        const usual = () => rares.trainerPool(AG, AU, openers.rarePoolFor(['set1', 'set1-2', 'online-sensations', 'after-dark', 'after-dark-2']));
         const guestTexts5 = RARE_OPENERS.filter((o) => o.guest).map((o) => o.text);
         check('usual pool: Ramonu and every unlocked unfound guest', (await usual()).sort(), [ramonu.text, ...guestTexts5].sort());
         await rares.recordRareOpener(AG, AU, openers.specialById('guest.teio')!.text);
@@ -858,8 +858,8 @@ async function main() {
     // Tracen After Dark, part 1 (owner, 2026-12-07): Set 5.1, the experiment's outcomes, the rainbow, the night shift.
     {
         const ad = openers.SPECIAL_SETS.find((x) => x.id === 'after-dark')!;
-        check('after dark: opens at 22:00 JST on 2026-12-07 with its notice; no free set before', [ad.openers.every((o) => o.opensAt === openers.AFTER_DARK_OPENS), openers.AFTER_DARK_OPENS.toISOString(), openers.countsAsSet(ad, new Date('2026-12-07T12:59:00Z')), openers.countsAsSet(ad, new Date('2026-12-07T13:00:00Z'))], [true, '2026-12-07T13:00:00.000Z', false, true]);
-        check('after dark: Set 5.1, ten lines, one {user} each, no em dashes', [openers.setNumber(ad), ad.name, ad.openers.length, ad.openers.every((o) => o.text.split('{user}').length - 1 === 1), ad.openers.some((o) => o.text.includes('\u2014'))], ['5.1', 'Tracen After Dark: Rule-breakers', 10, true, false]);
+        check('after dark: opens at 22:00 JST on 2026-12-07 with its notice; no free set before', [ad.openers.filter((o) => o.id !== 'after-dark.victoryclub').every((o) => o.opensAt === openers.AFTER_DARK_OPENS), openers.AFTER_DARK_OPENS.toISOString(), openers.countsAsSet(ad, new Date('2026-12-07T12:59:00Z')), openers.countsAsSet(ad, new Date('2026-12-07T13:00:00Z'))], [true, '2026-12-07T13:00:00.000Z', false, true]);
+        check('after dark: Set 5.1, eleven lines (the Victory Club from 2026-12-23), one {user} each, no em dashes', [openers.setNumber(ad), ad.name, ad.openers.length, ad.openers.every((o) => o.text.split('{user}').length - 1 === 1), ad.openers.some((o) => o.text.includes('\u2014'))], ['5.1', 'Tracen After Dark: Rule-breakers', 11, true, false]);
         const car = openers.specialById('after-dark.getinthecar')!;
         const fsMod = await import('fs');
         check('after dark: the car clip is there and credited', [fsMod.existsSync(openers.specialMediaPath(car.text) ?? ''), car.credit], [true, 'Video: <https://x.com/TheSafeAnnaAnon/status/2053956931832926545>']);
@@ -873,6 +873,44 @@ async function main() {
         await prisma.timerUserSettings.deleteMany({ where: { guildId: RG2 } });
         const pb = await import('../src/lib/timer/pingBox');
         check('rainbow: six colours in order, cycling over 15 pings', [pb.rainbowAccent(15), pb.rainbowAccent(14), pb.rainbowAccent(10), pb.rainbowAccent(9), pb.rainbowAccent(1)], [pb.RAINBOW[0], pb.RAINBOW[1], pb.RAINBOW[5], pb.RAINBOW[0], pb.RAINBOW[2]]);
+        // Tracen After Dark, part 2 (owner, 2026-12-23): Set 5.2, its catches, grounded, the night shift on both.
+        {
+            const ad2 = openers.SPECIAL_SETS.find((x) => x.id === 'after-dark-2')!;
+            const OPEN2 = openers.AFTER_DARK_2_OPENS;
+            const at2 = new Date(OPEN2.getTime() + 60_000);
+            check('after dark 2: Set 5.2, nine lines at 22:00 JST on 2026-12-23, one {user} each, no em dashes; no free set before', [openers.setNumber(ad2), ad2.name, ad2.openers.length, OPEN2.toISOString(), ad2.openers.every((o) => o.opensAt === OPEN2), ad2.openers.every((o) => o.text.split('{user}').length - 1 === 1), ad2.openers.some((o) => o.text.includes('\u2014')), openers.countsAsSet(ad2, new Date(OPEN2.getTime() - 60_000)), openers.countsAsSet(ad2, at2)], ['5.2', 'Tracen After Dark: Enforcers', 9, '2026-12-23T13:00:00.000Z', true, true, false, false, true]);
+            check('after dark 2: the Victory Club opens in Set 5.1 with it', [openers.specialById('after-dark.victoryclub')?.set, openers.specialById('after-dark.victoryclub')?.opensAt === OPEN2], ['after-dark', true]);
+            const finale = openers.specialById('after-dark-2.finale')!;
+            const everyOther = [...ad.openers, ...ad2.openers].filter((o) => o.id !== finale.id).map((o) => o.id).sort();
+            check('after dark 2: the finale waits on every other line of both sets; Curfew at the Door on all three runners', [[...(finale.after ?? [])].sort(), openers.specialById('after-dark-2.door')?.after], [everyOther, ['after-dark.cafeteria', 'after-dark.tagalong', 'after-dark.frontview']]);
+            const G2 = `test-ad2-${Date.now()}`;
+            const pool5 = () => rares.trainerPool(G2, 'n1', openers.rarePoolFor(['set1', 'set1-2', 'online-sensations', 'mejiro-estate'], [], at2));
+            const catches = (p: string[]) => ad2.openers.filter((o) => p.includes(o.text)).map((o) => o.id);
+            check('after dark 2: nothing found: no catch is open, and no catch redirects to its scene', [catches(await pool5()), (await pool5()).length], [[], ad.openers.length]);
+            await rares.recordRareOpener(G2, 'n1', openers.specialById('after-dark.evilplan')!.text);
+            await rares.recordRareOpener(G2, 'n1', openers.specialById('after-dark.cafeteria')!.text);
+            check('after dark 2: a catch opens once its scene is found; the door needs all three', catches(await pool5()), ['after-dark-2.hole']);
+            const only52 = () => rares.trainerPool(G2, 'n1', openers.rarePoolFor(['set1', 'set1-2', 'online-sensations', 'mejiro-estate', 'after-dark'], [], at2));
+            check('after dark 2: with Set 5.1 off, no 5.1 line leaks in through a closed catch', await only52(), [openers.specialById('after-dark-2.hole')!.text]);
+            for (const o of ad.openers) await rares.recordRareOpener(G2, 'n1', o.text);
+            for (const o of ad2.openers.filter((x) => x.id !== finale.id && x.id !== 'after-dark-2.gate')) await rares.recordRareOpener(G2, 'n1', o.text);
+            check('after dark 2: the finale stays closed until the last other line', (await only52()).includes(finale.text), false);
+            await rares.recordRareOpener(G2, 'n1', openers.specialById('after-dark-2.gate')!.text);
+            check('after dark 2: ...and opens with it', (await only52()).includes(finale.text), true);
+            await prisma.rareOpenerHit.deleteMany({ where: { guildId: G2 } });
+            const gate = openers.specialById('after-dark-2.gate')!;
+            const rolledGate = openers.rollOutcome(gate, 0.5)!;
+            check('grounded: the gate grounds you for 30 runs (+2%)', [rolledGate.grounded, openers.GROUNDED_CHANCE], [30, 0.02]);
+            await rares.applyOutcome(G2, 'g1', gate.text, rolledGate);
+            check('grounded: 30 runs saved; both After Dark sets count as off', [await rares.groundedLeft(G2, 'g1'), rares.groundedSettings({ disabledSets: ['set1'] }, 30).disabledSets, rares.groundedSettings({ disabledSets: ['set1'] }, 0).disabledSets], [30, ['set1', 'after-dark', 'after-dark-2'], ['set1']]);
+            await prisma.timerUserSettings.deleteMany({ where: { guildId: G2 } });
+            const night = new Date('2026-12-23T14:00:00Z');
+            const hole = openers.specialById('after-dark-2.hole')!.text;
+            check('night shift: covers Set 5.2 too', [openers.nightWeighted([hole], night).length, openers.nightWeighted([hole], new Date('2026-12-23T03:00:00Z')).length], [2, 1]);
+            const lp = await import('../src/lib/timer/livePanel');
+            const n2 = lp.SCHEDULED_NOTICES.find((n) => n.key === '2026-12-23-after-dark-2');
+            check('after dark 2: its notice is at 22:00 JST, no em dashes', [n2?.at.toISOString(), n2?.text.includes('\u2014')], ['2026-12-23T13:00:00.000Z', false]);
+        }
         check('rainbow: the box takes the colour; plain pings stay orange', [(pb.pingBox({ text: 'x', accent: 0x123456 }).components[0]!.toJSON() as { accent_color?: number }).accent_color, (pb.pingBox({ text: 'x' }).components[0]!.toJSON() as { accent_color?: number }).accent_color], [0x123456, 0xf2a87a]);
         // 22:00 JST = 13:00 UTC; 06:00 JST = 21:00 UTC.
         const at = (h: number, m = 0) => new Date(Date.UTC(2026, 11, 7, h, m));
@@ -1157,7 +1195,7 @@ async function main() {
         const inDoc = (t: string) => t.split('\n').every((l) => doc.includes(l));
         check('lines: verbatim from the doc', [all13.filter((l) => l.id !== 'great-curse.groove').every((l) => inDoc(l.text)), T.every((t) => doc.includes(`### ${t.heading}`) && doc.includes(t.effect)), inDoc(fortune.TENT_INTRO), doc.includes(fortune.TENT_UNLOCK_LINE), doc.includes(fuku.text)], [true, true, true, true, true]);
         check('lines: Air Groove\'s, the owner\'s final copy', fortune.fortuneTier('great-curse')!.lines[1]!.text, [
-            'Fuku: "D-daikyou... {user}-san, it\'s a GREAT curse, and the black cat is back, and—"',
+            'Fuku: "D-daikyou... {user}-san, it\'s a GREAT curse, and the black cat is back, and–"',
             'Groove: "Mattaku. What is this racket outside the student council room? ...Fukukitaru. It is a cat. Not the end of the world."',
             'Groove: "...Still. Kisama, take this. A Shigaraki tanuki. Fukukitaru insisted it would bring luck, and I am in no mood to argue with a crystal ball. Just in case."',
             'Fuku: "Air Groove-san... you kept it all this time?!"',
