@@ -103,7 +103,7 @@ not yet reviewed.
     > Stay Gold: ...Huh. Didn't expect to have an outing that easily. Oh well, a good journey has detours. Alright, let me just hop over the wall...
 
 11. **Victory Club After Hours**: Sakura Bakushin O, Sakura Chiyono O, Sakura Laurel, Sakura Chitose O (draft, owner-approved shape; added to Set 5.1 with the Set 5.2 launch, so full 5.1 sets reopen. Chiyono makes wagashi and keeps her "Chiyonote" of proverbs; Laurel loves French food, "Se-no, Victory!"; Chitose: "food is medicine", thin data; Bakushin, model class president, helps Bamboo with committee duties)
-    > Bakushin: {user}-san! Welcome to the Victory Club's top-secret midnight meeting! Agenda item one: sakura mochi! Bakushiiin!
+    > Bakushin: {user}-san! Welcome to the Victory Club's top-secret midnight meeting! Agenda item one: sakura mochi! Which I ran an entire 1,200 meters to get! Bakushiiin!
     > Chiyono: Shh, Bakushin-san! ...Ah, Trainer-san! I made the anko myself. Chiyonote, entry forty: "A good snack at midnight beats a good carrot at noon"!
     > Laurel: Fufu, and I brought financiers from home. Se-no... Victory!
     > Chitose: Food is medicine. Even at this hour... in moderation.
