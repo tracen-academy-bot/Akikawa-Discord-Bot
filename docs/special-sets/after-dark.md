@@ -159,7 +159,7 @@ Gating (owner, 2026-12-23): each catch unlocks only once the trainer has found t
     > Laurel: Fufu... Bamboo-san, would you like a financier with that? Se-no... bribery?
     > Bamboo: ...Is that sakura mochi-ssu? ...Confiscated-ssu. *munch* ...Okay, that's really good-ssu.
 
-15. **Luna's Wingman**: Symboli Rudolf, Tokai Teio, Mayano Top Gun, Haru Urara (name by owner; draft, owner's shape. Rudolf has joined "Flight Simulator" in her relaxed "Luna" mode, a fan interpretation, not official; her official motif is the moon. Teio calls her Kaichou; Maya talks like a pilot)
+15. **Luna's Wingman**: Symboli Rudolf, Tokai Teio, Mayano Top Gun, Haru Urara (name by owner; draft, owner's shape. Rudolf has joined "Flight Simulator" in her relaxed "Luna" mode. (Correction, 2026-12-23: "Luna-chan" is official, from a support card event; see Part 3's research notes.) Teio calls her Kaichou; Maya talks like a pilot)
     > Rudolf: Teio, Teio! Look, the carrot plane can do a barrel roll!
     > Teio: Kaichou, you're doing the Luna face again... Not that I'm complaining.
     > Maya: Luna-chan's on Maya's wing! Do you copy?
@@ -235,112 +235,133 @@ Gating (owner, 2026-12-23): each catch unlocks only once the trainer has found t
 
 **Cut:** Laurel, Kiseki, Ardan, Doto (Pokke kept inside 7).
 
-## Part 3 (Set 5.3): first full draft (Claude, 2026-12-23, for the owner to read)
+## Part 3 (Set 5.3): second draft, researched (Claude, 2026-12-23, for the owner to read)
 
-Set name idea: **Tracen After Dark: The Tireless**. One `{user}` per scene. Luna is the plush Rudolf talks through (the paw from 5.2's footnote).
+Set name idea: **Tracen After Dark: The Tireless**. One `{user}` per scene. Rewritten after a research pass (four researchers; sources and what changed are listed after the scenes).
 
-1. **Luna**
-    > *The student council room. One desk lamp, a stack of papers, and a small plush horse with a crescent moon on her forehead.*
-    > Luna: You came! Kaichou said you wouldn't. Kaichou says a lot of things.
-    > Rudolf: ...Good evening, {user}-kun. Forgive her. She's... less formal than I am.
-    > Luna: Kaichou's been reading the same page for an hour. Everyone says "Kaichou" and stands up straight. Nobody just sits with her.
-    > Rudolf: Luna. ...That's enough. These are only papers. A paper-thin excuse, I admit.
-    > Luna: See? She's lonely. She makes puns when she's lonely.
-    > Rudolf: ...Sit, Trainer-kun. Please. Just for a while.
+1. **Luna-chan**
+    > *The student council room. One desk lamp, a stack of papers, and Symboli Rudolf, holding a small plush of herself. The plush waves.*
+    > Luna: Good evening! I'm Luna-chan! I'm Rudolf's friend. She insists I'm not her, by the way.
+    > Rudolf: ...She is not me. Good evening, {user}-kun.
+    > Luna: Rudolf's been on the same page for an hour. The harder she tries to sleep, the wider awake she gets. So she does paperwork. Alone. Again.
+    > Rudolf: The students still keep their guard up around me. I'd like them to come closer. I even considered learning magic tricks, like Fuji Kiseki.
+    > Luna: So she got me instead. I'm much cheaper than a magic kit.
+    > Rudolf: ...I was only mooning over these papers, Luna.
+    > Luna: See? She makes puns when she's lonely. ...That one was bad, Rudolf.
+    > Rudolf: ...Fufu. Sit, Trainer-kun. Just for a while.
 
 2. **Not Kaichou**
-    > Luna: Hey, Trainer. Teio's not in her room.
-    > Rudolf: How would you possibly–
-    > Luna: Luna knows things. She's out by the track again. Stepping.
-    > Rudolf: ...If I go, she'll see Kaichou. She'll stand up straight, say she's fine, and smile for me. She always does.
+    > Luna: Hey, Trainer. Teio isn't in her room.
+    > Rudolf: And how would you know that?
+    > Luna: I'm Luna-chan. I know things. She's out by the track. Tan, tan, ta-tan.
+    > Rudolf: ...If I go, she'll see Kaichou. She'll grin, say "yoyuu, yoyuu!", and show me the invincible Teio-sama. She always shows me that one.
     > Luna: Then don't send Kaichou. Send {user}. ...And after that, Rudolf can go. Just Rudolf.
-    > Rudolf: ...Fufu. When did you get so wise?
-    > Luna: I learned it from you. When you're not being Kaichou.
+    > Rudolf: ...When did you become so wise?
+    > Luna: I'm you when nobody's watching. ...I mean. I'm Luna-chan!
 
 3. **Teio Step**
-    > Teio: ...Oh. {user}. You caught me. ...No, I'm not running. Just stepping. One, two, hop. Teio Step. See? Still works.
-    > Teio: Maya was flying all night again. Take off, barrel roll, "Luna's on Maya's wing"... She looks so happy when she does that. I used to feel like that every time I ran. Like I could just... go up.
-    > Teio: Now I do the step, and the step's fine, and my legs are fine, and everyone says Teio-sama's fine. ...So why does it feel like nothing?
-    > Teio: Don't tell Kaichou. She'd worry, and then she'd make a pun about it, and then I'd have to laugh. ...Just stay a bit, okay? One more step. Then I'll sleep. Probably.
+    > Teio: ...Oh. {user}. Caught me. I wasn't done moving for the day, so I'm just wandering. Tan, tan, ta-tan. Teio Step. See? Still works.
+    > Teio: I won, you know. Yoyuu. Everyone cheered, and I did the step, and it was great. Then I got back to the room, and it was just... quiet.
+    > Teio: Mayano was flying again tonight. Take off, barrel roll, "I copy!" She looks so happy up there. I used to feel like that every time I ran. Like I could just... go up.
+    > Teio: Now the step's fine, and my legs are fine, and everyone says Teio-sama's invincible. ...So why does it feel like nothing?
+    > Teio: ...Keep it a secret from Kaichou, okay? She'd worry, then she'd make a pun, then I'd have to laugh. Just stay a bit. One more step. Then I'll sleep. Probably.
 
 4. **Just Rudolf**
-    > Teio: Kai– Kaichou! I was just, um–
-    > Rudolf: Sit down, Teio. ...Tonight, it's just Rudolf.
-    > Teio: ...Just Rudolf?
-    > Rudolf: Just Rudolf. Who also can't sleep, and also does silly things alone at night when nobody's looking. Luna can confirm.
-    > Teio: ...Pfft. You talk to a plush?
-    > Rudolf: She talks to me. ...Teio. It's alright if it feels empty for a while. Empty isn't the end. It's the space before the next thing.
-    > Teio: ...Then I'll keep stepping until it fills up again. With you watching. Not Kaichou. You.
-    > Rudolf: Deal. Now, bed. Both of us. {user}-kun... thank you. Luna says thank you too.
+    > Teio: K-Kaichou?! I was just, um– yoyuu! Totally yoyuu!
+    > Rudolf: Wait, Teio. ...Sit. Tonight it isn't Kaichou. Just Rudolf.
+    > Teio: Ru... Rudo... nope. Can't. ...Kaichou. But a different Kaichou. That okay?
+    > Rudolf: Fufu. That will do. ...I can't sleep either, you know. I lie awake inventing jokes. And I talk to a plush.
+    > Teio: You WHAT?
+    > Rudolf: She talks to me. ...Teio. It's alright if it feels empty for a while. Empty isn't the end. It's room for the next thing.
+    > Teio: ...Then I'll keep stepping till it fills up. And you watch. Not the president. You.
+    > Rudolf: Then it's a promise. Let me keep watching your future. ...Now, bed. Both of us. {user}-kun... thank you. Luna-chan says so too.
 
-5. **Purple Roses at Night**
+5. **No Audience**
     > Groove: Kisama. ...{user}. I saw Kaichou and Teio walk back together. ...Good.
-    > Groove: Don't look at me like that. I'm watering the roses. Purple ones. They bloom at night, when nobody watches.
-    > Groove: ...Kaichou smiled. A real one. I've stood beside her for years and I couldn't give her that. I keep the schedule, the rules, the discipline. I'm the staff she leans on. ...But who do I lean on? Mattaku. Forget I said–
-    > *You put a hand on her shoulder. Shh.*
-    > Groove: ...Eei. Don't "shh" me. ...Just for a moment, then.
-    > Groove: ...I'm going to bed. And you will tell no one about the roses. ...Thank you.
+    > Groove: Don't stare. I'm tending the flowerbed. Purple roses. They don't need an audience to bloom. ...Listen. Bell crickets.
+    > Groove: Kaichou smiled tonight. A real one. I've stood beside her for years, and I still don't understand her puns until the next day. I keep the schedule, the rules, the discipline. I'm her support. ...So who supports the support? Mattaku. Forget I said–
+    > *You put a hand on her shoulder. Shh. Bed.*
+    > Groove: ...Eei. That is MY line. I'm the one who sends you to bed, tawake.
+    > Groove: ...Just for a moment, then. ...And you will tell no one about the roses. ...Thank you.
 
 6. **3 AM, Again**
-    > *A crash from the east wing. Then shouting.*
-    > Pokke (from the east wing): TACHYOOON! Get out here and race me!
-    > Tachyon (from the east wing): Ahahaha! At three in the morning?!
-    > Groove: ...Of course. Of course it's those two. Kisama... {user}. I'm in my pajamas. You go. And if anything is glowing, don't touch– ...Ah. You already are. Never mind.
+    > *A crash from the lab wing. Then shouting.*
+    > Pokke (from the lab wing): TACHYOOON! Race me! Don't you dare win and run!
+    > Tachyon (from the lab wing): Fuun, a challenge at this hour? Do come in, Pokke-kun!
+    > Groove: ...Of course. Those two. Kisama... {user}. I am in my pajamas, so you go. And do not drink anything she hands you. ...You're going to drink it. Tawake.
 
-7. **Rematch Hypothesis**
-    > Pokke: Trainer! Tell her! She beat me, and then she just stopped! You can't just win and leave! I never got my rematch!
-    > Tachyon: Ah, {user}-kun! Still glowing beautifully, I see. ...As you can hear, I have a visitor.
-    > Tachyon: My legs, Pocket-kun. You know about my legs. A body has limits. I simply chose to study mine from the outside.
-    > Pokke: I don't care! I'll wait! However long it takes! Fix your stupid legs and race me, or I'll come shout at your window every night!
+7. **Afterglow**
+    > Tachyon: Ah, {user}-kun, perfect timing. Hold this. No, drink it. ...Kuku. If your body glows, it's proof it's working.
+    > Pokke: Partner, tell her! She said she'd take my challenge! Then she wins the Satsuki Sho and just stops?! I ain't lettin' her win and run!
+    > Tachyon: That matter was settled at the Satsuki Sho. Tell me, Pokke-kun. What did you think, when you saw my run?
+    > Pokke: ...That I'm gonna beat it.
+    > Tachyon: Fuun. I merely moved to Plan B. I'll observe the limit through others. Through you.
+    > Pokke: Then observe this. I ain't waitin' around. I'm goin' on ahead. So catch up, or I'm at your window every night!
     > Tachyon: ...Every night?
     > Pokke: EVERY night!
-    > Tachyon: ...Ahaha. Ahahahaha! Do you hear that, Trainer-kun? She'll wait. Someone wants to beat me so badly she'd wait forever. How wonderfully irrational. How... warm.
-    > Tachyon: Very well, Pocket-kun. A new experiment. Hypothesis: these legs can run one more race. Against you.
-    > Pokke: ...Heh. Now you're talking.
-    > Tachyon: Trainer-kun, you're the control group. ...Don't stop glowing.
+    > Tachyon: Kuku... aaahahaha! Fascinating! She won't even let me stop in peace! ...Someone else's view of the summit is– ...No. Never mind.
+    > Tachyon: ...Plan A is not yet discarded. That is all I'll say.
+    > Pokke: Heh. Wash your neck and wait, Tachyon.
+    > Tachyon: Trainer-kun, don't stop glowing. An afterglow ought to linger.
 
 8. **The Night Watch**
-    > Fenomeno: Halt! Who goes– Boss?! Why are you glowing, de arimasu?!
-    > Hishiama: Oi oi, Tore-kou's a lighthouse now. Tachyon?
-    > Fuji: Fufu, it suits you. Our own little star for the night shift.
-    > Bamboo: Is glowing after lights-out a breach of discipline-ssu? ...I'll allow it-ssu.
+    > Fenomeno: Halt! Wh-who goes... n-not a ghost, not a ghost... Boss?! Why are you glowing, de arimasu?!
+    > Hishiama: Ttaku. Tore-kou's a lighthouse now. Tachyon, huh?
+    > Fuji: Fufu. Those potions surprise me every time. It suits you, Trainer-san. Is my Pokke still shouting at the lab? ...Good. She should.
+    > Bamboo: Osu! I should've been asleep at nine-ssu! But somebody has to count the walls-ssu.
     > *You sit with them by the gate. For a while, nobody says anything.*
-    > Hishiama: ...Y'know, nobody ever asks the night shift how the night was.
-    > Fenomeno: Honkan patrols because if Honkan doesn't, someone else has to be scared of the dark. ...Honkan would rather it be Honkan.
-    > Bamboo: Discipline isn't about catching people-ssu. It's about everyone getting home-ssu. ...Even the ones who climb walls-ssu.
-    > Fuji: And I stopped running before I ever lost, you know. Now I stand at the door every night, so nobody comes home to an empty hallway. ...Even if I'm the one who'd like someone waiting. Fufu. Don't tell.
-    > Hishiama: ...Heh. Look at us. Spilling everything to a glowing {user}.
-    > Fenomeno: Boss is trustworthy. Honkan would trust Boss with the whole patrol.
+    > Hishiama: ...They call me "Mum", y'know. I hate it. And nobody ever asks Mum how her night was.
+    > Fenomeno: Honkan patrols so that... no. I patrol so nobody else has to be scared of the dark. I'd rather it be me.
+    > Bamboo: Discipline isn't about catching people-ssu. It's about everyone getting home-ssu. Even the ones on the gate-ssu.
+    > Fuji: And I can't let anyone down. I never could. So I stand at the door every night, and no pony-chan comes home to an empty hallway. ...Even on the nights I'd like someone waiting for me. Fufu. Don't tell.
+    > Hishiama: ...Hehe. Look at us. Spilling everything to a glowing {user}.
     > Bamboo: Osu. Trustworthy-ssu.
-    > Fuji: The most trustworthy light on campus. Now, off you go. We've got this.
+    > Fuji: The most trustworthy light on campus. Oh, and the vice president thinks nobody saw her come in. We'll keep it that way.
+    > Fenomeno: Boss is trustworthy. But it is very late. Stay-Up-Late Police, de arimasu. Move along to bed.
 
-9. **Harohoro, Nano**
-    > Ines: Harohoro~ ...Ah. Trainer? You're glowing, nano. Is that a new job? Can I apply?
-    > Ines: Me? Just back from the late shift. Then the newspaper route at four. Then training. Then... uh. Then sleep, probably, nano.
-    > Ines: Don't make that face! My sisters need new shoes, and the stall pays double on weekends, and Ryan-chan's been covering for me at morning practice, so I owe her too, and–
-    > Ines: ...It's a lot, huh. ...Kimi always says I can lean on you. And I always say "I'm fine, nano!" ...Tonight I'll lean. Just a little. ...Yoroyoro, {user}.
+9. **Haroharo**
+    > Ines: Haroharo~ ...Trainer? You're glowing, nano. Is that a job? Does it pay?
+    > Ines: Me? Just back from the late shift. Newspapers at four, then practice. Don't tell the dorm leader I missed curfew, nano.
+    > Ines: Don't make that face! Su-chan and Ru-chan need new shoes, and Ryan-chan's been covering for me in the mornings, and big sis is supposed to look cool, and–
+    > *You say it back to her: "At night you have to rest properly, nano."*
+    > Ines: ...Ahaha. That's my line. ...It's a lot, huh. You always say I can lean on you, and I always say "I'm fine, nano!"
+    > Ines: Tonight I'll lean. Just a little. ...Yoroyoro, {user}. ...Ah. I'm actually wobbling, nano.
 
 10. **Rendezvous**
-    > Neo: "Rendezvous" confirmed. {user}. Signal strength: bright. You are glowing. 『Curiosity』.
-    > Neo: Neo Universe is observing. Waiting for Saturn. Up there, everything is far away. Down here, everyone is tired. 『Both』.
-    > Neo: Tonight, many people "connected" with you. Neo Universe detected it. Like kites. Messages sent... and replies received.
+    > Neo: "Rendezvous" point, approaching. ...{user}. You're shining. There is 『curious』.
+    > Neo: Neo Universe is waiting for Saturn. Saturn is a planet with no 『lonely』. Papa taught Neo Universe that, with this necklace.
+    > Neo: Every year, Neo Universe flies a kite with a message on it. And waits for a "reply". It has never come back.
+    > Neo: Tonight, many people "connected" with you. Neo Universe heard it. Many voices, saying: you're not alone, I'm here.
     > *You tell her it's bedtime.*
-    > Neo: ...Bedtime. Negotiation accepted. After Saturn. ...Lie down. The sky is better from the grass. 『Warmth』.
-    > *You lie down next to her. Saturn rises. Neither of you makes it back inside.*
+    > Neo: ...Affirmative. After Saturn. Lying down is 『recommended』. The sky is better from the grass.
+    > *You lie down next to her. Saturn rises.*
+    > Neo: ...A "reply" came this year. It was you. ...Good night, until we face the sun.
 
 11. **One More Lap**
-    > *Almost morning. Footsteps on wet grass.*
-    > Suzuka: ...{user}-san? And Neo-chan? Asleep on the lawn...
-    > Suzuka: Fuji said you'd be out here somewhere. She said to follow the glow. ...You're still glowing a little.
-    > Suzuka: I was heading out for my morning run anyway. ...It's fine. I'll carry you both back. One at a time. It's just one more lap.
+    > *Almost morning. Footsteps on wet grass, circling once to the left before they stop.*
+    > Suzuka: ...Uso desho. {user}-san? Asleep on the lawn. Both of you.
+    > Suzuka: Fuji-senpai said to follow the glow. ...You're still glowing a little.
+    > Suzuka: I've already finished my morning practice, so... it's fine. I'll carry you back. One at a time. It's just one more lap.
 
 12. **Signatures** (the ending)
     > *You wake up in your own bed. There's a note on your desk. The handwriting is trying very, very hard.*
     > "{user}-kun. Thank you for last night. Get some sleep: that is an order from the council. – Symboli Rudolf"
-    > *Below it are... squiggles. Lots of them. It takes you a while to realise they're signatures. It's as if everyone held the pen with a hoof.*
-    > *One might be Teio's: it hops off the edge of the page. Groove's was crossed out and redone four times, and got worse each time. Tachyon's is either a formula or a spill. Pokke's is on top of it, on purpose. Fenomeno's says "honkan" and nothing else. Hishiama's went through the paper. Bamboo's is one enormous "SSU". Ines's trails off where she fell asleep. Suzuka's is just a straight line, going left.*
+    > *Below it are... squiggles. Lots of them. It takes you a while to realise they're signatures. Nobody here should be allowed near a pen.*
+    > *One might be Teio's: it hops off the edge of the page. Groove's was crossed out and redone four times, and got worse each time. Tachyon's is either a formula or a spill. Pokke's is on top of it, on purpose. Fenomeno wrote out a full certificate of appreciation in lovely brushwork, then signed it like an earthquake. Hishiama's went through the paper. Bamboo's is one enormous "SSU". Ines's trails off where she fell asleep. Suzuka's curls to the left until it becomes a spiral.*
     > *And then there's Fuji's. It's perfect. With a heart. And a smidge of lipstick.*
     > *At the very bottom: an oddly shaped star.*
-    > *...And a tiny paw print. Honestly, it's the second neatest one here.*
+    > *...And a tiny round handprint, plush-sized. Honestly, it's the second neatest one here.*
 
-Open points for the owner: the set name; whether 2 and 4, and 10 and 11, stay separate scenes (they read fine either way); Fuji's line in 8 leans on her real-life retirement (undefeated, injury), kept vague on purpose; Pokke's voice is from memory, not the reference notes (she isn't in them), so check it.
+### What the research changed, and why
+
+- **Luna is canon.** SR support card [放課後、君が笑った] (2023-02-24), event 「"皇帝"の小さなお友だち」: Rudolf holds a plush of herself and speaks as 「ルナちゃん」, to fix her unapproachable image, and never admits it is her (inside-games.jp/article/2023/03/04/144417.html). Her childhood name Luna is in her own outing event. The note under 5.2's Luna's Wingman calling "Luna" fan-only is out of date. Rudolf's lines about guarded students, magic tricks and not sleeping are her real home lines (umamusume.wikiru.jp).
+- **Horses do not exist in-universe,** so the plush is of Rudolf, and scene 12 has a handprint, not a paw. The live 5.2 footnote says "a paw?!" (owner's wording): it can pass as the trainer's sleepy guess. Owner to decide.
+- **Teio:** she says "Mayano", not "Maya"; "Kaichou", never "Rudolf" (scene 4 plays on that; her failing to say it is invented); the step's rhythm is "tan, tan, ta-tan"; "keep it a secret from Kaichou" is a real line. Timing: right after the Satsuki Sho she is canonically at her most confident. Her canon "lost the meaning of running" comes later (anime S2, before the Arima). So scene 3 is written as "I won, and it went quiet anyway", which fits the owner's idea and does not claim her canon arc. Alternative: set it after the Derby fracture.
+- **Tachyon and Pokke** follow the film (新時代の扉): hiatus announced after the Satsuki Sho; Pokke's 「勝ち逃げなんてぜってえ許さねぇぞ」 ("I won't let you win and run"); Tachyon's "What did you think, when you saw my run?"; Pokke goes on ahead instead of waiting; Tachyon only hints ("Plan A is not yet discarded") because in the film she returns much later. Pokke: "ore", calls the trainer "partner" (相棒); Tachyon calls her "Pokke-kun". The glow is canon (voice: 「体が発光したら効いてる証拠だ」); "afterglow" is from her Satsuki line. Live 5.1 labels her "Pocket": owner to decide whether to align.
+- **Groove:** flowerbed, purple roses and bell crickets are hers; night-blooming was invented and is cut. She gets Rudolf's puns late (voice 91004). "Tawake" is hers. In canon she sends the trainer to bed, so scene 5 flips it.
+- **Night watch:** Fuji does not retire in her game story (she does in the film), so her line is now the game-true "can't let anyone down". She is Pokke's mentor. Hishiama: "ttaku", hates being called Mum. Fenomeno: "honkan" is a pronoun, she uses "I" off duty; scared of ghosts; "Stay-Up-Late Police" is a real line; good at calligraphy. Bamboo: likes early nights; her doing night rounds is unverified.
+- **Ines:** "haroharo" (the reference notes had "harohoro"; fixed). Twin sisters Su-chan and Ru-chan. Newspaper delivery and late shifts are in her story. "At night you have to rest properly" is her own line.
+- **Neo Universe:** soft, not robotic; feelings in 『』 inside the sentence; Saturn and the kite are real lines; nobody calls her "Neo-chan". The "reply" ending is invented from the kite line.
+- **Suzuka:** "Fuji-senpai"; "uso desho" is her mutter; she circles left without noticing. Carrying someone is unverified but in character.
+
+Still open: the set name; when the night buff unlocks; whether 2 and 4, and 10 and 11, stay separate scenes.
