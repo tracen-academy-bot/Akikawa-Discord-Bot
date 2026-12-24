@@ -263,13 +263,16 @@ Set name idea: **Tracen After Dark: The Tireless**. One `{user}` per scene. Rewr
     > Rudolf: ...When did you become so wise?
     > Luna: I'm you when nobody's watching. ...I mean. I'm Luna-chan!
 
-3. **Teio Step** (draft; after the Derby fracture, in her race suit per the owner's scene 2)
-    > Teio: ...Oh. {user}. Caught me. Couldn't sleep, so I came out here. ...Yeah, I put the race suit on. Don't laugh.
-    > Teio: Tan, tan, ta-tan. Teio Step. With my fingers. The doctor says no hopping for a while.
-    > Teio: I won the Derby, you know. Yoyuu. Still undefeated. ...Then my leg went and cracked, and now the Kikuka Sho is a "we'll see".
-    > Teio: Maya was flying again tonight. Take off, barrel roll, "I copy!" She looks so happy up there. I used to feel like that every time I ran. Like I could just... go up.
-    > Teio: Everyone says the invincible Teio-sama will be back in no time. I say it too. Yoyuu, yoyuu. ...So why does it feel like nothing?
-    > Teio: ...Keep it a secret from Kaichou, okay? She'd worry, then she'd make a pun, then I'd have to laugh. Just stay a bit. One more round. Tan, tan, ta-tan. Then I'll sleep. Probably.
+3. **Teio Step** (owner's version, 2026-12-24; "gets heavier" and the bench-tapping beat are Claude's fills for the owner's two gaps; "Sky-High Teio Step" is the English name of her unique skill)
+    > Teio: ...Oh. Hey, {user}. Caught me. Couldn't sleep, so I came out here. ...Yeah, I put the race suit on. Don't laugh! I'll actually pout otherwise.
+    > *With every pause, the air gets heavier.*
+    > Teio: Tan, tan, ta-tan. Teio Step! With my fingers. The doctor says no hopping for a while. Shucks for me, eh?
+    > Teio: I won the Derby, you know. Yoyuu. Still undefeated. ...Then my leg went and cracked, and now the Kikuka Sho is a "we'll see", and I have to go to the doctor's and I'm scared of needles... I kid. ...Sorta.
+    > *Something glistens at the edge of her eye.*
+    > Teio: Maya was flying again tonight. Take off, barrel roll, "I copy!" She looks so happy up there. I used to feel like that every time I ran. Like I could just... go up. That's why... I called my best trick Sky-High Teio Step, you know? Just... fly. S-... Sky-High, eh?
+    > Teio: Everyone says the invincible Teio-sama will be back in no time. Even Kaichou said it, and she never says those things. Have you seen Oguri? ...I want to believe it too. Yoyuu, yoyuu. It's all going to be fine, right? ...So why does it feel like nothing?
+    > *You don't have an answer. So you sit down next to her, and tap it out on the bench. Tan, tan, ta-tan.*
+    > Teio: ...Thanks for being here. Keep it a secret from Kaichou, okay? She'd worry, then she'd make a pun, then I'd have to laugh. Just stay a bit. One more round. Tan, tan, ta-tan. Then I'll sleep. Probably.
 
 4. **Just Rudolf**
     > Teio: K-Kaichou?! I was just, um– yoyuu! Totally yoyuu!
