@@ -249,21 +249,23 @@ Set name idea: **Tracen After Dark: The Tireless**. One `{user}` per scene. Rewr
     > Luna: So she got me instead. I'm much cheaper than a magic kit. And quite versatile! ...Apart from being stuck on her arm.
     > Rudolf: ...Either way. I was only mooning over these papers, Luna.
     > Luna: See? She makes puns when she's lonely. ...That one was bad, Rudolf.
-    > *She's tried enough to pick up the tricks, huh.*
+    > *Yeah, that's just Maru-chan. She's tried enough to pick up the tricks though, huh...*
     > Rudolf: ...Shush. Either way, there's something I want to tell you...
 
-2. **Not Kaichou** (draft; picks up from scene 1's last line)
-    > Rudolf: ...It's about Teio.
-    > Luna: She isn't in her room, {user}. She's sitting out by the track. Cast and all.
+2. **Not Kaichou** (owner's version, 2026-12-24)
+    > Rudolf: ...It's about Teio. Which, I presume, you must have known.
+    > *Ah, the Derby. Of course.*
+    > Luna: She isn't in her room, {user}. She's sitting out by the track. Race suit and all.
     > Rudolf: And how would you know that?
-    > Luna: I'm Luna-chan. I know things. ...Also, Rudolf checked. Twice.
-    > Rudolf: ...If I go, she'll see Kaichou. She'll grin, say "yoyuu, yoyuu!", and show me the invincible Teio-sama. She always shows me that one.
-    > Luna: Then don't send Kaichou. Send the trainer. ...And after that, Rudolf can go. Just Rudolf.
+    > Luna: I'm Luna-chan, I know things! ...That, and, Rudolf checked. Twice.
+    > Rudolf: You see... if I go, she won't see me as a confidant. She'll see Kaichou, probably grin, say "yoyuu, yoyuu!", and show me the invincible Teio-sama. Of course she does. She cares. But...
+    > Luna: That's why you're here, Trainer! Please talk to her. Help her out. ...And after that, Rudolf can go. Just Rudolf.
     > Rudolf: ...When did you become so wise?
     > Luna: I'm you when nobody's watching. ...I mean. I'm Luna-chan!
 
-3. **Teio Step**
-    > Teio: ...Oh. {user}. Caught me. Couldn't sleep, so I came out here. ...Tan, tan, ta-tan. Teio Step. With my fingers. The doctor says no hopping for a while.
+3. **Teio Step** (draft; after the Derby fracture, in her race suit per the owner's scene 2)
+    > Teio: ...Oh. {user}. Caught me. Couldn't sleep, so I came out here. ...Yeah, I put the race suit on. Don't laugh.
+    > Teio: Tan, tan, ta-tan. Teio Step. With my fingers. The doctor says no hopping for a while.
     > Teio: I won the Derby, you know. Yoyuu. Still undefeated. ...Then my leg went and cracked, and now the Kikuka Sho is a "we'll see".
     > Teio: Maya was flying again tonight. Take off, barrel roll, "I copy!" She looks so happy up there. I used to feel like that every time I ran. Like I could just... go up.
     > Teio: Everyone says the invincible Teio-sama will be back in no time. I say it too. Yoyuu, yoyuu. ...So why does it feel like nothing?
