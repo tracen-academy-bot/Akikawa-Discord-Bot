@@ -384,6 +384,7 @@ Set name idea: **Tracen After Dark: The Tireless**. One `{user}` per scene. Rewr
     > Oh.
     > Neo: ...One. 『Sleeping』, confirmed. "Mission" complete.
     > Neo: You see, Trainer... A "reply" came this year. It is right in front of Neo Universe. A small star, 『sleeping』. Good night, until we face the sun.
+    > *The last thing you remember is the caress of the night wind. Or a hand. You're not sure which.*
 
 11. **One More Lap**
     > *Almost morning. Footsteps on wet grass, circling once to the left before they stop.*
