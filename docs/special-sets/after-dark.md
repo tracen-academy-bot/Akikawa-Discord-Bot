@@ -253,18 +253,18 @@ Set name idea: **Tracen After Dark: The Tireless**. One `{user}` per scene. Rewr
 2. **Not Kaichou**
     > Luna: Hey, Trainer. Teio isn't in her room.
     > Rudolf: And how would you know that?
-    > Luna: I'm Luna-chan. I know things. She's out by the track. Tan, tan, ta-tan.
+    > Luna: I'm Luna-chan. I know things. She's sitting out by the track. Cast and all.
     > Rudolf: ...If I go, she'll see Kaichou. She'll grin, say "yoyuu, yoyuu!", and show me the invincible Teio-sama. She always shows me that one.
     > Luna: Then don't send Kaichou. Send {user}. ...And after that, Rudolf can go. Just Rudolf.
     > Rudolf: ...When did you become so wise?
     > Luna: I'm you when nobody's watching. ...I mean. I'm Luna-chan!
 
 3. **Teio Step**
-    > Teio: ...Oh. {user}. Caught me. I wasn't done moving for the day, so I'm just wandering. Tan, tan, ta-tan. Teio Step. See? Still works.
-    > Teio: I won, you know. Yoyuu. Everyone cheered, and I did the step, and it was great. Then I got back to the room, and it was just... quiet.
-    > Teio: Mayano was flying again tonight. Take off, barrel roll, "I copy!" She looks so happy up there. I used to feel like that every time I ran. Like I could just... go up.
-    > Teio: Now the step's fine, and my legs are fine, and everyone says Teio-sama's invincible. ...So why does it feel like nothing?
-    > Teio: ...Keep it a secret from Kaichou, okay? She'd worry, then she'd make a pun, then I'd have to laugh. Just stay a bit. One more step. Then I'll sleep. Probably.
+    > Teio: ...Oh. {user}. Caught me. Couldn't sleep, so I came out here. ...Tan, tan, ta-tan. Teio Step. With my fingers. The doctor says no hopping for a while.
+    > Teio: I won the Derby, you know. Yoyuu. Still undefeated. ...Then my leg went and cracked, and now the Kikuka Sho is a "we'll see".
+    > Teio: Maya was flying again tonight. Take off, barrel roll, "I copy!" She looks so happy up there. I used to feel like that every time I ran. Like I could just... go up.
+    > Teio: Everyone says the invincible Teio-sama will be back in no time. I say it too. Yoyuu, yoyuu. ...So why does it feel like nothing?
+    > Teio: ...Keep it a secret from Kaichou, okay? She'd worry, then she'd make a pun, then I'd have to laugh. Just stay a bit. One more round. Tan, tan, ta-tan. Then I'll sleep. Probably.
 
 4. **Just Rudolf**
     > Teio: K-Kaichou?! I was just, um– yoyuu! Totally yoyuu!
@@ -273,7 +273,7 @@ Set name idea: **Tracen After Dark: The Tireless**. One `{user}` per scene. Rewr
     > Rudolf: Fufu. That will do. ...I can't sleep either, you know. I lie awake inventing jokes. And I talk to a plush.
     > Teio: You WHAT?
     > Rudolf: She talks to me. ...Teio. It's alright if it feels empty for a while. Empty isn't the end. It's room for the next thing.
-    > Teio: ...Then I'll keep stepping till it fills up. And you watch. Not the president. You.
+    > Teio: ...Then when it heals, I'll step again. For real. And you watch. Not the president. You.
     > Rudolf: Then it's a promise. Let me keep watching your future. ...Now, bed. Both of us. {user}-kun... thank you. Luna-chan says so too.
 
 5. **No Audience**
@@ -356,7 +356,7 @@ Set name idea: **Tracen After Dark: The Tireless**. One `{user}` per scene. Rewr
 
 - **Luna is canon.** SR support card [放課後、君が笑った] (2023-02-24), event 「"皇帝"の小さなお友だち」: Rudolf holds a plush of herself and speaks as 「ルナちゃん」, to fix her unapproachable image, and never admits it is her (inside-games.jp/article/2023/03/04/144417.html). Her childhood name Luna is in her own outing event. The note under 5.2's Luna's Wingman calling "Luna" fan-only is out of date. Rudolf's lines about guarded students, magic tricks and not sleeping are her real home lines (umamusume.wikiru.jp).
 - **Horses do not exist in-universe,** so the plush is of Rudolf, and scene 12 has a handprint, not a paw. The live 5.2 footnote says "a paw?!" (owner's wording): it can pass as the trainer's sleepy guess. Owner to decide.
-- **Teio:** she says "Mayano", not "Maya"; "Kaichou", never "Rudolf" (scene 4 plays on that; her failing to say it is invented); the step's rhythm is "tan, tan, ta-tan"; "keep it a secret from Kaichou" is a real line. Timing: right after the Satsuki Sho she is canonically at her most confident. Her canon "lost the meaning of running" comes later (anime S2, before the Arima). So scene 3 is written as "I won, and it went quiet anyway", which fits the owner's idea and does not claim her canon arc. Alternative: set it after the Derby fracture.
+- **Teio:** in canon she says "Mayano"; "Maya" is kept as a short form (owner, 2026-12-24). She says "Kaichou", never "Rudolf" (scene 4 plays on that; her failing to say it is invented); the step's rhythm is "tan, tan, ta-tan"; "keep it a secret from Kaichou" is a real line. **Timing (owner, 2026-12-24): after the Derby fracture.** She won the Satsuki Sho and the Derby undefeated, fractured her leg right after the Derby, and the Kikuka Sho is in doubt (anime S2; in the game she can recover for it). So she taps the step out with her fingers. Tachyon's scene still sits after her own Satsuki Sho: the two are in different years in real life, so the set does not pin one date.
 - **Tachyon and Pokke** follow the film (新時代の扉): hiatus announced after the Satsuki Sho; Pokke's 「勝ち逃げなんてぜってえ許さねぇぞ」 ("I won't let you win and run"); Tachyon's "What did you think, when you saw my run?"; Pokke goes on ahead instead of waiting; Tachyon only hints ("Plan A is not yet discarded") because in the film she returns much later. Pokke: "ore", calls the trainer "partner" (相棒); Tachyon calls her "Pokke-kun". The glow is canon (voice: 「体が発光したら効いてる証拠だ」); "afterglow" is from her Satsuki line. Live 5.1 labels her "Pocket": owner to decide whether to align.
 - **Groove:** flowerbed, purple roses and bell crickets are hers; night-blooming was invented and is cut. She gets Rudolf's puns late (voice 91004). "Tawake" is hers. In canon she sends the trainer to bed, so scene 5 flips it.
 - **Night watch:** Fuji does not retire in her game story (she does in the film), so her line is now the game-true "can't let anyone down". She is Pokke's mentor. Hishiama: "ttaku", hates being called Mum. Fenomeno: "honkan" is a pronoun, she uses "I" off duty; scared of ghosts; "Stay-Up-Late Police" is a real line; good at calligraphy. Bamboo: likes early nights; her doing night rounds is unverified.
