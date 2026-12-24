@@ -252,7 +252,7 @@ Set name idea: **Tracen After Dark: The Tireless**. One `{user}` per scene. Rewr
     > *Yeah, that's just Maru-chan. She's tried enough to pick up the tricks though, huh...*
     > Rudolf: ...Shush. Either way, there's something I want to tell you...
 
-2. **Not Kaichou** (owner's version, 2026-12-24)
+2. **Not Kaichou,** (owner's version, 2026-12-24)
     > Rudolf: ...It's about Teio. Which, I presume, you must have known.
     > *Ah, the Derby. Of course.*
     > Luna: She isn't in her room, {user}. She's sitting out by the track. Race suit and all.
@@ -274,7 +274,7 @@ Set name idea: **Tracen After Dark: The Tireless**. One `{user}` per scene. Rewr
     > *You don't have an answer. So you sit down next to her, and tap it out on the bench. Tan, tan, ta-tan.*
     > Teio: ...Thanks for being here. Keep it a secret from Kaichou, okay? She'd worry, then she'd make a pun, then I'd have to laugh. Just stay a bit. One more round. Tan, tan, ta-tan. Then I'll sleep. Probably.
 
-4. **Just Rudolf** (owner's version, 2026-12-24; "Buu" is Teio's real sulking sound, Claude's swap for the owner's placeholder; "Let me keep watching your future" is Rudolf's real line to Teio; the last line hands over to Groove, who was in the council room)
+4. **...Just Rudolf.** (owner's version, 2026-12-24; "Buu" is Teio's real sulking sound, Claude's swap for the owner's placeholder; "Let me keep watching your future" is Rudolf's real line to Teio; the last line hands over to Groove, who was in the council room)
     > *Speak of the devil. How... convenient. Not that Rudolf was discreet about hiding in an open field.*
     > Teio: K-Kaichou?! I was just, um– yoyuu! Totally yoyuu!
     > Rudolf: Wait, Teio. ...Just sit and listen to me. I told you that you'd be back in no time. That was Kaichou talking. I have to. As the Student Council president... that's the least I can tell you.
