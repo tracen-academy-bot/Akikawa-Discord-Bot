@@ -253,6 +253,8 @@ Launch announcement (the owner's text, 2026-12-24: short on purpose, no mechanic
     > The rule-breakers are caught. The enforcers have filed their report. And yet, in the night, hearts still flutter and souls still ache.
     >
     > **Set 5.3: The Tireless** is open. A continuous story about a wild night, and a trainer who wouldn't sleep until everyone was home.
+    >
+    > Neo: "Signal", received. "Rendezvous" point: the night. ...Neo Universe will be waiting.
 
 1. **Luna-chan** (owner's version, 2026-12-24; Marche Lorraine speaks through her puppet "Maru-chan", per her notes)
     > Rudolf: ...Ah. Excuse the pile of suggestions. Probably Suzuka asking for her morning runs... again... *sighs* This girl sure is persistent. ...Ahem, anyways.
