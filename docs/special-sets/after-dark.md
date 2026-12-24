@@ -248,18 +248,11 @@ Sneak peek (the owner's own text, 2026-12-24, built on the relay draft; the owne
     > They say: this is for those who 『question』 themselves. For those who do not know. Or a small "ignition", for anyone who wants to continue raising an Uma Musume. ...Or perhaps that someone only wanted to write. They say... to try.
     > From the bottom of someone's heart: Set 5.3: The Tireless. ..."Relay" complete. Happy holidays.
 
-Launch announcement, draft by Claude (2026-12-24; not yet passed by the owner; no launch time set):
+Launch announcement (the owner's text, 2026-12-24: short on purpose, no mechanics, "nobody cares about details". Claude's fill: "a trainer who wouldn't sleep until everyone was home", from the owner's own note on scene 10. No launch time set):
 
-    > The rule-breakers are caught. The enforcers have filed their report. So who's still awake?
+    > The rule-breakers are caught. The enforcers have filed their report. And yet, in the night, hearts still flutter and souls still ache.
     >
-    > **Set 5.3: The Tireless** is open. This one isn't a collection. It's a single night, told in order.
-    >
-    > - It begins once you've found **Night Check Report**, the last line of Set 5.2.
-    > - From there, your next thirteen runs are the story: one chapter per run, in order, at any hour.
-    > - Chapters don't spend your boosts.
-    > - Finish it, and the night stays a little brighter for you, for good: +3% special chance from 22:00 to 06:00 JST.
-    >
-    > -# Someone wants to talk. Stay a while.
+    > **Set 5.3: The Tireless** is open. A continuous story about a wild night, and a trainer who wouldn't sleep until everyone was home.
 
 1. **Luna-chan** (owner's version, 2026-12-24; Marche Lorraine speaks through her puppet "Maru-chan", per her notes)
     > Rudolf: ...Ah. Excuse the pile of suggestions. Probably Suzuka asking for her morning runs... again... *sighs* This girl sure is persistent. ...Ahem, anyways.
