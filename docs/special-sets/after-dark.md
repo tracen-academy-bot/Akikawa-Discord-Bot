@@ -293,7 +293,7 @@ Set name idea: **Tracen After Dark: The Tireless**. One `{user}` per scene. Rewr
     > Rudolf: ...It is not.
     > *As they walk away, another pair of ears stands up in a still-lit Student Council room...*
 
-5. **The Light Left On** (owner's version, 2026-12-24; title is Claude's placeholder. Groove starts at the flowerbed, sees Rudolf and Teio, then checks the lit council room. "get on my nerves" fills the owner's placeholder; "Kaichou" swapped in where the owner wrote "Rudolf", since Groove only says Kaichou. The last line links a clip the owner chose; Claude has not opened it. The address is in angle brackets to stop Discord's preview)
+5. **The Light Left On,** (owner's version, 2026-12-24; title is Claude's placeholder. Groove starts at the flowerbed, sees Rudolf and Teio, then checks the lit council room. "get on my nerves" fills the owner's placeholder; "Kaichou" swapped in where the owner wrote "Rudolf", since Groove only says Kaichou. The last line links a clip the owner chose; Claude has not opened it. The address is in angle brackets to stop Discord's preview)
     > *Ah, the... gardening? Groove. Clearly distressed...*
     > Groove: Kisama. ...{user}. Ah, this? It's one of my hobbies. I like to see them grow, and the freshmen love it. Either way, I saw Kaichou and Teio walk back together. It seems like you did your job. I would have chastised Teio and forced her to sleep. *Sigh...*
     > Groove: Then I saw this light. Kaichou never leaves a light on... not this late anyway. Even for her ventriloquism practice. So I came to check and... 'course she left in a hurry. Her pen isn't even capped.
@@ -305,7 +305,7 @@ Set name idea: **Tracen After Dark: The Tireless**. One `{user}` per scene. Rewr
     > Groove: ...Just for a moment, then. Just, stay with me and listen. ...And you will tell no one about this. ...Thank you.
     > [*Why waste time, say lot word when few word do trick?*](<https://www.youtube.com/watch?v=_K-L9uhsBLM>)
 
-6. **3 AM, Again** (owner's version, 2026-12-24, built on Claude's hiatus-form draft. The form and Groove forcing Pokke to race days are invented; Cafe's "friend" is canon; Groove missing a race is from her notes (the Oka Sho, to illness). The owner's divider is kept as a blank line in one scene: to confirm. The potion is drunk in scene 7)
+6. **...at 3 AM, Again.** (owner's version, 2026-12-24, built on Claude's hiatus-form draft. The form and Groove forcing Pokke to race days are invented; Cafe's "friend" is canon; Groove missing a race is from her notes (the Oka Sho, to illness). The owner's divider is kept as a blank line in one scene: to confirm. The potion is drunk in scene 7)
     > *A crash from the lab wing. Then shouting.*
     > Groove: ...Tachyon's up to something again. Go get her. I guess I've... oh, my. It's been an hour. ...Thank you, {user}. I suppose I shall walk you there.
     >
