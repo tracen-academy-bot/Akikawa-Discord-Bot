@@ -391,7 +391,7 @@ Set name idea: **Tracen After Dark: The Tireless**. One `{user}` per scene. Rewr
     > Suzuka: ...Uso desho. Neo-san? Out here? You're being... ahhh. You're 『curious』, aren't you?
     > Neo: Negative. Neo Universe was observing. Until the sun. As– as promised. The small star is 『safe』. ...『Handover』 completed according to plan. Neo Universe leaves it to you.
     > Suzuka: Fufu... "As promised", she says. Good morning, Neo-san. Or good night. ...She stayed up for you, you know. I wonder what that makes you to her.
-    > Suzuka: Hmmm... {user}-san? Asleep on the lawn. ...Fuji-senpai said to follow the glow. You *are* still glowing a little, huh. How funny.
+    > Suzuka: Ah... so there you are, {user}-san. Fast asleep. ...Fuji-senpai said to follow the glow. You *are* still glowing a little, huh. How funny.
     > Suzuka: Hmm... so peaceful. You were up all night, weren't you. Fuji-senpai was smiling at the door this morning. A real one, I think. ...It's somehow calming. You look peaceful too. Not smiling, though. Shame.
     > Suzuka: ...I wonder if Kaichou read my request. For the morning runs. I only wrote four pages. ...Was that too short?
     > Suzuka: ...
