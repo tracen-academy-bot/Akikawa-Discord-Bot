@@ -362,15 +362,27 @@ Set name idea: **Tracen After Dark: The Tireless**. One `{user}` per scene. Rewr
     > Ines: ...Ahaha. Haaah... You see, that's my line. ...It's a lot, huh. You always say I can lean on you, and I always say "I'm fine, nano!"
     > Ines: ...Okay. Ten minutes, {user}. I'll sit. Just ten, nano. ...Here, half my Toughness Bar. And don't tell Su-chan and Ru-chan, of course. ...What do you mean you will if I keep this up?! Mou~! That's not fair, nano!
 
-10. **Rendezvous**
+10. **Rendezvous** (owner's version, 2026-12-24, on Claude's longer draft. The trainer's asides thin out and lose their italics as they fall asleep (owner). Fills by Claude: the kite's "cost", and Neo tricking the trainer to sleep with a countdown (owner's ask). Real: the Saturn line, the kite, Rob Roy's globe, "there is 『tired』", "Good night, until we face the sun")
+    > *Hm, a starry lawn. Oh, right, there's like... one person who can do that. She doesn't sleep... or maybe not normal hours. Maybe.*
     > Neo: "Rendezvous" point, approaching. ...{user}. You're shining. There is 『curious』.
+    > *You explain. Tachyon. Potion. Grogginess. She nods like that's a normal sentence.*
+    > Neo: Affirmative. A small star, walking. Neo Universe "observed" it all night. From the council room, to the track, to the gate. A long orbit.
+    > *Huh. Has it been that long? Your legs seem to think so.*
     > Neo: Neo Universe is waiting for Saturn. Saturn is a planet with no 『lonely』. Papa taught Neo Universe that, with this necklace.
-    > Neo: Every year, Neo Universe flies a kite with a message on it. And waits for a "reply". It has never come back.
+    > Neo: Zenno Rob Roy says Neo Universe talks to the night sky a lot. She gave Neo Universe a globe, so the sky could come indoors. It is a good globe. ...But the sky does not fit.
+    > *It's quiet out here. Properly quiet. No shouting, no papers. Not even the night-watchers. Just grass. And Neo.*
+    > Neo: Every year, Neo Universe flies a kite with a message on it. And waits for a "reply". It has never come back. The "cost" is high. One kite, one year. ...Neo Universe continues the "mission".
     > Neo: Tonight, many people "connected" with you. Neo Universe heard it. Many voices, saying: you're not alone, I'm here.
-    > *You tell her it's bedtime.*
+    > *You should tell her it's bedtime. That's the job. ...You tell her it's bedtime.*
     > Neo: ...Affirmative. After Saturn. Lying down is 『recommended』. The sky is better from the grass.
-    > *You lie down next to her. Saturn rises.*
-    > Neo: ...A "reply" came this year. It was you. ...Good night, until we face the sun.
+    > Just for a minute, then. The grass is cold. It's nice.
+    > Neo: To "observe" Saturn, eyes must adjust to the dark. Close them. Neo Universe will count down. ...Ten.
+    > That's... probably science.
+    > Neo: You carried many "signals" tonight. There is 『tired』 in you. It is alright. Stars rest too. They only look like they don't. ...Six.
+    > ...Huh. Yeah.
+    > Neo: Look. Saturn. ...Three.
+    > Oh.
+    > Neo: ...One. 『Sleeping』, confirmed. "Mission" complete. ...A "reply" came this year. It was you. Good night, until we face the sun.
 
 11. **One More Lap**
     > *Almost morning. Footsteps on wet grass, circling once to the left before they stop.*
