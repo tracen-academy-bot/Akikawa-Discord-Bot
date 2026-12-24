@@ -305,7 +305,7 @@ Set name idea: **Tracen After Dark: The Tireless**. One `{user}` per scene. Rewr
     > Groove: ...Just for a moment, then. Just, stay with me and listen. ...And you will tell no one about this. ...Thank you.
     > [*Why waste time, say lot word when few word do trick?*](<https://www.youtube.com/watch?v=_K-L9uhsBLM>)
 
-6. **3 AM, Again** (owner's version, 2026-12-24, built on Claude's hiatus-form draft. The form and Groove forcing Pokke to race days are invented; Cafe's "friend" is canon; Groove missing a race is from her notes (the Oka Sho, to illness). The owner's two dividers are kept as blank lines in one scene: to confirm. The trainer drinks the potion at the end, so scene 7 opens with them already glowing)
+6. **3 AM, Again** (owner's version, 2026-12-24, built on Claude's hiatus-form draft. The form and Groove forcing Pokke to race days are invented; Cafe's "friend" is canon; Groove missing a race is from her notes (the Oka Sho, to illness). The owner's divider is kept as a blank line in one scene: to confirm. The potion is drunk in scene 7)
     > *A crash from the lab wing. Then shouting.*
     > Groove: ...Tachyon's up to something again. Go get her. I guess I've... oh, my. It's been an hour. ...Thank you, {user}. I suppose I shall walk you there.
     >
@@ -319,16 +319,14 @@ Set name idea: **Tracen After Dark: The Tireless**. One `{user}` per scene. Rewr
     > Groove: And Pokke has been outside that door every night since. Well, not when it's race day anyway. I forced her. Had to. ...I missed a race once. Not by choice. I'd be shouting too.
     > Groove: Kisama. You go in. This one isn't a matter for the council. ...I'll deal with Suzuka's four pages in the morning. Yes, in the morning. You win. Tawake, who taught you that stare?
     > Groove: And do not drink anything she hands you. Remember that.
-    >
-    > *Of course you did. Of course. At least she was happy. Or maniacally happy. Hard to blame her. Enjoy being a beacon of light!*
 
 7. **Afterglow**
-    > Tachyon: Kuku. Look at you, {user}-kun. If your body glows, it's proof it's working. Splendid.
+    > Tachyon: Ah, {user}-kun, perfect timing. Hold this. No, drink it. ...Kuku. If your body glows, it's proof it's working.
     > Pokke: Partner, tell her! She said she'd take my challenge! Then she wins the Satsuki Sho and just stops?! I ain't lettin' her win and run!
     > Tachyon: That matter was settled at the Satsuki Sho. Tell me, Pokke-kun. What did you think, when you saw my run?
     > Pokke: ...That I'm gonna beat it.
     > Tachyon: Fuun. I merely moved to Plan B. I'll observe the limit through others. Through you.
-    > Pokke: Then observe this. I ain't waitin' around. I'm goin' on ahead. So catch up, or I'm at your window every night!
+    > Pokke: Then observe this. I ain't waitin' around. I'm goin' on ahead. So catch up, or I keep comin' to this door. Every night.
     > Tachyon: ...Every night?
     > Pokke: EVERY night!
     > Tachyon: Kuku... aaahahaha! Fascinating! She won't even let me stop in peace! ...Someone else's view of the summit is– ...No. Never mind.
