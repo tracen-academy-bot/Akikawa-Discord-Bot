@@ -387,7 +387,6 @@ Set name idea: **Tracen After Dark: The Tireless**. One `{user}` per scene. Rewr
     > *The last thing you remember is the caress of the night wind. Or a hand. You'll never know.*
 
 11. **One More Lap** (owner's version, 2026-12-24, on Claude's longer draft. The trainer is asleep: no commentary at all, which is the point. Neo stayed awake to watch over them and hands over. Claude's fill: Suzuka's "As promised, she says" line. "Neo-san" and "Groove-san" are the owner's; canon forms are unverified. In scene 10, the unitalicised lines mean the reader is the character (owner))
-    > *Dawn. Footsteps on wet grass, circling once to the left.*
     > Suzuka: Fuu... The dawning sky. The morning wind feels nice on my cheeks. I wonder what happened to Groove-san... normally she'd be all over me by now– hmm. Perhaps I know why~
     > Suzuka: ...Uso desho. Neo-san? Out here? You're being... ahhh. You're 『curious』, aren't you?
     > Neo: Negative. Neo Universe was observing. Until the sun. As– as promised. The small star is 『safe』. ...『Handover』 completed according to plan. Neo Universe leaves it to you.
