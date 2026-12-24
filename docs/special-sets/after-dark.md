@@ -320,7 +320,7 @@ Set name idea: **Tracen After Dark: The Tireless**. One `{user}` per scene. Rewr
     > Groove: Kisama. You go in. This one isn't a matter for the council. ...I'll deal with Suzuka's four pages in the morning. Yes, in the morning. You win. Tawake, who taught you that stare?
     > Groove: And do not drink anything she hands you. Remember that.
 
-7. **Afterglow** (opening per the owner, 2026-12-24: Tachyon saw the trainer looking after everyone; the potion is against morning grogginess, and the glow lasts until they next wake. The aside is the owner's line, moved from scene 6)
+7. **Afterglow** (opening per the owner, 2026-12-24: Tachyon saw the trainer looking after everyone; the potion is against morning grogginess, and the glow lasts until they next wake. The aside is the owner's line, moved from scene 6. The ending from "Alright, I get it" is the owner's; the tea simile is Claude's fill; the last line links a short the owner chose, not viewed by Claude, share tracker removed)
     > Tachyon: Ah, {user}-kun, perfect timing. I've been observing from the window: you've been tending to Uma Musume all night, haven't you? Then drink this. It suppresses next-morning grogginess. ...Mostly. If your body glows a little, it's proof it's working. It should fade by the time you next wake up. Should.
     > *Of course you drank it. Of course. At least she looks happy. Maniacally happy. Hard to blame her, given what happened.*
     > Pokke: Partner, tell her! She said she'd take my challenge! Then she wins the Satsuki Sho and just stops?! I ain't lettin' her win and run!
@@ -333,7 +333,11 @@ Set name idea: **Tracen After Dark: The Tireless**. One `{user}` per scene. Rewr
     > Tachyon: Kuku... aaahahaha! Fascinating! She won't even let me stop in peace! ...Someone else's view of the summit is– ...No. Never mind.
     > Tachyon: ...Plan A is not yet discarded. That is all I'll say.
     > Pokke: Heh. Wash your neck and wait, Tachyon.
-    > Tachyon: Trainer-kun, don't stop glowing. An afterglow ought to linger.
+    > Tachyon: Alright, I get it. Scurry to bed. I'll be here... Ah, and Trainer-kun, it worked! You'll be as shiny as the sun tomorrow! ...Maybe that's bad. But... I got something for you...
+    > *Her voice is somehow soft as sugar dissolving in her tea.*
+    > Tachyon: A trainer like you... needs to take care of yourself. Okay? Don't stop shining... an afterglow ought to linger. For all our namesakes.
+    > *And her wicked eyes are back to mania again. How fascinating.*
+    > [Tachyon: How fantastic. Cafeeee~ Cafffffeeeeeeeeee!](<https://youtube.com/shorts/3wIFuBWo6Vk>)
 
 8. **The Night Watch**
     > Fenomeno: Halt! Wh-who goes... n-not a ghost, not a ghost... Boss?! Why are you glowing, de arimasu?!
