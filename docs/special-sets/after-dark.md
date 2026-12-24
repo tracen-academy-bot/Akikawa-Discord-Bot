@@ -239,6 +239,8 @@ Gating (owner, 2026-12-23): each catch unlocks only once the trainer has found t
 
 Set name idea: **Tracen After Dark: The Tireless**. One `{user}` per scene. Rewritten after a research pass (four researchers; sources and what changed are listed after the scenes).
 
+Decided by the owner, 2026-12-24: the set is named **Tracen After Dark: The Tireless**. Scene 6 is two pings, split at its divider (13 pings in all). Scene titles 2 and 4, and 5 and 6, each read as one sentence. Still open: the size of the night buff.
+
 1. **Luna-chan** (owner's version, 2026-12-24; Marche Lorraine speaks through her puppet "Maru-chan", per her notes)
     > Rudolf: ...Ah. Excuse the pile of suggestions. Probably Suzuka asking for her morning runs... again... *sighs* This girl sure is persistent. ...Ahem, anyways.
     > Luna: Good evening! I'm Luna-chan! I'm Rudolf's friend. Do I sound cute? She insists I'm not her, by the way.
@@ -320,7 +322,7 @@ Set name idea: **Tracen After Dark: The Tireless**. One `{user}` per scene. Rewr
     > Groove: Kisama. You go in. This one isn't a matter for the council. ...I'll deal with Suzuka's four pages in the morning. Yes, in the morning. You win. Tawake, who taught you that stare?
     > Groove: And do not drink anything she hands you. Remember that.
 
-7. **Afterglow** (opening per the owner, 2026-12-24: Tachyon saw the trainer looking after everyone; the potion is against morning grogginess, and the glow lasts until they next wake. The aside is the owner's line, moved from scene 6. The ending from "Alright, I get it" is the owner's; the tea simile is Claude's fill; the last line links a short the owner chose, not viewed by Claude, share tracker removed. Pings are Components V2, so links never unfurl: the owner wants the video shown, which needs the file attached as media (like the car clip) plus a credit. Waiting on the owner for the file and the uploader's name)
+7. **Afterglow** (opening per the owner, 2026-12-24: Tachyon saw the trainer looking after everyone; the potion is against morning grogginess, and the glow lasts until they next wake. The aside is the owner's line, moved from scene 6. The ending from "Alright, I get it" is the owner's; the tea simile is Claude's fill; the last line links a short the owner chose, not viewed by Claude, share tracker removed. Pings are Components V2, so links never unfurl: the owner wants the video shown, which needs the file attached as media (like the car clip) plus a credit. The owner sent the file on 2026-12-24: saved as `tachyon-cafe.mp4`, cut to the animation itself (the reposter's blurred bars and caption are cropped off), 720x684, 9.5 s, about 1 MB. Credit follows the repo's style, a link. The upload is by a channel called UmaReel, which looks like a reposter; the artist's own watermark is cut off at the frame edge, so the original artist is unknown)
     > Tachyon: Ah, {user}-kun, perfect timing. I've been observing from the window: you've been tending to Uma Musume all night, haven't you? Then drink this. It suppresses next-morning grogginess. ...Mostly. If your body glows a little, it's proof it's working. It should fade by the time you next wake up. Should.
     > *Of course you drank it. Of course. At least she looks happy. Maniacally happy. Hard to blame her, given what happened.*
     > Pokke: Partner, tell her! She said she'd take my challenge! Then she wins the Satsuki Sho and just stops?! I ain't lettin' her win and run!
@@ -337,7 +339,8 @@ Set name idea: **Tracen After Dark: The Tireless**. One `{user}` per scene. Rewr
     > *Her voice is somehow soft as sugar dissolving in her tea.*
     > Tachyon: A trainer like you... needs to take care of yourself. Okay? Don't stop shining... an afterglow ought to linger. For all our namesakes.
     > *And her wicked eyes are back to mania again. How fascinating.*
-    > [Tachyon: How fantastic. Cafeeee~ Cafffffeeeeeeeeee!](<https://youtube.com/shorts/3wIFuBWo6Vk>)
+    > Tachyon: How fantastic. Cafeeee~ Cafffffeeeeeeeeee!
+    > (media: `src/assets/specials/tachyon-cafe.mp4`; credit: `Video: <https://youtube.com/shorts/3wIFuBWo6Vk>`)
 
 8. **The Night Watch** (owner passed it, 2026-12-24, with their own Fuji and Hishiama lines; the mother line is Claude's fill: Fuji's mother is an actress in her game story)
     > Fenomeno: Halt! Wh-who goes... n-not a ghost, not a ghost... Boss?! Why are you glowing, de arimasu?!
