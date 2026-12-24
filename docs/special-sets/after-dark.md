@@ -322,7 +322,7 @@ Set name idea: **Tracen After Dark: The Tireless**. One `{user}` per scene. Rewr
 
 7. **Afterglow** (opening per the owner, 2026-12-24: Tachyon saw the trainer looking after everyone; the potion is against morning grogginess, and the glow lasts until they next wake. The aside is the owner's line, moved from scene 6)
     > Tachyon: Ah, {user}-kun, perfect timing. I've been observing from the window: you've been tending to Uma Musume all night, haven't you? Then drink this. It suppresses next-morning grogginess. ...Mostly. If your body glows a little, it's proof it's working. It should fade by the time you next wake up. Should.
-    > *Of course you drank it. Of course. At least she looks happy. Maniacally happy. Hard to blame her.*
+    > *Of course you drank it. Of course. At least she looks happy. Maniacally happy. Hard to blame her, given what happened.*
     > Pokke: Partner, tell her! She said she'd take my challenge! Then she wins the Satsuki Sho and just stops?! I ain't lettin' her win and run!
     > Tachyon: That matter was settled at the Satsuki Sho. Tell me, Pokke-kun. What did you think, when you saw my run?
     > Pokke: ...That I'm gonna beat it.
