@@ -239,7 +239,19 @@ Gating (owner, 2026-12-23): each catch unlocks only once the trainer has found t
 
 Set name idea: **Tracen After Dark: The Tireless**. One `{user}` per scene. Rewritten after a research pass (four researchers; sources and what changed are listed after the scenes).
 
-Decided by the owner, 2026-12-24: the set is named **Tracen After Dark: The Tireless**. Scene 6 is two pings, split at its divider (13 pings in all). Scene titles 2 and 4, and 5 and 6, each read as one sentence. Still open: the size of the night buff.
+Decided by the owner, 2026-12-24: the set is named **Tracen After Dark: The Tireless**. Scene 6 is two pings, split at its divider (13 pings in all). Scene titles 2 and 4, and 5 and 6, each read as one sentence. The night buff (owner, 2026-12-24): 22:00 to 06:00 JST only, permanent, landing with Signatures. Size: +3% (Claude's pick from the owner's 2/3/4; the owner has not objected).
+
+Notice, draft (owner's text, 2026-12-24; the Neo opening, the tidy-ups and the small line are Claude's; no launch time set yet):
+
+    > Neo: Neo Universe "observes" another world, sometimes. There are no Uma Musume there. Only people, and small bright screens, and names they have never met. They return every day. There is 『love』. Neo Universe does not know why. ...They do not know either.
+    >
+    > Over the months here, I've been asking what it actually means to fall in love with a silly horse game. I don't really have an answer. I don't know why I keep coming back, or why I'm writing all of this.
+    >
+    > This one is for those who question themselves. For those who don't know. Or maybe it's just a spark, for anyone who wants to truly raise their girls. Or maybe it's just my desire to write. Hah.
+    >
+    > From the bottom of my heart: **Set 5.3: The Tireless.**
+    >
+    > -# It begins after Night Check Report. From there, your next thirteen runs tell one story, in order, at any hour. Finish it, and the night stays a little brighter for you: +3% special chance, 22:00 to 06:00 JST, for good.
 
 1. **Luna-chan** (owner's version, 2026-12-24; Marche Lorraine speaks through her puppet "Maru-chan", per her notes)
     > Rudolf: ...Ah. Excuse the pile of suggestions. Probably Suzuka asking for her morning runs... again... *sighs* This girl sure is persistent. ...Ahem, anyways.
