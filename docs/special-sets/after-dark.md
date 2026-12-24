@@ -386,12 +386,18 @@ Set name idea: **Tracen After Dark: The Tireless**. One `{user}` per scene. Rewr
     > Neo: You see, Trainer... A "reply" came this year. It is right in front of Neo Universe. A small star, 『sleeping』. Good night, until we face the sun.
     > *The last thing you remember is the caress of the night wind. Or a hand. You'll never know.*
 
-11. **One More Lap** (owner, 2026-12-24: its own scene, Suzuka only. She brings up the four-page request from scenes 1, 5 and 6, and there is no commentary at all, because the trainer is asleep: that is the point)
-    > *Almost morning. Footsteps on wet grass, circling once to the left before they stop.*
-    > Suzuka: ...Uso desho. {user}-san? Asleep on the lawn. Both of you.
-    > Suzuka: Fuji-senpai said to follow the glow. ...You're still glowing a little.
+11. **One More Lap** (owner's version, 2026-12-24, on Claude's longer draft. The trainer is asleep: no commentary at all, which is the point. Neo stayed awake to watch over them and hands over. Claude's fill: Suzuka's "As promised, she says" line. "Neo-san" and "Groove-san" are the owner's; canon forms are unverified. In scene 10, the unitalicised lines mean the reader is the character (owner))
+    > *Dawn. Footsteps on wet grass, circling once to the left.*
+    > Suzuka: Fuu... The dawning sky. The morning wind feels nice on my cheeks. I wonder what happened to Groove-san... normally she'd be all over me by now– hmm. Perhaps I know why~
+    > Suzuka: ...Uso desho. Neo-san? Out here? You're being... ahhh. You're 『curious』, aren't you?
+    > Neo: Negative. Neo Universe was observing. Until the sun. As– as promised. The small star is 『safe』. ...『Handover』 completed according to plan. Neo Universe leaves it to you.
+    > Suzuka: Fufu... "As promised", she says. Good morning, Neo-san. Or good night. ...She stayed up for you, you know. I wonder what that makes you to her.
+    > Suzuka: Hmmm... {user}-san? Asleep on the lawn. ...Fuji-senpai said to follow the glow. You *are* still glowing a little, huh. How funny.
+    > Suzuka: Hmm... so peaceful. You were up all night, weren't you. Fuji-senpai was smiling at the door this morning. A real one, I think. ...It's somehow calming. You look peaceful too. Not smiling, though. Shame.
     > Suzuka: ...I wonder if Kaichou read my request. For the morning runs. I only wrote four pages. ...Was that too short?
-    > Suzuka: I've already finished my morning practice, so... it's fine. I'll carry you back. One at a time. It's just one more lap.
+    > Suzuka: ...
+    > Suzuka: I've already finished my morning practice, so... it's fine. I'll carry you back. It's just one more lap.
+    > Suzuka: ...When I close my eyes before sleeping, the views I've run through come back to me. I hope yours are nice ones, Trainer.
 
 12. **Signatures** (the ending)
     > *You wake up in your own bed. There's a note on your desk. The handwriting is trying very, very hard.*
