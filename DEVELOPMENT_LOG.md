@@ -6,6 +6,10 @@ Newest first. Each entry records what changed and, more importantly, why.
 
 
 
+## 2026-12-24: One trainer ungrounded
+
+Owner's ask: trainer `457773317739380738` is no longer grounded. A data migration (`20261224100000_unground_trainer`) sets their `groundedRuns` to 0 in every guild. One time only: the gate line grounds them again if they find it again. No code changes.
+
 ## 2026-12-24: Tracen After Dark, part 3 (Set 5.3: The Tireless)
 
 Opens on Monday 2026-12-28 at 22:00 JST (`AFTER_DARK_3_OPENS`, 13:00 UTC), with its notice (`2026-12-28-after-dark-3`). The chapters are the owner's, in `docs/special-sets/after-dark.md`, copied into code from there by script.
