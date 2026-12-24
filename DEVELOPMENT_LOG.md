@@ -6,6 +6,21 @@ Newest first. Each entry records what changed and, more importantly, why.
 
 
 
+## 2026-12-24: Tracen After Dark, part 3 (Set 5.3: The Tireless)
+
+Opens on Monday 2026-12-28 at 22:00 JST (`AFTER_DARK_3_OPENS`, 13:00 UTC), with its notice (`2026-12-28-after-dark-3`). The chapters are the owner's, in `docs/special-sets/after-dark.md`, copied into code from there by script.
+
+- **A story set** (`SpecialSet.story`), the first one. Its thirteen chapters are specials, but never in a pool or a boost (`STORY_SETS`, left out by `rarePoolFor`). The set is locked behind Night Check Report (`requires: 'after-dark-2.finale'`).
+- **Delivery:** a new forced source, `story` (priority 2, between a guarantee and the tent's intro). Once the set is unlocked, on and open, each ping is the next unfound chapter, in list order, one per run, at any hour. It waits while the set is off, while the trainer is grounded, and before the launch. A chapter never repeats; it can be read again in Specials.
+- **Boosts:** a chapter spends none (`ForcedPing.sparesBoosts`, a general field the scheduler honours). The owner had accepted the cost; sparing them is kinder and costs nothing.
+- **The Tireless** (`TIRELESS_BUFF`): whoever has found the last chapter (Signatures) gets +3% special chance from their usual pool between 22:00 and 06:00 JST, for good. Nothing is stored: it is read from their finds. The last chapter says so in a footer; the Boosts view lists it at night and says when it returns by day.
+- **Scene 6 is two pings** ("...at 3 AM," and "...Again."), so the titles of chapters 5 to 7 read as one sentence. Claude added `{user}` to Groove's "you go in" line in the second, so that ping still mentions the trainer.
+- **One link in a text:** The Light Left On ends on the owner's reference link. The credit check now names it as the one exception.
+- **`setsUnlockedBy`** no longer announces a set with no line open yet, so finding Night Check Report before the launch does not name Set 5.3 early.
+- **`AFTER_DARK_SETS`** includes Set 5.3: grounding makes its next chapter wait. The night shift does nothing to it.
+- **Media:** `tachyon-cafe.mp4`, from the artist's original upload (Fuengs), credited by link.
+- **Tests:** block "tireless" in `scripts/test-scheduler.ts` (16 checks); every suite passes with today's clock and with the clock set after the launch.
+
 ## 2026-12-23: Tracen After Dark, part 2 (Set 5.2: Enforcers)
 
 Opens at 22:00 JST on 2026-12-23 (`AFTER_DARK_2_OPENS`, 13:00 UTC), with its notice (`2026-12-23-after-dark-2`). Lines are in `docs/special-sets/after-dark.md`, copied into code from there.

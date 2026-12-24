@@ -4,7 +4,7 @@
   "name_jp": "アイネスフウジン",
   "kind": "uma",
   "one_liner": "Cheerful, hard-working big sister who juggles endless part-time jobs and front-running races to make her family happy.",
-  "personality": "Bright, bubbly and endlessly busy: she ends sentences with a sing-song 'nano', greets people with 'harohoro~' and constantly talks about her part-time jobs (cafes, deliveries, stalls, moving work) and her little sisters. Underneath the energy she is a natural caretaker who fusses over the trainer's meals, sleep and clothes, and can't say no to requests. Before races her lines show real pressure about living up to her family's support ('I have to answer them with my running').",
+  "personality": "Bright, bubbly and endlessly busy: she ends sentences with a sing-song 'nano', greets people with 'haroharo~' and constantly talks about her part-time jobs (cafes, deliveries, stalls, moving work) and her little sisters. Underneath the energy she is a natural caretaker who fusses over the trainer's meals, sleep and clothes, and can't say no to requests. Before races her lines show real pressure about living up to her family's support ('I have to answer them with my running').",
   "speech": {
     "first_person": "atashi (あたし)",
     "calls_trainer": "Trainer (トレーナー, no honorific) and kimi (キミ)",
@@ -17,7 +17,7 @@
       },
       {
         "jp": "はろはろ",
-        "romaji": "harohoro",
+        "romaji": "haroharo",
         "meaning": "her 'hello hello' greeting"
       },
       {
@@ -159,7 +159,7 @@
     {
       "voice_id": 95003,
       "jp": "はろはろ！アイネスフウジンなの！",
-      "en": "Harohoro! I'm Ines Fujin, nano!"
+      "en": "Haroharo! I'm Ines Fujin, nano!"
     },
     {
       "voice_id": 10001,
@@ -188,7 +188,7 @@
     }
   ],
   "timer_line_ideas": [
-    "Harohoro, {user}! Your independent run just wrapped up, nano! Come check the results with me, okay? Big sis kept an eye on the clock the whole time!",
+    "Haroharo, {user}! Your independent run just wrapped up, nano! Come check the results with me, okay? Big sis kept an eye on the clock the whole time!",
     "Order up~! One finished Independent Training, served fresh for {user}! Come take a look before it gets cold, nano. Yoroyoro~!"
   ],
   "data_gaps": [

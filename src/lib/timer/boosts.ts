@@ -1,6 +1,6 @@
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle, EmbedBuilder } from 'discord.js';
 import { prisma } from '../../db/prisma';
-import { AFTER_DARK_SETS, EARLY_START, GROUNDED_CHANCE, RARE_OPENERS, isNightShift, nightWeighted, PAUSED_SETS, setLinesPool, PERSONAL_BOOSTS, RARE_OPENER_CHANCE, effectiveChance, SEASONAL_BUFFS, SPECIAL_SETS, activeSeasonals, boostPool, isOpenAt, guestSlice, outcomeBoostByKey, outcomeBoostLabel, outcomeBoostPool, rarePoolFor, specialById, type SeasonalBuff } from './openers';
+import { AFTER_DARK_SETS, EARLY_START, GROUNDED_CHANCE, RARE_OPENERS, isNightShift, nightWeighted, TIRELESS_BUFF, PAUSED_SETS, setLinesPool, PERSONAL_BOOSTS, RARE_OPENER_CHANCE, effectiveChance, SEASONAL_BUFFS, SPECIAL_SETS, activeSeasonals, boostPool, isOpenAt, guestSlice, outcomeBoostByKey, outcomeBoostLabel, outcomeBoostPool, rarePoolFor, specialById, type SeasonalBuff } from './openers';
 import { fortuneButton, fortuneToday, hasTent } from './fortune';
 import { activeBoosts, foundSpecialIds, groundedLeft, groundedSettings, lockedSetsFor, trainerPool, wakeForNewLines, type ExtraChance } from './rares';
 import { getUserSettings, type UserSettings } from './userSettings';
@@ -31,6 +31,8 @@ function percent(chance: number): string {
  *     special pool;
  *   - their personal boost (`PERSONAL_BOOSTS`), if they have one: its chance,
  *     drawn from their usual special pool;
+ *   - The Tireless (`TIRELESS_BUFF`), once they have finished Set 5.3: its
+ *     chance, drawn from their usual special pool, from 22:00 to 06:00 JST;
  *   - their weekly tier (`WEEKLY_TIERS`: Abusers, Enjoyers, Regulars), from
  *     their place in the latest awarded week: its chance, drawn from their
  *     usual special pool, until the next week's results;
@@ -57,7 +59,8 @@ export async function extraChances(
     now: Date = new Date(),
     buffs: readonly SeasonalBuff[] = SEASONAL_BUFFS,
 ): Promise<ExtraChance[]> {
-    const guests = guestSlice(await foundSpecialIds(guildId, discordUserId), settings.disabledSets, lockedSets);
+    const foundIds = await foundSpecialIds(guildId, discordUserId);
+    const guests = guestSlice(foundIds, settings.disabledSets, lockedSets);
     if (!settings.boosts) return guests ? [guests] : [];
     // A paused set (SpecialSet.paused) gives no new finds, so no boost draws on it.
     const usable = (setId: string) => !settings.disabledSets.includes(setId) && !lockedSets.includes(setId) && !PAUSED_SETS.includes(setId);
@@ -96,6 +99,8 @@ export async function extraChances(
     // Grounded (owner, 2026-12-23): +2% from everything else, for its runs.
     const grounded = await groundedLeft(guildId, discordUserId);
     if (grounded > 0) extras.push({ chance: GROUNDED_CHANCE, pool, label: `Grounded: no Tracen After Dark lines, ${grounded} run${grounded === 1 ? '' : 's'} left.` });
+    // The Tireless (owner, 2026-12-24): Set 5.3 finished, +3% from the usual pool at night, for good.
+    if (foundIds.has(TIRELESS_BUFF.special) && isNightShift(now)) extras.push({ chance: TIRELESS_BUFF.chance, pool, label: TIRELESS_BUFF.label });
     const tier = await weeklyTierOf(guildId, discordUserId);
     if (tier) extras.push({ chance: tier.chance, pool, label: `${tier.label} Until next week's results.` });
     for (const buff of activeSeasonals(now, buffs)) {
@@ -209,6 +214,10 @@ export async function boostsView(guildId: string, discordUserId: string, now: Da
     // Owner, 2026-12-07: from 22:00 to 06:00 JST, After Dark lines come up twice as often (no extra chance overall).
     if (isNightShift(now) && pool.some((t) => RARE_OPENERS.some((o) => AFTER_DARK_SETS.includes(o.set) && o.text === t))) {
         lines.push('-# Night shift: Tracen After Dark lines come up twice as often until 06:00 JST.');
+    }
+    // By day, a finisher of Set 5.3 is told when The Tireless comes back.
+    if (!isNightShift(now) && (await foundSpecialIds(guildId, discordUserId)).has(TIRELESS_BUFF.special)) {
+        lines.push(`-# The Tireless: +${percent(TIRELESS_BUFF.chance)} from 22:00 to 06:00 JST.`);
     }
     if (!timer?.earlyStart && !nothing) {
         lines.push(

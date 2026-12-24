@@ -14,10 +14,13 @@
  *     rolls its outcomes, and spends running boosts like any special ping.
  *   - A forced scene (`text`, no special) rolls nothing, so it spends no
  *     boosts. A scheduled lesson still counts it as a run.
+ *   - A story chapter (`sparesBoosts`) is a special that spends no boosts:
+ *     the trainer did not choose when its thirteen runs fall.
  *   - A Fortune Tent curse never blocks a forced ping: it only lowers the
  *     random roll, and a forced ping skips the roll.
  */
-import { closedSpecialsFor, guaranteedOpener, type OutcomeState } from './rares';
+import { closedSpecialsFor, foundSpecialIds, guaranteedOpener, type OutcomeState } from './rares';
+import { PAUSED_SETS, SPECIAL_SETS, STORY_SETS, isOpenAt } from './openers';
 import { tentIntroDue, tentIntroShown, tentIntroText } from './fortune';
 
 /** A ping that must happen, from one source. */
@@ -31,6 +34,8 @@ export interface ForcedPing {
     text?: string;
     /** Run after it posts (e.g. "the intro was shown"). */
     shown?: () => Promise<void>;
+    /** This ping leaves the trainer's running boosts as they are (a story chapter). */
+    sparesBoosts?: boolean;
 }
 
 /** What a source needs to decide whether it is due. */
@@ -39,6 +44,8 @@ export interface ForcedContext {
     discordUserId: string;
     state: OutcomeState;
     lockedSets: readonly string[];
+    /** The sets the trainer has off, grounding included (`groundedSettings`). */
+    disabledSets?: readonly string[];
     now: Date;
 }
 
@@ -56,7 +63,9 @@ export interface ForcedSource {
 /**
  * Every forced ping, by priority. A guaranteed special beats the tent's
  * introduction: a lesson owed (or a guest, or a one-time rig) should not be
- * delayed by a scene, and the scene loses nothing by waiting.
+ * delayed by a scene, and the scene loses nothing by waiting. A story's
+ * chapter sits between them: a debt from a roll comes first, and the tent's
+ * introduction can wait out a story.
  */
 export const FORCED_SOURCES: readonly ForcedSource[] = [
     {
@@ -71,9 +80,28 @@ export const FORCED_SOURCES: readonly ForcedSource[] = [
         },
     },
     {
-        id: 'tent-intro',
+        id: 'story',
         forced: true,
         priority: 2,
+        note: "A story set's next chapter (`SpecialSet.story`: Set 5.3, The Tireless): once the set is unlocked (Night Check Report found), every ping is its next unfound chapter, in order, until the last. Spends no boosts.",
+        async due(ctx) {
+            const sets = SPECIAL_SETS.filter(
+                (s) => STORY_SETS.includes(s.id) && !ctx.lockedSets.includes(s.id) && !PAUSED_SETS.includes(s.id) && !(ctx.disabledSets ?? []).includes(s.id),
+            );
+            if (sets.length === 0) return null;
+            const found = await foundSpecialIds(ctx.guildId, ctx.discordUserId);
+            for (const set of sets) {
+                const next = set.openers.find((o) => !found.has(o.id));
+                // The next chapter not open yet (before the launch): the story waits; no skipping ahead.
+                if (next && isOpenAt(next, ctx.now)) return { source: 'story', forced: true, opener: next.text, sparesBoosts: true };
+            }
+            return null;
+        },
+    },
+    {
+        id: 'tent-intro',
+        forced: true,
+        priority: 3,
         note: "Fuku-chan's Fortune Tent introduction: once, on the run after the unlock (`TimerUserSettings.tentIntroOwed`). A scene, not a special. The Fortune button waits for it.",
         async due(ctx) {
             if (!(await tentIntroDue(ctx.guildId, ctx.discordUserId, false, ctx.now))) return null;
