@@ -213,6 +213,19 @@ export const SCHEDULED_NOTICES: readonly { key: string; at: Date; text: string }
             "Yes, someone was still impaled on the gate as we speak. What do you mean we're out of JoJo references?!",
         ].join('\n'),
     },
+    {
+        // Owner, 2026-12-24: Tracen After Dark, part 3, with its set (AFTER_DARK_3_OPENS): Monday, 22:00 JST.
+        // Short on purpose (owner: "nobody cares about details"). The last line is Neo Universe's.
+        key: '2026-12-28-after-dark-3',
+        at: new Date('2026-12-28T13:00:00Z'),
+        text: [
+            'The rule-breakers are caught. The enforcers have filed their report. And yet, in the night, hearts still flutter and souls still ache.',
+            '',
+            "**Set 5.3: The Tireless** is open. A continuous story about a wild night, and a trainer who wouldn't sleep until everyone was home.",
+            '',
+            '『Signal』, received. 『Rendezvous』 point: the night. ...Neo Universe will be waiting.',
+        ].join('\n'),
+    },
 ];
 
 /** How long after its time a scheduled notice may still be set (the bot was down). */

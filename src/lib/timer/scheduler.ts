@@ -194,11 +194,12 @@ async function processExpiredTimers(client: Client): Promise<void> {
                 // Reminder lines don't repeat within 4 pings in a row (see COMMON_NO_REPEAT).
                 const commons = commonsFor(await recentCommons(timer.guildId, timer.discordUserId));
                 // Forced pings (forced.ts): a guaranteed special (a lesson, a guest, a rig),
-                // then the tent's intro. The highest priority due fires; the rest wait.
+                // then a story's next chapter (Set 5.3), then the tent's intro. The highest
+                // priority due fires; the rest wait.
                 const state = await outcomeState(timer.guildId, timer.discordUserId);
                 // Rainbow borders left (a failed 3 AM Experiment), read before this ping changes it.
                 const rainbowLeft = (await prisma.timerUserSettings.findUnique({ where: { guildId_discordUserId: { guildId: timer.guildId, discordUserId: timer.discordUserId } }, select: { rainbowRuns: true } }))?.rainbowRuns ?? 0;
-                const forced = await nextForcedPing({ guildId: timer.guildId, discordUserId: timer.discordUserId, state, lockedSets, now });
+                const forced = await nextForcedPing({ guildId: timer.guildId, discordUserId: timer.discordUserId, state, lockedSets, disabledSets: settings.disabledSets, now });
                 const guaranteed = forced?.opener;
                 // A forced scene (no special): the tent's intro.
                 const intro = forced !== null && forced.opener === undefined;
@@ -243,8 +244,9 @@ async function processExpiredTimers(client: Client): Promise<void> {
                 await scheduleNotificationDeletion(timer.channelId, message.id, pingMinutes(settings));
                 // Boosts tick down only while on (off pauses them). A boost
                 // this ping grants starts after it, with its full count. The
-                // tent's intro ping rolls nothing, so it spends nothing either.
-                if (settings.boosts && !intro) await spendBoosts(timer.guildId, timer.discordUserId);
+                // tent's intro ping rolls nothing, so it spends nothing either; nor
+                // does a ping that spares them (`ForcedPing.sparesBoosts`: a story chapter).
+                if (settings.boosts && !intro && !forced?.sparesBoosts) await spendBoosts(timer.guildId, timer.discordUserId);
                 // A scheduled guarantee (Ramonu's lesson) counts down one run on every other ping.
                 await tickGuarantee(timer.guildId, timer.discordUserId, opener);
                 await tent?.record();

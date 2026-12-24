@@ -208,7 +208,8 @@ async function main() {
     // Paused sets (The Mejiro Estate, owner 2026-11-10) give no new finds: never in the pool.
     // A special not open yet (Matikanefukukitaru, until the Fortune Tent opens) is in no pool either.
     // Guests are in the usual pool too (owner, 2026-11-19); other extras never.
-    const liveSpecials = RARE_OPENERS.filter((o) => !openers.PAUSED_SETS.includes(o.set) && (!o.extra || o.guest) && openers.isOpenAt(o)).length;
+    // A story set's chapters (Set 5.3) are never in a pool.
+    const liveSpecials = RARE_OPENERS.filter((o) => !openers.PAUSED_SETS.includes(o.set) && !openers.STORY_SETS.includes(o.set) && (!o.extra || o.guest) && openers.isOpenAt(o)).length;
     const set1Open = openers.SPECIAL_SETS[0]!.openers.filter((o) => openers.isOpenAt(o)).length;
     check('sets: all on gives every special of the sets not paused (guests too; other extras never)', openers.rarePoolFor([]).length, liveSpecials);
     check('sets: a set off leaves its specials out', openers.rarePoolFor(['set1']).length, liveSpecials - set1Open);
@@ -225,11 +226,11 @@ async function main() {
     const loves = RARE_OPENERS.find((o) => o.id === 'os.loves')!;
     check('sets: Curren Chan is the last of Set 1', [curren.set, openers.SPECIAL_SETS[0]!.openers.at(-1)?.name], ['set1', 'Curren Chan']);
     check('fill: every {user} and {set_name}', [openers.fillOpener(loves.text, 'u9').includes('{'), openers.fillOpener(loves.text, 'u9').split('<@u9>').length - 1, openers.fillOpener(loves.text, 'u9').includes('in #OnlineSensations.')], [false, 2, true]);
-    check('locks: each gated set is locked until its special (Curren Chan, the Mejiro Family line)', await rares.lockedSetsFor(XG, 'u1'), ['online-sensations', 'mejiro-estate']);
+    check('locks: each gated set is locked until its special (Curren Chan, the Mejiro Family line)', await rares.lockedSetsFor(XG, 'u1'), ['online-sensations', 'mejiro-estate', 'after-dark-3']);
     // Set 1 and Set 1.2 (Fukukitaru, from TENT_OPENS) are the ungated sets.
     check('locks: a locked set is out of the pool', openers.rarePoolFor([], ['online-sensations', 'mejiro-estate']).length, RARE_OPENERS.filter((o) => (o.set === 'set1' || o.set === 'set1-2' || o.set === 'after-dark' || o.set === 'after-dark-2') && !o.extra && openers.isOpenAt(o)).length);
     await rares.recordRareOpener(XG, 'u1', curren.text);
-    check('locks: open once Curren Chan is found (only that set)', [await rares.lockedSetsFor(XG, 'u1'), await rares.lockedSetsFor(XG, 'u2')], [['mejiro-estate'], ['online-sensations', 'mejiro-estate']]);
+    check('locks: open once Curren Chan is found (only that set)', [await rares.lockedSetsFor(XG, 'u1'), await rares.lockedSetsFor(XG, 'u2')], [['mejiro-estate', 'after-dark-3'], ['online-sensations', 'mejiro-estate', 'after-dark-3']]);
     const collabs = openers.boostPool('online-sensations', 'collab');
     check('boost: covers every #OnlineSensations line, Loves and #Celebrate included', [collabs.length, collabs.includes(loves.text), RARE_OPENERS.filter((o) => collabs.includes(o.text)).map((o) => o.name).includes('#Celebrate')], [openers.SPECIAL_SETS[1]!.openers.length, true, true]);
     check('boost: a plain special grants nothing', await rares.grantBoost(XG, 'u1', curren.text), false);
@@ -902,7 +903,7 @@ async function main() {
             const rolledGate = openers.rollOutcome(gate, 0.5)!;
             check('grounded: the gate grounds you for 30 runs (+2%)', [rolledGate.grounded, openers.GROUNDED_CHANCE], [30, 0.02]);
             await rares.applyOutcome(G2, 'g1', gate.text, rolledGate);
-            check('grounded: 30 runs saved; both After Dark sets count as off', [await rares.groundedLeft(G2, 'g1'), rares.groundedSettings({ disabledSets: ['set1'] }, 30).disabledSets, rares.groundedSettings({ disabledSets: ['set1'] }, 0).disabledSets], [30, ['set1', 'after-dark', 'after-dark-2'], ['set1']]);
+            check('grounded: 30 runs saved; the After Dark sets count as off', [await rares.groundedLeft(G2, 'g1'), rares.groundedSettings({ disabledSets: ['set1'] }, 30).disabledSets, rares.groundedSettings({ disabledSets: ['set1'] }, 0).disabledSets], [30, ['set1', 'after-dark', 'after-dark-2', 'after-dark-3'], ['set1']]);
             await prisma.timerUserSettings.deleteMany({ where: { guildId: G2 } });
             const night = new Date('2026-12-23T14:00:00Z');
             const hole = openers.specialById('after-dark-2.hole')!.text;
@@ -910,6 +911,66 @@ async function main() {
             const lp = await import('../src/lib/timer/livePanel');
             const n2 = lp.SCHEDULED_NOTICES.find((n) => n.key === '2026-12-23-after-dark-2');
             check('after dark 2: its notice is at 22:00 JST, no em dashes', [n2?.at.toISOString(), n2?.text.includes('\u2014')], ['2026-12-23T13:00:00.000Z', false]);
+        }
+        // Tracen After Dark, part 3 (owner, 2026-12-24): Set 5.3, The Tireless. A story: thirteen chapters, forced, in order.
+        {
+            const ad3 = openers.SPECIAL_SETS.find((x) => x.id === 'after-dark-3')!;
+            const OPEN3 = openers.AFTER_DARK_3_OPENS;
+            const before3 = new Date(OPEN3.getTime() - 60_000);
+            const at3 = new Date(OPEN3.getTime() + 60_000);
+            const G3 = `test-ad3-${Date.now()}`;
+            const fm = await import('../src/lib/timer/forced');
+            const finale = openers.specialById('after-dark-2.finale')!;
+            check(
+                'tireless: Set 5.3, thirteen chapters on Monday 2026-12-28 at 22:00 JST, one {user} each, no em dashes; a story, locked behind Night Check Report',
+                [openers.setNumber(ad3), ad3.name, ad3.openers.length, OPEN3.toISOString(), ad3.openers.every((o) => o.opensAt === OPEN3), ad3.openers.every((o) => o.text.split('{user}').length === 2), ad3.openers.some((o) => o.text.includes('\u2014')), ad3.story, ad3.requires],
+                ['5.3', 'Tracen After Dark: The Tireless', 13, '2026-12-28T13:00:00.000Z', true, true, false, true, 'after-dark-2.finale'],
+            );
+            check('tireless: the chapters in order', ad3.openers.map((o) => o.name), ['Luna-chan', 'Not Kaichou,', 'Teio Step', '...Just Rudolf.', 'The Light Left On,', '...at 3 AM,', '...Again.', 'Afterglow', 'The Night Watch', 'Haroharo', 'Rendezvous', 'One More Lap', 'Signatures']);
+            // Owner, 2026-12-24: every word Neo Universe marks uses the Japanese brackets, never straight quotes.
+            const neoLines = ad3.openers.flatMap((o) => o.text.split('\n')).filter((l) => l.startsWith('Neo:'));
+            check('tireless: Neo Universe marks her words with the Japanese brackets only', [neoLines.length > 10, neoLines.some((l) => l.includes('"'))], [true, false]);
+            check('tireless: no chapter is ever in a pool, before or after the launch', [openers.rarePoolFor([], [], before3), openers.rarePoolFor([], [], at3)].map((pool) => pool.filter((x) => ad3.openers.some((o) => o.text === x)).length), [0, 0]);
+            const ctx3 = async (user: string, now: Date, disabledSets: string[] = []) => ({ guildId: G3, discordUserId: user, state: await rares.outcomeState(G3, user), lockedSets: await rares.lockedSetsFor(G3, user), disabledSets, now });
+            check('tireless: nothing until Night Check Report is found', await fm.nextForcedPing(await ctx3('s1', at3)), null);
+            await rares.recordRareOpener(G3, 's1', finale.text);
+            check('tireless: the report found before the launch: the story waits, and the set is not announced', [await fm.nextForcedPing(await ctx3('s1', before3)), openers.setsUnlockedBy(finale.text, ['after-dark-3'], before3).length], [null, 0]);
+            check('tireless: after the launch the report announces the set', openers.setsUnlockedBy(finale.text, ['after-dark-3'], at3).map((x) => x.id), ['after-dark-3']);
+            const first = await fm.nextForcedPing(await ctx3('s1', at3));
+            check('tireless: then the next ping is chapter one, forced, and it spares the boosts', [first?.source, first?.forced, first?.opener === ad3.openers[0]!.text, first?.sparesBoosts], ['story', true, true, true]);
+            check('tireless: it waits while the set is off (or grounded: the After Dark sets count as off)', [await fm.nextForcedPing(await ctx3('s1', at3, ['after-dark-3'])), rares.groundedSettings({ disabledSets: [] as string[] }, 5).disabledSets.includes('after-dark-3')], [null, true]);
+            // Every chapter in turn, each found before the next comes.
+            const told: string[] = [];
+            for (let i = 0; i < 20; i++) {
+                const ping = await fm.nextForcedPing(await ctx3('s1', at3));
+                if (!ping?.opener) break;
+                told.push(openers.specialIdOf(ping.opener) ?? '?');
+                await rares.recordRareOpener(G3, 's1', ping.opener);
+            }
+            check('tireless: thirteen pings in a row tell the story in order, then it ends', [told, await fm.nextForcedPing(await ctx3('s1', at3))], [ad3.openers.map((o) => o.id), null]);
+            // A guarantee owed (a lesson, a guest) still comes first.
+            await rares.recordRareOpener(G3, 's2', finale.text);
+            await prisma.timerUserSettings.upsert({ where: { guildId_discordUserId: { guildId: G3, discordUserId: 's2' } }, create: { guildId: G3, discordUserId: 's2', guaranteedSpecialId: 'set1.curren', guaranteedInRuns: 1 }, update: {} });
+            check('tireless: a guarantee owed fires before the story', (await fm.nextForcedPing(await ctx3('s2', at3)))?.source, 'guarantee');
+            // The Tireless: +3% from 22:00 to 06:00 JST for a finisher, for good; nothing by day, nothing for anyone else.
+            const { extraChances: ec3, boostsView: bv3 } = await import('../src/lib/timer/boosts');
+            const us3 = await import('../src/lib/timer/userSettings');
+            const night3 = new Date('2027-03-01T15:00:00Z');
+            const day3 = new Date('2027-03-01T03:00:00Z');
+            const tireless = async (user: string, now: Date) =>
+                (await ec3(G3, user, { ...(await us3.getUserSettings(G3, user)), boosts: true }, [], false, ['x'], now)).filter((e) => e.label === openers.TIRELESS_BUFF.label).map((e) => e.chance);
+            check('tireless: the buff is +3% at night for a finisher, months later too; not by day; not for others', [await tireless('s1', night3), await tireless('s1', day3), await tireless('s2', night3)], [[0.03], [], []]);
+            const view3 = async (now: Date) => (await bv3(G3, 's1', now)).embeds[0]!.toJSON().description ?? '';
+            check('tireless: the Boosts view lists it at night and says when it returns by day', [(await view3(night3)).includes('**+3%** The Tireless:'), (await view3(day3)).includes('-# The Tireless: +3% from 22:00 to 06:00 JST.')], [true, true]);
+            const sig = openers.specialById('after-dark-3.signatures')!;
+            check('tireless: the last chapter says so in its footer', openers.rollOutcome(sig, 0.5)?.footer, '-# The Tireless: from now on, +3% special chance between 22:00 and 06:00 JST. For good.');
+            const glow = openers.specialById('after-dark-3.afterglow')!;
+            check('tireless: the Tachyon clip is there and credited to its artist', [(await import('fs')).existsSync(openers.specialMediaPath(glow.text) ?? ''), glow.credit], [true, 'Video: <https://youtu.be/NJgILK00LH0>']);
+            const lp3 = await import('../src/lib/timer/livePanel');
+            const n3 = lp3.SCHEDULED_NOTICES.find((n) => n.key === '2026-12-28-after-dark-3');
+            check('tireless: its notice is at 22:00 JST on Monday, no em dashes, no straight quotes', [n3?.at.toISOString(), n3?.text.includes('\u2014'), n3?.text.includes('"')], ['2026-12-28T13:00:00.000Z', false, false]);
+            await prisma.rareOpenerHit.deleteMany({ where: { guildId: G3 } });
+            await prisma.timerUserSettings.deleteMany({ where: { guildId: G3 } });
         }
         check('rainbow: the box takes the colour; plain pings stay orange', [(pb.pingBox({ text: 'x', accent: 0x123456 }).components[0]!.toJSON() as { accent_color?: number }).accent_color, (pb.pingBox({ text: 'x' }).components[0]!.toJSON() as { accent_color?: number }).accent_color], [0x123456, 0xf2a87a]);
         // 22:00 JST = 13:00 UTC; 06:00 JST = 21:00 UTC.
@@ -1013,7 +1074,8 @@ async function main() {
     const chuMedia = openers.specialMediaPath(chu.text);
     check('media: #ChuChuChallenge has its video, and the file exists', [chuMedia?.endsWith('chu-chu-challenge.mp4'), chuMedia ? fs.existsSync(chuMedia) : false], [true, true]);
     check('media: under Discord\'s 10 MB upload limit', chuMedia ? fs.statSync(chuMedia).size < 10 * 1024 * 1024 : false, true);
-    check('credit: each video or picture is credited in its own field (#ChuChuChallenge, the photograph, Teio\'s pose), never in the text', [RARE_OPENERS.filter((o) => o.credit).map((o) => [o.id, o.credit]), RARE_OPENERS.some((o) => /youtu\.?be/.test(o.text))], [[['os.chu', 'Video: <https://youtu.be/hJ78i-6uwGM>'], ['mejiro.photo', 'Art: <https://x.com/mokumoku_warabi/status/1783425000428757341>'], ['guest.teio', 'Video: <https://youtube.com/shorts/l-8i2u6T4CM>'], ['after-dark.getinthecar', 'Video: <https://x.com/TheSafeAnnaAnon/status/2053956931832926545>']], false]);
+    // The one link inside a text is the owner's own (Set 5.3, The Light Left On: a reference, not media the bot posts).
+    check('credit: each video or picture is credited in its own field (#ChuChuChallenge, the photograph, Teio\'s pose), never in the text', [RARE_OPENERS.filter((o) => o.credit).map((o) => [o.id, o.credit]), RARE_OPENERS.filter((o) => /youtu\.?be/.test(o.text)).map((o) => o.id)], [[['os.chu', 'Video: <https://youtu.be/hJ78i-6uwGM>'], ['mejiro.photo', 'Art: <https://x.com/mokumoku_warabi/status/1783425000428757341>'], ['guest.teio', 'Video: <https://youtube.com/shorts/l-8i2u6T4CM>'], ['after-dark.getinthecar', 'Video: <https://x.com/TheSafeAnnaAnon/status/2053956931832926545>'], ['after-dark-3.afterglow', 'Video: <https://youtu.be/NJgILK00LH0>']], ['after-dark-3.lightlefton']]);
     const teioMedia = openers.specialMediaPath(openers.specialById('guest.teio')!.text);
     check('media: Teio\'s pose clip exists, under 10 MB', [teioMedia?.endsWith('halloween-pose.mp4'), teioMedia ? fs.existsSync(teioMedia) : false, teioMedia ? fs.statSync(teioMedia).size < 10 * 1024 * 1024 : false], [true, true, true]);
     // The media box: main text, subtext, media, credit under it, then the extras.
@@ -1159,7 +1221,7 @@ async function main() {
         // Forced pings (forced.ts, owner 2026-11-22): every source is forced; a guarantee beats the intro; the intro is a scene.
         {
             const forcedMod = await import('../src/lib/timer/forced');
-            check('forced: every source is marked forced, priorities unique, guarantee first', [forcedMod.FORCED_SOURCES.every((x) => x.forced === true), new Set(forcedMod.FORCED_SOURCES.map((x) => x.priority)).size === forcedMod.FORCED_SOURCES.length, [...forcedMod.FORCED_SOURCES].sort((a, b) => a.priority - b.priority).map((x) => x.id)], [true, true, ['guarantee', 'tent-intro']]);
+            check('forced: every source is marked forced, priorities unique, guarantee first', [forcedMod.FORCED_SOURCES.every((x) => x.forced === true), new Set(forcedMod.FORCED_SOURCES.map((x) => x.priority)).size === forcedMod.FORCED_SOURCES.length, [...forcedMod.FORCED_SOURCES].sort((a, b) => a.priority - b.priority).map((x) => x.id)], [true, true, ['guarantee', 'story', 'tent-intro']]);
             const FU = 'forced-u';
             await prisma.timerUserSettings.create({ data: { guildId: FG, discordUserId: FU, tentIntroOwed: true, tentUnlocked: true, guaranteedSpecialId: 'set1.matikane', guaranteedInRuns: 1 } });
             const ctx = async () => ({ guildId: FG, discordUserId: FU, state: await rares.outcomeState(FG, FU), lockedSets: [] as string[], now: OPEN });

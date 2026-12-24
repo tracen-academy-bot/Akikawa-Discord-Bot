@@ -239,6 +239,8 @@ Gating (owner, 2026-12-23): each catch unlocks only once the trainer has found t
 
 Set name idea: **Tracen After Dark: The Tireless**. One `{user}` per scene. Rewritten after a research pass (four researchers; sources and what changed are listed after the scenes).
 
+Built on 2026-12-24 for Monday 2026-12-28, 22:00 JST (see DEVELOPMENT_LOG.md). The second ping of scene 6 has `{user}` added in code ("Kisama. {user}, you go in.") so it mentions the trainer.
+
 Decided by the owner, 2026-12-24: the set is named **Tracen After Dark: The Tireless**. Scene 6 is two pings, split at its divider (13 pings in all). Scene titles 2 and 4, and 5 and 6, each read as one sentence. The night buff (owner, 2026-12-24): 22:00 to 06:00 JST only, permanent, landing with Signatures. Size: +3% (Claude's pick from the owner's 2/3/4; the owner has not objected).
 
 Sneak peek (the owner's own text, 2026-12-24, built on the relay draft; the owner posts it themselves. Per the owner, every word Neo marks uses 『』, never straight quotes):
