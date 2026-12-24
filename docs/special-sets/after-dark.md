@@ -354,13 +354,13 @@ Set name idea: **Tracen After Dark: The Tireless**. One `{user}` per scene. Rewr
     > Fuji: The most trustworthy light on campus. Oh, and the vice president thinks nobody saw her come in. We'll keep it that way.
     > Fenomeno: Boss is trustworthy. But it is very late. Stay-Up-Late Police, de arimasu. Move along to bed.
 
-9. **Haroharo** (owner's version, 2026-12-24. Fills by Claude: "a scientist through and through"; "Hishiama-san" (Ines is in Miho dorm, led by Hishi Amazon; the honorific is a guess). The LAST LINE is a placeholder by Claude: the owner found the earlier one too cheesy and may write their own)
+9. **Haroharo** (owner's version, 2026-12-24. Fills by Claude: "a scientist through and through"; "Hishiama-san" (Ines is in Miho dorm, led by Hishi Amazon; the honorific is a guess). The last line: sitting down and the Toughness Bar are Claude's, the threat to tell her sisters is the owner's; "Mou~" is Claude's stand-in for the owner's "Heyyy!")
     > Ines: Haroharo~ ...Trainer? You're glowing, nano. Is that a job? Does it pay? ...What do you mean you did this for free?! ...Well, I do know Tachyon for one would do this... Ah, fair enough. She's a scientist through and through, nano.
     > Ines: Me? Just back from the late shift. Newspapers at two, then practice a little more. Hishiama-san saw me come in past curfew, and looked the other way, nano. She does that. Worst case I ask Tachyon, but I'm scared I'll glow just like you...
     > Ines: H-hey! Don't make that face! Su-chan and Ru-chan need new shoes, and Ryan-chan's been covering for me in the mornings, and big sis is supposed to look cool, and–
     > *You say it back to her: "At night you have to rest properly, nano."*
     > Ines: ...Ahaha. Haaah... You see, that's my line. ...It's a lot, huh. You always say I can lean on you, and I always say "I'm fine, nano!"
-    > Ines: ...Okay. Ten minutes, {user}. I'll sit. Just ten, nano. ...Here, half my Toughness Bar. And don't tell Su-chan and Ru-chan that big sis sat down.
+    > Ines: ...Okay. Ten minutes, {user}. I'll sit. Just ten, nano. ...Here, half my Toughness Bar. And don't tell Su-chan and Ru-chan, of course. ...What do you mean you will if I keep this up?! Mou~! That's not fair, nano!
 
 10. **Rendezvous**
     > Neo: "Rendezvous" point, approaching. ...{user}. You're shining. There is 『curious』.
