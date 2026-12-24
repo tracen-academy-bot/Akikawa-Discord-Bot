@@ -416,7 +416,7 @@ Set name idea: **Tracen After Dark: The Tireless**. One `{user}` per scene. Rewr
     > At the very bottom: an oddly shaped star. No words.
     > ...And a tiny round handprint, plush-sized.
     >
-    > P.S. The moment you stood up, the note began to curl at the edges. You saved it. The curtains, not so much. Guess who's sleeping in the grass tonight, after their room caught on fire? *Somehow* the entire campus is mad at you, though. Perhaps you should have accepted one of the hundred-odd offers, silly.
+    > P.S. The moment you stood up, the note began to curl at the edges. You saved it. The curtains, not so much. Guess who's sleeping in the grass tonight, after their room caught on fire? *Somehow* the entire campus is mad at you, though. Perhaps you should have accepted one of the hundred-odd offers for a night over, silly.
 
 ### What the research changed, and why
 
