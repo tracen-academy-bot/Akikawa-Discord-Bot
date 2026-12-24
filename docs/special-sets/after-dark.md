@@ -293,13 +293,17 @@ Set name idea: **Tracen After Dark: The Tireless**. One `{user}` per scene. Rewr
     > Rudolf: ...It is not.
     > *As they walk away, another pair of ears stands up in a still-lit Student Council room...*
 
-5. **No Audience**
-    > Groove: Kisama. ...{user}. I saw Kaichou and Teio walk back together. ...Good.
-    > Groove: Don't stare. I'm tending the flowerbed. Purple roses. They don't need an audience to bloom. ...Listen. Bell crickets.
-    > Groove: Kaichou smiled tonight. A real one. I've stood beside her for years, and I still don't understand her puns until the next day. I keep the schedule, the rules, the discipline. I'm her support. ...So who supports the support? Mattaku. Forget I said–
-    > *You put a hand on her shoulder. Shh. Bed.*
-    > Groove: ...Eei. That is MY line. I'm the one who sends you to bed, tawake.
-    > Groove: ...Just for a moment, then. ...And you will tell no one about the roses. ...Thank you.
+5. **The Light Left On** (owner's version, 2026-12-24; title is Claude's placeholder. Groove starts at the flowerbed, sees Rudolf and Teio, then checks the lit council room. "get on my nerves" fills the owner's placeholder; "Kaichou" swapped in where the owner wrote "Rudolf", since Groove only says Kaichou. The last line links a clip the owner chose; Claude has not opened it. The address is in angle brackets to stop Discord's preview)
+    > *Ah, the... gardening? Groove. Clearly distressed...*
+    > Groove: Kisama. ...{user}. Ah, this? It's one of my hobbies. I like to see them grow, and the freshmen love it. Either way, I saw Kaichou and Teio walk back together. It seems like you did your job. I would have chastised Teio and forced her to sleep. *Sigh...*
+    > Groove: Then I saw this light. Kaichou never leaves a light on... not this late anyway. Even for her ventriloquism practice. So I came to check and... 'course she left in a hurry. Her pen isn't even capped.
+    > Groove: ...What? Don't stare. Someone has to finish these. Suzuka's morning-run request alone is four pages. Mattaku. This girl really needs a stern talking-to, huh.
+    > Groove: ...You can speak, you know. But anyway... Kaichou smiled tonight. A real one. It's not like I'm jealous, but... I'm quite curious how it would feel to... speak like this. You get on my nerves like this, by the way... but I wouldn't mind it. I just wonder how much it means, being catered to–
+    > *You cap the pen, and switch off the lamp. Shh. Bed.*
+    > Groove: ...Eei. That is MY line. I'm the one who sends you to bed, tawake. Just... let me...
+    > *And yet in the darkness, you can still see her eyes waver.*
+    > Groove: ...Just for a moment, then. Just, stay with me and listen. ...And you will tell no one about this. ...Thank you.
+    > [*Why waste time, say lot word when few word do trick?*](<https://www.youtube.com/watch?v=_K-L9uhsBLM>)
 
 6. **3 AM, Again**
     > *A crash from the lab wing. Then shouting.*
