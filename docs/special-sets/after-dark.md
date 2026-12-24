@@ -339,17 +339,17 @@ Set name idea: **Tracen After Dark: The Tireless**. One `{user}` per scene. Rewr
     > *And her wicked eyes are back to mania again. How fascinating.*
     > [Tachyon: How fantastic. Cafeeee~ Cafffffeeeeeeeeee!](<https://youtube.com/shorts/3wIFuBWo6Vk>)
 
-8. **The Night Watch**
+8. **The Night Watch** (owner passed it, 2026-12-24, with their own Fuji and Hishiama lines; the mother line is Claude's fill: Fuji's mother is an actress in her game story)
     > Fenomeno: Halt! Wh-who goes... n-not a ghost, not a ghost... Boss?! Why are you glowing, de arimasu?!
     > Hishiama: Ttaku. Tore-kou's a lighthouse now. Tachyon, huh?
-    > Fuji: Fufu. Those potions surprise me every time. It suits you, Trainer-san. Is my Pokke still shouting at the lab? ...Good. She should.
+    > Fuji: Fufu. Those potions surprise me every time. It suits you, Trainer-san. Did my Pokke finally go to bed? ...Good. She'll be back at that door tomorrow. She should be.
     > Bamboo: Osu! I should've been asleep at nine-ssu! But somebody has to count the walls-ssu.
     > *You sit with them by the gate. For a while, nobody says anything.*
     > Hishiama: ...They call me "Mum", y'know. I hate it. And nobody ever asks Mum how her night was.
     > Fenomeno: Honkan patrols so that... no. I patrol so nobody else has to be scared of the dark. I'd rather it be me.
     > Bamboo: Discipline isn't about catching people-ssu. It's about everyone getting home-ssu. Even the ones on the gate-ssu.
-    > Fuji: And I can't let anyone down. I never could. So I stand at the door every night, and no pony-chan comes home to an empty hallway. ...Even on the nights I'd like someone waiting for me. Fufu. Don't tell.
-    > Hishiama: ...Hehe. Look at us. Spilling everything to a glowing {user}.
+    > Fuji: And I can't let anyone down. I never could. My mother never once missed a curtain, and I'm her daughter. So I stand at the door every night, so no pony-chan comes home to an empty hallway. I wish someone would do that for me sometimes. Fufu. Don't tell my ponies, of course.
+    > Hishiama: ...Hehe. I mean, look at us, Fuji. Spilling everything to a glowing {user}. I suppose you said it for all of us.
     > Bamboo: Osu. Trustworthy-ssu.
     > Fuji: The most trustworthy light on campus. Oh, and the vice president thinks nobody saw her come in. We'll keep it that way.
     > Fenomeno: Boss is trustworthy. But it is very late. Stay-Up-Late Police, de arimasu. Move along to bed.
