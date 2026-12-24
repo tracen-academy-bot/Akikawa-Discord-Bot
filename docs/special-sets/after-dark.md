@@ -410,7 +410,7 @@ Set name idea: **Tracen After Dark: The Tireless**. One `{user}` per scene. Rewr
     > Fenomeno's is a full certificate of appreciation in lovely brushwork, signed like an earthquake. "It was not a ghost. It was Boss."
     > Hishiama's went through the paper. "Ask me how my night was sometime."
     > Bamboo's is one enormous "SSU"... and is that a small "worth it" next to that? Hah.
-    > Ines's trails off where she fell asleep. "Su-chan and Ru-chan don't know. Keep it that wa" This girl, sigh. I'll tell Tachyon...
+    > Ines's trails off where she fell asleep. "Su-chan and Ru-chan don't know. Keep it that wa" This girl, sigh. I'll tell Tachyon to brew her one...
     > Suzuka's curls to the left until it becomes a spiral. "Kaichou approved my request. Not for too long, but thanks."
     > And then there's Fuji's. It's perfect. With a heart. And a smidge of lipstick. "Next time, you wait at the door for me. Deal?"
     > At the very bottom: an oddly shaped star. No words.
