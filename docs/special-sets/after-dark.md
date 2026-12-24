@@ -384,9 +384,9 @@ Set name idea: **Tracen After Dark: The Tireless**. One `{user}` per scene. Rewr
     > Oh.
     > Neo: ...One. 『Sleeping』, confirmed. "Mission" complete.
     > Neo: You see, Trainer... A "reply" came this year. It is right in front of Neo Universe. A small star, 『sleeping』. Good night, until we face the sun.
-    > *The last thing you remember is the caress of the night wind. Or a hand. You're not sure which.*
+    > *The last thing you remember is the caress of the night wind. Or a hand. You'll never know.*
 
-11. **One More Lap**
+11. **One More Lap** (owner passed it, 2026-12-24: its own scene, Suzuka only; the trainer is asleep)
     > *Almost morning. Footsteps on wet grass, circling once to the left before they stop.*
     > Suzuka: ...Uso desho. {user}-san? Asleep on the lawn. Both of you.
     > Suzuka: Fuji-senpai said to follow the glow. ...You're still glowing a little.
