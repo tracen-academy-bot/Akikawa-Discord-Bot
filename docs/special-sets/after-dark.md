@@ -398,14 +398,25 @@ Set name idea: **Tracen After Dark: The Tireless**. One `{user}` per scene. Rewr
     > Suzuka: I've already finished my morning practice, so... it's fine. I'll carry you back. It's just one more lap.
     > Suzuka: ...When I close my eyes before sleeping, the views I've run through come back to me. I hope yours are nice ones, Trainer.
 
-12. **Signatures** (the ending)
-    > *You wake up in your own bed. There's a note on your desk. The handwriting is trying very, very hard.*
-    > "{user}-kun. Thank you for last night. Get some sleep: that is an order from the council. – Symboli Rudolf"
-    > *Below it are... squiggles. Lots of them. It takes you a while to realise they're signatures. Nobody here should be allowed near a pen.*
-    > *One might be Teio's: it hops off the edge of the page. Groove's was crossed out and redone four times, and got worse each time. Tachyon's is either a formula or a spill. Pokke's is on top of it, on purpose. Fenomeno wrote out a full certificate of appreciation in lovely brushwork, then signed it like an earthquake. Hishiama's went through the paper. Bamboo's is one enormous "SSU". Ines's trails off where she fell asleep. Suzuka's curls to the left until it becomes a spiral.*
-    > *And then there's Fuji's. It's perfect. With a heart. And a smidge of lipstick.*
-    > *At the very bottom: an oddly shaped star.*
-    > *...And a tiny round handprint, plush-sized. Honestly, it's the second neatest one here.*
+12. **Signatures** (the ending; owner's version, 2026-12-24, on Claude's signature-plus-scribble draft. No italics: the reader is the character. Rudolf and Groove can sign, stiffly; everyone else cannot; Fuji's is perfect. The P.S. pays off Tachyon's "as shiny as the sun tomorrow")
+    > You wake up in your own bed. You're not glowing anymore. "Should." Huh. There's a note on your desk, covered edge to edge.
+    > "{user}-kun. Thank you for last night. Get some sleep: that is an order from the council."
+    > Symboli Rudolf. A real signature, stiff as a ruler... and a scribble? A... *drawing*?! Of Teio?!
+    > Air Groove's is... legible. She clearly signs forms all day and resents each one. "The pen is capped. Tell no one."
+    > Then it falls apart. It takes you a while to realise the rest are signatures at all.
+    > Teio's hops off the edge of the page. "Tan, tan, ta-tan! You HAVE to come watch me fly!"
+    > Tachyon's is either a formula or a spill. "Result: no grogginess. Glow: within tolerance." She... scribbled on the page too. Math, ugh.
+    > Pokke's is written on top of Tachyon's, on purpose. "Still gonna beat her."
+    > Fenomeno's is a full certificate of appreciation in lovely brushwork, signed like an earthquake. "It was not a ghost. It was Boss."
+    > Hishiama's went through the paper. "Ask me how my night was sometime."
+    > Bamboo's is one enormous "SSU"... and is that a small "worth it" next to that? Hah.
+    > Ines's trails off where she fell asleep. "Su-chan and Ru-chan don't know. Keep it that wa" This girl, sigh. I'll tell Tachyon...
+    > Suzuka's curls to the left until it becomes a spiral. "Kaichou approved my request. Not for too long, but thanks."
+    > And then there's Fuji's. It's perfect. With a heart. And a smidge of lipstick. "Next time, you wait at the door for me. Deal?"
+    > At the very bottom: an oddly shaped star. No words.
+    > ...And a tiny round handprint, plush-sized.
+    >
+    > P.S. The moment you stood up, you were so bright you're practically a sun. Guess who's sleeping in the grass tonight, after their room caught on fire?
 
 ### What the research changed, and why
 
