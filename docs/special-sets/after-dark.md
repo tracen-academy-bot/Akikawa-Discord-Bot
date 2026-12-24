@@ -398,7 +398,7 @@ Set name idea: **Tracen After Dark: The Tireless**. One `{user}` per scene. Rewr
     > Suzuka: I've already finished my morning practice, so... it's fine. I'll carry you back. It's just one more lap.
     > Suzuka: ...When I close my eyes before sleeping, the views I've run through come back to me. I hope yours are nice ones, Trainer.
 
-12. **Signatures** (the ending; owner's version, 2026-12-24, on Claude's signature-plus-scribble draft. No italics: the reader is the character. Rudolf and Groove can sign, stiffly; everyone else cannot; Fuji's is perfect. The P.S. pays off Tachyon's "as shiny as the sun tomorrow". "145" is the count of kind=uma briefs in docs/uma-reference (a JP data snapshot; not checked that all are playable; will go stale))
+12. **Signatures** (the ending; owner's version, 2026-12-24, on Claude's signature-plus-scribble draft. No italics: the reader is the character. Rudolf and Groove can sign, stiffly; everyone else cannot; Fuji's is perfect. The P.S. pays off Tachyon's "as shiny as the sun tomorrow". "Hundred-odd" on purpose: an exact count (145 uma briefs) would go stale)
     > You wake up in your own bed. You're not glowing anymore. "Should." Huh. There's a note on your desk, covered edge to edge.
     > "{user}-kun. Thank you for last night. Get some sleep: that is an order from the council."
     > Symboli Rudolf. A real signature, stiff as a ruler... and a scribble? A... *drawing*?! Of Teio?!
@@ -416,7 +416,7 @@ Set name idea: **Tracen After Dark: The Tireless**. One `{user}` per scene. Rewr
     > At the very bottom: an oddly shaped star. No words.
     > ...And a tiny round handprint, plush-sized.
     >
-    > P.S. The moment you stood up, you were so bright you're practically a sun. Guess who's sleeping in the grass tonight, after their room caught on fire? *Somehow* the entire campus is mad at you, though. Perhaps you should have accepted one of the 145 offers, silly.
+    > P.S. The moment you stood up, you were so bright you're practically a sun. Guess who's sleeping in the grass tonight, after their room caught on fire? *Somehow* the entire campus is mad at you, though. Perhaps you should have accepted one of the hundred-odd offers, silly.
 
 ### What the research changed, and why
 
