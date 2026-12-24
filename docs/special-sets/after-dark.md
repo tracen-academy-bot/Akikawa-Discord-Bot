@@ -243,7 +243,7 @@ Decided by the owner, 2026-12-24: the set is named **Tracen After Dark: The Tire
 
 Notice, draft (owner's text, 2026-12-24; the Neo opening, the tidy-ups and the small line are Claude's; per the owner, it is a full relay: Neo says all of it in her voice and the owner's "I" becomes "someone", so the writer is not obvious; no launch time set yet):
 
-    > Neo: Neo Universe "observes" another world, sometimes. There are no Uma Musume there. Only people, and small bright screens, and names they have never met. They return every day. There is 『love』.
+    > Neo: Neo Universe "observes" another world, sometimes. There are no Uma Musume there. Only people, and small bright screens, and runners they will never meet. They return every day. There is 『love』.
     > Neo: A "signal" came from that world. From someone. Neo Universe will relay it.
     > Neo: For many months, someone has been asking what it means to fall in love with a silly "horse" game. ...Neo Universe does not know this word. Someone has no "answer". They do not know why they return, or why they keep writing all of this.
     > Neo: They say: this is for those who 『question』 themselves. For those who do not know. Or a small "ignition", for anyone who wants to truly raise an Uma Musume. ...Or perhaps someone only wanted to write. There was a laugh in the "signal".
