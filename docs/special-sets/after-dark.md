@@ -241,15 +241,25 @@ Set name idea: **Tracen After Dark: The Tireless**. One `{user}` per scene. Rewr
 
 Decided by the owner, 2026-12-24: the set is named **Tracen After Dark: The Tireless**. Scene 6 is two pings, split at its divider (13 pings in all). Scene titles 2 and 4, and 5 and 6, each read as one sentence. The night buff (owner, 2026-12-24): 22:00 to 06:00 JST only, permanent, landing with Signatures. Size: +3% (Claude's pick from the owner's 2/3/4; the owner has not objected).
 
-Notice, draft (owner's text, 2026-12-24; the Neo opening, the tidy-ups and the small line are Claude's; per the owner, it is a full relay: Neo says all of it in her voice and the owner's "I" becomes "someone", so the writer is not obvious; no launch time set yet):
+Sneak peek (the owner's own text, 2026-12-24, built on the relay draft; the owner posts it themselves. Note: Neo says "Neo" twice here where she would say "Neo Universe"; left as the owner wrote it):
 
-    > Neo: Neo Universe "observes" another world, sometimes. There are no Uma Musume there. Only people, and small bright screens, and runners they will never meet. They return every day. There is 『love』.
-    > Neo: A "signal" came from that world. From someone. Neo Universe will relay it.
-    > Neo: For many months, someone has been asking what it means to fall in love with a silly "horse" game. ...Neo Universe does not know this word. Someone has no "answer". They do not know why they return, or why they keep writing all of this.
-    > Neo: They say: this is for those who 『question』 themselves. For those who do not know. Or a small "ignition", for anyone who wants to truly raise an Uma Musume. ...Or perhaps someone only wanted to write. There was a laugh in the "signal".
-    > Neo: From the bottom of someone's heart: **Set 5.3: The Tireless.** ..."Relay" complete.
+    > Neo Universe "observes" another world, sometimes. There are no Uma Musume there. Only people, and small bright screens, and runners they will never meet. They return every day. Neo can understand『love』through their intentions, yet could not decipher much beyond.
+    > Today Neo received a "signal" from that world. From someone. Neo Universe will relay it. For many months, someone has been asking what it means to fall in love with a silly "horse" game. ...Neo Universe does not know this word. Someone has no "answer". They do not know why they return, or why they keep writing all of this.
+    > They say: this is for those who 『question』 themselves. For those who do not know. Or a small "ignition", for anyone who wants to continue raising an Uma Musume. ...Or perhaps that someone only wanted to write. They say... to try.
+    > From the bottom of someone's heart: Set 5.3: The Tireless. ..."Relay" complete. Happy holidays.
+
+Launch announcement, draft by Claude (2026-12-24; not yet passed by the owner; no launch time set):
+
+    > The rule-breakers are caught. The enforcers have filed their report. So who's still awake?
     >
-    > -# It begins after Night Check Report. From there, your next thirteen runs tell one story, in order, at any hour. Finish it, and the night stays a little brighter for you: +3% special chance, 22:00 to 06:00 JST, for good.
+    > **Set 5.3: The Tireless** is open. This one isn't a collection. It's a single night, told in order.
+    >
+    > - It begins once you've found **Night Check Report**, the last line of Set 5.2.
+    > - From there, your next thirteen runs are the story: one chapter per run, in order, at any hour.
+    > - Chapters don't spend your boosts.
+    > - Finish it, and the night stays a little brighter for you, for good: +3% special chance from 22:00 to 06:00 JST.
+    >
+    > -# Someone wants to talk. Stay a while.
 
 1. **Luna-chan** (owner's version, 2026-12-24; Marche Lorraine speaks through her puppet "Maru-chan", per her notes)
     > Rudolf: ...Ah. Excuse the pile of suggestions. Probably Suzuka asking for her morning runs... again... *sighs* This girl sure is persistent. ...Ahem, anyways.
