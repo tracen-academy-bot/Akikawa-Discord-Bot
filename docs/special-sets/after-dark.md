@@ -274,15 +274,24 @@ Set name idea: **Tracen After Dark: The Tireless**. One `{user}` per scene. Rewr
     > *You don't have an answer. So you sit down next to her, and tap it out on the bench. Tan, tan, ta-tan.*
     > Teio: ...Thanks for being here. Keep it a secret from Kaichou, okay? She'd worry, then she'd make a pun, then I'd have to laugh. Just stay a bit. One more round. Tan, tan, ta-tan. Then I'll sleep. Probably.
 
-4. **Just Rudolf**
+4. **Just Rudolf** (owner's version, 2026-12-24; "Buu" is Teio's real sulking sound, Claude's swap for the owner's placeholder; "Let me keep watching your future" is Rudolf's real line to Teio; the last line hands over to Groove, who was in the council room)
+    > *Speak of the devil. How... convenient. Not that Rudolf was discreet about hiding in an open field.*
     > Teio: K-Kaichou?! I was just, um– yoyuu! Totally yoyuu!
-    > Rudolf: Wait, Teio. ...Sit. Tonight it isn't Kaichou. Just Rudolf.
-    > Teio: Ru... Rudo... nope. Can't. ...Kaichou. But a different Kaichou. That okay?
-    > Rudolf: Fufu. That will do. ...I can't sleep either, you know. I lie awake inventing jokes. And I talk to a plush.
-    > Teio: You WHAT?
-    > Rudolf: She talks to me. ...Teio. It's alright if it feels empty for a while. Empty isn't the end. It's room for the next thing.
-    > Teio: ...Then when it heals, I'll step again. For real. And you watch. Not the president. You.
-    > Rudolf: Then it's a promise. Let me keep watching your future. ...Now, bed. Both of us. {user}-kun... thank you. Luna-chan says so too.
+    > Rudolf: Wait, Teio. ...Just sit and listen to me. I told you that you'd be back in no time. That was Kaichou talking. I have to. As the Student Council president... that's the least I can tell you.
+    > Teio: ...So it's not true then, Kaichou?
+    > Rudolf: ...I– I don't know. I have no idea if it's true. Nobody does. That is what I should have said. That, and that I was frightened when I heard the news. I care plenty, you know. You brought up Oguri–
+    > Teio: HAEH?!
+    > Rudolf: Yes, I know. I looked cool. She's scary. I get it. ...Also, I'm not here as Kaichou tonight. Just Rudolf to you.
+    > Teio: Ru... Rudo... nope. Can't. Buu... ...Kaichou. But a different Kaichou. That okay?
+    > Rudolf: Fufu. That will do. ...It's alright if it feels empty for a while, Teio. Empty isn't the end, you know. It's room for the next thing. Tach– ahem, either way, I have faith in you, Teio. More than anyone else has given me anything. I promise you that.
+    > *The sky sure is blurry as fu– freak, right, freak, tonight.*
+    > Teio: ...Then when it heals, I'll step again. For real. I'll do the Sky-High thing too! Trainer, you gotta see it. But... Kaichou, I want... this Kaichou. Please see me fly.
+    > Rudolf: Then it's a promise. Let me keep watching your future. ...Now, bed. Both of us. {user}-kun... thank you.
+    > Luna: I said thank you first!
+    > *Of course it's Maru-chan's techniques...*
+    > Teio: ...Kaichou. Why is your pocket talking?
+    > Rudolf: ...It is not.
+    > *As they walk away, another pair of ears stands up in a still-lit Student Council room...*
 
 5. **No Audience**
     > Groove: Kisama. ...{user}. I saw Kaichou and Teio walk back together. ...Good.
