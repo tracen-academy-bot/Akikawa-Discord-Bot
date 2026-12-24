@@ -412,7 +412,7 @@ Set name idea: **Tracen After Dark: The Tireless**. One `{user}` per scene. Rewr
     > Bamboo's is one enormous "SSU"... and is that a small "worth it" next to that? Hah.
     > Ines's trails off where she fell asleep. "Su-chan and Ru-chan don't know. Keep it that wa" This girl, sigh. I'll tell Tachyon to brew her one...
     > Suzuka's curls to the left until it becomes a spiral. "Kaichou approved my request. Not for too long, but thanks."
-    > And then there's Fuji's. It's perfect. With a heart. And a smidge of lipstick. "Next time, you wait at the door for me. Deal?"
+    > And then there's Fuji's. It's perfect. With a heart. And a smidge of lipstick. "Next time, you wait at the door for me. Deal?" This charmer... She knows her ways.
     > At the very bottom: an oddly shaped star. No words.
     > ...And a tiny round handprint, plush-sized.
     >
