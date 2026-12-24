@@ -241,12 +241,12 @@ Set name idea: **Tracen After Dark: The Tireless**. One `{user}` per scene. Rewr
 
 Decided by the owner, 2026-12-24: the set is named **Tracen After Dark: The Tireless**. Scene 6 is two pings, split at its divider (13 pings in all). Scene titles 2 and 4, and 5 and 6, each read as one sentence. The night buff (owner, 2026-12-24): 22:00 to 06:00 JST only, permanent, landing with Signatures. Size: +3% (Claude's pick from the owner's 2/3/4; the owner has not objected).
 
-Sneak peek (the owner's own text, 2026-12-24, built on the relay draft; the owner posts it themselves. Note: Neo says "Neo" twice here where she would say "Neo Universe"; left as the owner wrote it):
+Sneak peek (the owner's own text, 2026-12-24, built on the relay draft; the owner posts it themselves. Per the owner, every word Neo marks uses 『』, never straight quotes):
 
-    > Neo Universe "observes" another world, sometimes. There are no Uma Musume there. Only people, and small bright screens, and runners they will never meet. They return every day. Neo can understand『love』through their intentions, yet could not decipher much beyond.
-    > Today Neo received a "signal" from that world. From someone. Neo Universe will relay it. For many months, someone has been asking what it means to fall in love with a silly "horse" game. ...Neo Universe does not know this word. Someone has no "answer". They do not know why they return, or why they keep writing all of this.
-    > They say: this is for those who 『question』 themselves. For those who do not know. Or a small "ignition", for anyone who wants to continue raising an Uma Musume. ...Or perhaps that someone only wanted to write. They say... to try.
-    > From the bottom of someone's heart: Set 5.3: The Tireless. ..."Relay" complete. Happy holidays.
+    > Neo Universe 『observes』 another world, sometimes. There are no Uma Musume there. Only people, and small bright screens, and runners they will never meet. They return every day. Neo Universe can understand 『love』 through their intentions, yet could not decipher much beyond.
+    > Today Neo Universe received a 『signal』 from that world. From someone. Neo Universe will relay it. For many months, someone has been asking what it means to fall in love with a silly 『horse』 game. ...Neo Universe does not know this word. Someone has no 『answer』. They do not know why they return, or why they keep writing all of this.
+    > They say: this is for those who 『question』 themselves. For those who do not know. Or a small 『ignition』, for anyone who wants to continue raising an Uma Musume. ...Or perhaps that someone only wanted to write. They say... to 『try.』
+    > From the bottom of someone's heart: Set 5.3: The Tireless. ...『Relay』 complete. Happy holidays.
 
 Launch announcement (the owner's text, 2026-12-24: short on purpose, no mechanics, "nobody cares about details". Claude's fill: "a trainer who wouldn't sleep until everyone was home", from the owner's own note on scene 10. No launch time set):
 
@@ -254,7 +254,7 @@ Launch announcement (the owner's text, 2026-12-24: short on purpose, no mechanic
     >
     > **Set 5.3: The Tireless** is open. A continuous story about a wild night, and a trainer who wouldn't sleep until everyone was home.
     >
-    > "Signal", received. "Rendezvous" point: the night. ...Neo Universe will be waiting.
+    > 『Signal』, received. 『Rendezvous』 point: the night. ...Neo Universe will be waiting.
 
 1. **Luna-chan** (owner's version, 2026-12-24; Marche Lorraine speaks through her puppet "Maru-chan", per her notes)
     > Rudolf: ...Ah. Excuse the pile of suggestions. Probably Suzuka asking for her morning runs... again... *sighs* This girl sure is persistent. ...Ahem, anyways.
@@ -382,26 +382,26 @@ Launch announcement (the owner's text, 2026-12-24: short on purpose, no mechanic
 
 10. **Rendezvous** (owner's version, 2026-12-24, on Claude's longer draft. The trainer's asides thin out and lose their italics as they fall asleep (owner). Fills by Claude: the kite's "cost", and Neo tricking the trainer to sleep with a countdown (owner's ask). Real: the Saturn line, the kite, Rob Roy's globe, "there is 『tired』", "Good night, until we face the sun")
     > *Hm, a starry lawn. Oh, right, there's like... one person who can do that. She doesn't sleep... or maybe not normal hours. Maybe.*
-    > Neo: "Rendezvous" point, approaching. ...{user}. You're shining. There is 『curious』.
+    > Neo: 『Rendezvous』 point, approaching. ...{user}. You're shining. There is 『curious』.
     > *You explain. Tachyon. Potion. Grogginess. She nods like that's a normal sentence.*
-    > Neo: Affirmative. A small star, walking. Neo Universe "observed" it all night. From the council room, to the track, to the gate. A long orbit.
+    > Neo: Affirmative. A small star, walking. Neo Universe 『observed』 it all night. From the council room, to the track, to the gate. A long orbit.
     > *Huh. Has it been that long? Your legs seem to think so.*
     > Neo: Neo Universe is waiting for Saturn. Saturn is a planet with no 『lonely』. Papa taught Neo Universe that, with this necklace.
     > Neo: Zenno Rob Roy says Neo Universe talks to the night sky a lot. She gave Neo Universe a globe, so the sky could come indoors. It is a good globe. ...But the sky does not fit.
     > *It's quiet out here. Properly quiet. No shouting, no papers. Not even the night-watchers. Just grass. And Neo.*
-    > Neo: Every year, Neo Universe flies a kite with a message on it. And waits for a "reply". It has never come back. The "cost" is high. One kite, one year. ...Neo Universe continues the "mission".
-    > Neo: Tonight, many people "connected" with you. Neo Universe heard it. Many voices, saying: you're not alone, I'm here.
+    > Neo: Every year, Neo Universe flies a kite with a message on it. And waits for a 『reply』. It has never come back. The 『cost』 is high. One kite, one year. ...Neo Universe continues the 『mission』.
+    > Neo: Tonight, many people 『connected』 with you. Neo Universe heard it. Many voices, saying: you're not alone, I'm here.
     > *You should tell her it's bedtime. That's the job. ...You tell her it's bedtime.*
     > Neo: ...Affirmative. After Saturn. Lying down is 『recommended』. The sky is better from the grass.
     > Just for a minute, then. The grass is cold. It's nice.
-    > Neo: To "observe" Saturn, eyes must adjust to the dark. Close them. Neo Universe will count down. ...Ten.
+    > Neo: To 『observe』 Saturn, eyes must adjust to the dark. Close them. Neo Universe will count down. ...Ten.
     > That's... probably science.
-    > Neo: You carried many "signals" tonight. There is 『tired』 in you. It is alright. Stars rest too. They only look like they don't. ...Six.
+    > Neo: You carried many 『signals』 tonight. There is 『tired』 in you. It is alright. Stars rest too. They only look like they don't. ...Six.
     > ...Huh. Yeah.
     > Neo: Look. Saturn. ...Three.
     > Oh.
-    > Neo: ...One. 『Sleeping』, confirmed. "Mission" complete.
-    > Neo: You see, Trainer... A "reply" came this year. It is right in front of Neo Universe. A small star, 『sleeping』. Good night, until we face the sun.
+    > Neo: ...One. 『Sleeping』, confirmed. 『Mission』 complete.
+    > Neo: You see, Trainer... A 『reply』 came this year. It is right in front of Neo Universe. A small star, 『sleeping』. Good night, until we face the sun.
     > *The last thing you remember is the caress of the night wind. Or a hand. You'll never know.*
 
 11. **One More Lap** (owner's version, 2026-12-24, on Claude's longer draft. The trainer is asleep: no commentary at all, which is the point. Neo stayed awake to watch over them and hands over. Claude's fill: Suzuka's "As promised, she says" line. "Neo-san" and "Groove-san" are the owner's; canon forms are unverified. In scene 10, the unitalicised lines mean the reader is the character (owner))
