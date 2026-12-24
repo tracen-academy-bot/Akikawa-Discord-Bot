@@ -341,7 +341,7 @@ Set name idea: **Tracen After Dark: The Tireless**. One `{user}` per scene. Rewr
 
 8. **The Night Watch** (owner passed it, 2026-12-24, with their own Fuji and Hishiama lines; the mother line is Claude's fill: Fuji's mother is an actress in her game story)
     > Fenomeno: Halt! Wh-who goes... n-not a ghost, not a ghost... Boss?! Why are you glowing, de arimasu?!
-    > Hishiama: Ttaku. Tore-kou's a lighthouse now. Tachyon, huh?
+    > Hishiama: Ttaku. Tore-kou's a lighthouse now. Tachyon, huh? Should subside soon, I think. She did it once for me after all.
     > Fuji: Fufu. Those potions surprise me every time. It suits you, Trainer-san. Did my Pokke finally go to bed? ...Good. She'll be back at that door tomorrow. She should be.
     > Bamboo: Osu! I should've been asleep at nine-ssu! But somebody has to count the walls-ssu.
     > *You sit with them by the gate. For a while, nobody says anything.*
@@ -356,7 +356,7 @@ Set name idea: **Tracen After Dark: The Tireless**. One `{user}` per scene. Rewr
 
 9. **Haroharo**
     > Ines: Haroharo~ ...Trainer? You're glowing, nano. Is that a job? Does it pay?
-    > Ines: Me? Just back from the late shift. Newspapers at four, then practice. Don't tell the dorm leader I missed curfew, nano.
+    > Ines: Me? Just back from the late shift. Newspapers at four, then practice. The dorm leader saw me come in past curfew, and looked the other way, nano. She does that.
     > Ines: Don't make that face! Su-chan and Ru-chan need new shoes, and Ryan-chan's been covering for me in the mornings, and big sis is supposed to look cool, and–
     > *You say it back to her: "At night you have to rest properly, nano."*
     > Ines: ...Ahaha. That's my line. ...It's a lot, huh. You always say I can lean on you, and I always say "I'm fine, nano!"
