@@ -239,23 +239,26 @@ Gating (owner, 2026-12-23): each catch unlocks only once the trainer has found t
 
 Set name idea: **Tracen After Dark: The Tireless**. One `{user}` per scene. Rewritten after a research pass (four researchers; sources and what changed are listed after the scenes).
 
-1. **Luna-chan**
-    > *The student council room. One desk lamp, a stack of papers, and Symboli Rudolf, holding a small plush of herself. The plush waves.*
-    > Luna: Good evening! I'm Luna-chan! I'm Rudolf's friend. She insists I'm not her, by the way.
-    > Rudolf: ...She is not me. Good evening, {user}-kun.
-    > Luna: Rudolf's been on the same page for an hour. The harder she tries to sleep, the wider awake she gets. So she does paperwork. Alone. Again.
-    > Rudolf: The students still keep their guard up around me. I'd like them to come closer. I even considered learning magic tricks, like Fuji Kiseki.
-    > Luna: So she got me instead. I'm much cheaper than a magic kit.
-    > Rudolf: ...I was only mooning over these papers, Luna.
+1. **Luna-chan** (owner's version, 2026-12-24; Marche Lorraine speaks through her puppet "Maru-chan", per her notes)
+    > Rudolf: ...Ah. Excuse the pile of suggestions. Probably Suzuka asking for her morning runs... again... *sighs* This girl sure is persistent. ...Ahem, anyways.
+    > Luna: Good evening! I'm Luna-chan! I'm Rudolf's friend. Do I sound cute? She insists I'm not her, by the way.
+    > Rudolf: ...She is not me, of course. Good evening, {user}-kun.
+    > *That's some good ventriloquism. Did Marche Lorraine help her?*
+    > Luna: Rudolf's been on the same suggestion for an hour... well, before she met everyone outside. But anyways, the harder she tries to sleep, the wider awake she gets. So she does paperwork. Alone. Again.
+    > Rudolf: Well, you see, the students still keep their guard up around me. I'd like them to come closer. I even considered learning magic tricks, like Fuji Kiseki.
+    > Luna: So she got me instead. I'm much cheaper than a magic kit. And quite versatile! ...Apart from being stuck on her arm.
+    > Rudolf: ...Either way. I was only mooning over these papers, Luna.
     > Luna: See? She makes puns when she's lonely. ...That one was bad, Rudolf.
-    > Rudolf: ...Fufu. Sit, Trainer-kun. Just for a while.
+    > *She's tried enough to pick up the tricks, huh.*
+    > Rudolf: ...Shush. Either way, there's something I want to tell you...
 
-2. **Not Kaichou**
-    > Luna: Hey, Trainer. Teio isn't in her room.
+2. **Not Kaichou** (draft; picks up from scene 1's last line)
+    > Rudolf: ...It's about Teio.
+    > Luna: She isn't in her room, {user}. She's sitting out by the track. Cast and all.
     > Rudolf: And how would you know that?
-    > Luna: I'm Luna-chan. I know things. She's sitting out by the track. Cast and all.
+    > Luna: I'm Luna-chan. I know things. ...Also, Rudolf checked. Twice.
     > Rudolf: ...If I go, she'll see Kaichou. She'll grin, say "yoyuu, yoyuu!", and show me the invincible Teio-sama. She always shows me that one.
-    > Luna: Then don't send Kaichou. Send {user}. ...And after that, Rudolf can go. Just Rudolf.
+    > Luna: Then don't send Kaichou. Send the trainer. ...And after that, Rudolf can go. Just Rudolf.
     > Rudolf: ...When did you become so wise?
     > Luna: I'm you when nobody's watching. ...I mean. I'm Luna-chan!
 
@@ -364,4 +367,6 @@ Set name idea: **Tracen After Dark: The Tireless**. One `{user}` per scene. Rewr
 - **Neo Universe:** soft, not robotic; feelings in 『』 inside the sentence; Saturn and the kite are real lines; nobody calls her "Neo-chan". The "reply" ending is invented from the kite line.
 - **Suzuka:** "Fuji-senpai"; "uso desho" is her mutter; she circles left without noticing. Carrying someone is unverified but in character.
 
-Still open: the set name; when the night buff unlocks; whether 2 and 4, and 10 and 11, stay separate scenes.
+**Delivery (owner, 2026-12-24):** on finding Night Check Report (the 5.2 finale), the trainer's next runs are the chapters, in order, forced, one per run, at any hour (the forced-ping mechanic; no boosts spent). The permanent night buff lands with the last chapter.
+
+Still open: the set name; whether 2 and 4, and 10 and 11, stay separate scenes.
