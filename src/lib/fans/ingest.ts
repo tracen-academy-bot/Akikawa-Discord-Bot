@@ -86,6 +86,29 @@ function optionalBigInt(value: number | null | undefined): bigint | null {
 }
 
 /**
+ * A member who moved circles at the turn of the month (owner, 2026-12-25).
+ *
+ * uma.moe sends the month's starting value (index 0) as a negative number
+ * when it was recorded in the member's previous circle, e.g.
+ * `[-798796946, 808477242, ...]`. Negatives are dropped as "not in this
+ * circle", so such a member lost their whole first day: the report started
+ * them from day 1's value, one day and one day's fans short of uma.moe.
+ *
+ * When index 0 is negative and day 1 (index 1) is a real value no lower than
+ * it, the member was in this circle from the month's first snapshot, so its
+ * absolute value is their starting value. Returns `daily` with that one
+ * entry made positive; anything else is returned as it is. A member who
+ * joined later in the month is not touched: their values before joining
+ * stay out, as before (docs/quota-math.md).
+ */
+export function monthStartTransfer(daily: readonly number[]): number[] {
+    const start = daily[0];
+    const first = daily[1];
+    if (typeof start !== 'number' || typeof first !== 'number' || !(start < 0) || !(first > 0) || -start > first) return [...daily];
+    return [-start, ...daily.slice(1)];
+}
+
+/**
  * Resolves one raw uma.moe member into what gets stored.
  *
  * uma.moe's spec marks no field as required, so any of them can be absent.
@@ -96,7 +119,7 @@ function optionalBigInt(value: number | null | undefined): bigint | null {
 export function normalizeMember(member: UmaCircleMember, fallback: { year: number; month: number }): MemberRecord | null {
     if (member.viewer_id === null || member.viewer_id === undefined) return null;
 
-    const days = (member.daily_fans ?? [])
+    const days = monthStartTransfer(member.daily_fans ?? [])
         .map((cumulativeFans, index) => ({ day: index + 1, cumulativeFans }))
         .filter((row) => typeof row.cumulativeFans === 'number' && row.cumulativeFans > 0);
 
