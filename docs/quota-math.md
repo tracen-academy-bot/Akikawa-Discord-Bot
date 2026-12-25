@@ -143,7 +143,10 @@ uma.moe keeps a member who left in that month's list, with zeros from the day
 they left (checked against 30 top circles' September data on 2026-10-04). A
 member who joined mid-month has zeros before joining. Values that are not
 positive (the API sometimes sends negatives for someone who is really in
-another circle) are never stored, so they read as zeros too. uma.moe scrapes a
+another circle) are never stored, so they read as zeros too. One exception
+(2026-12-25): a negative month-start value followed by a real day 1 value is
+a transfer at the turn of the month; its absolute value is kept as the
+member's start (`monthStartTransfer`), so their first day counts. uma.moe scrapes a
 circle as a whole, so a snapshot index the circle has at all is one where
 every current member has a value.
 

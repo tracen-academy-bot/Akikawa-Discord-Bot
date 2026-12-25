@@ -11,7 +11,7 @@
 import { assertDatabaseReady, prisma } from '../src/db/prisma';
 import { loadCircleProgress, quotaChangesFor, recordQuotaChange } from '../src/lib/fans/ingest';
 import { buildTrainerReport } from '../src/lib/fans/reports';
-import { normalizeMember } from '../src/lib/fans/ingest';
+import { monthStartTransfer, normalizeMember } from '../src/lib/fans/ingest';
 import { parseQuota } from '../src/commands/fans';
 
 const GUILD = 'test-guild-fans';
@@ -52,6 +52,19 @@ async function main() {
     const fallback = { year: YEAR, month: MONTH };
     const sparse = normalizeMember({ viewer_id: 42, daily_fans: [0, 1_000, 2_500, 0] }, fallback);
     check('sparse member is kept', sparse !== null, true);
+    // A transfer at the turn of the month (owner, 2026-12-25): uma.moe sends the
+    // starting value negative (recorded in the old circle). It is their start.
+    const moved = normalizeMember({ viewer_id: 9, daily_fans: [-798_796_946, 808_477_242, 816_627_975, 0] }, fallback);
+    check('transfer at month start: the negative starting value is kept as the start', moved?.days, [
+        { day: 1, cumulativeFans: 798_796_946 },
+        { day: 2, cumulativeFans: 808_477_242 },
+        { day: 3, cumulativeFans: 816_627_975 },
+    ]);
+    check('transfer later in the month: values before joining stay out', normalizeMember({ viewer_id: 9, daily_fans: [-500, -600, 0, 700, 800] }, fallback)?.days, [
+        { day: 4, cumulativeFans: 700 },
+        { day: 5, cumulativeFans: 800 },
+    ]);
+    check('transfer: a negative start with no day 1 value, or one above day 1, is left alone', [monthStartTransfer([-500, 0, 700]), monthStartTransfer([-900, 700, 800]), monthStartTransfer([500, 700])], [[-500, 0, 700], [-900, 700, 800], [500, 700]]);
     check('omitted previous_circle_id becomes null', sparse?.previousCircleId, null);
     check('omitted next_month_start becomes null', sparse?.nextMonthStart, null);
     check('omitted name and shame become null', [sparse?.trainerName, sparse?.shameScore], [null, null]);

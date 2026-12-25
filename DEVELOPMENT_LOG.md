@@ -6,6 +6,12 @@ Newest first. Each entry records what changed and, more importantly, why.
 
 
 
+## 2026-12-25: Fan reports: a transfer at the turn of the month keeps their first day
+
+Reported: HorseGirlGooner (viewer `682398580059`) was 10th in Cosmos's report with 177.83M and 22 days, while uma.moe had them 7th with 187.51M. They moved from another circle at the start of December. For such a member uma.moe sends the month's starting value negative (`[-798796946, 808477242, ...]`), and ingest drops negatives (2026-10-04: a value recorded in another circle), so they were counted from day 1's value: one day and 9.68M short.
+
+`monthStartTransfer` (`src/lib/fans/ingest.ts`) keeps that one value as the member's start when day 1 has a real value no lower than it. A member who joined later in the month is unchanged: values before joining stay out. The stored row appears on the circle's next sync; no migration. Checked against the live payload for that circle: one member affected, the figure becomes 187.51M over 23 days. Tests in `scripts/test-fans.ts`.
+
 ## 2026-12-24: One trainer ungrounded
 
 Owner's ask: trainer `457773317739380738` is no longer grounded. A data migration (`20261224100000_unground_trainer`) sets their `groundedRuns` to 0 in every guild. One time only: the gate line grounds them again if they find it again. No code changes.
