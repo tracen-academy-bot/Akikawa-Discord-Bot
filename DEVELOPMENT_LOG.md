@@ -6,6 +6,10 @@ Newest first. Each entry records what changed and, more importantly, why.
 
 
 
+## 2026-12-25: One trainer ungrounded, again
+
+Owner's ask: trainer `457773317739380738` was grounded again by the gate line. A second data migration (`20261226100000_unground_trainer_again`) sets their `groundedRuns` to 0 in every guild. One time only, as before. No code changes.
+
 ## 2026-12-25: Fan reports: a transfer at the turn of the month keeps their first day
 
 Reported: HorseGirlGooner (viewer `682398580059`) was 10th in Cosmos's report with 177.83M and 22 days, while uma.moe had them 7th with 187.51M. They moved from another circle at the start of December. For such a member uma.moe sends the month's starting value negative (`[-798796946, 808477242, ...]`), and ingest drops negatives (2026-10-04: a value recorded in another circle), so they were counted from day 1's value: one day and 9.68M short.
