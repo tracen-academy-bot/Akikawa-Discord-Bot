@@ -6,6 +6,10 @@ Newest first. Each entry records what changed and, more importantly, why.
 
 
 
+## 2026-12-27: One trainer ungrounded, a third time
+
+Owner's ask: trainer `457773317739380738` was grounded by the gate line again. A third data migration (`20261227100000_unground_trainer_third`) sets their `groundedRuns` to 0 in every guild. One time only, as before. No code changes.
+
 ## 2026-12-25: One trainer ungrounded, again
 
 Owner's ask: trainer `457773317739380738` was grounded again by the gate line. A second data migration (`20261226100000_unground_trainer_again`) sets their `groundedRuns` to 0 in every guild. One time only, as before. No code changes.
