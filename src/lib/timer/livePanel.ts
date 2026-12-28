@@ -158,15 +158,18 @@ export const RAMONU_TEASER =
  * Notices the bot sets under every panel by itself at a given time (owner,
  * 2026-11-15): each once per panel (`TimerPanel.noticeKey`), at `at` or,
  * if the bot was down then, as soon as it is back within a day. A new week's
- * notice is a new entry. With `role`, its `line` goes at the end with
- * `{role}` as that reward role's mention; the bot finds or makes the role
- * then (`ensureRewardRole`), and leaves the line out if it cannot.
+ * notice is a new entry. With `role`, the notice ends with that reward
+ * role's mention, right after its last sentence (owner, 2026-12-28, like
+ * the Second Love notice); the bot finds or makes the role then
+ * (`ensureRewardRole`), and leaves the mention out if it cannot. `earlier`
+ * lists endings the notice went out with before (`{role}` as the mention):
+ * a panel still showing one of those, or no ending, is brought up to date.
  */
 export interface ScheduledNotice {
     key: string;
     at: Date;
     text: string;
-    role?: { key: RewardRole['key']; line: string };
+    role?: { key: RewardRole['key']; earlier?: readonly string[] };
 }
 
 export const SCHEDULED_NOTICES: readonly ScheduledNotice[] = [
@@ -234,8 +237,9 @@ export const SCHEDULED_NOTICES: readonly ScheduledNotice[] = [
             '',
             '『Signal』, received. 『Rendezvous』 point: the night. ...Neo Universe will be waiting.',
         ].join('\n'),
-        // Owner, 2026-12-28: the role for finishing the story, at the end of the notice.
-        role: { key: 'tireless', line: 'See the night through to the end to earn {role}.' },
+        // Owner, 2026-12-28: the role for finishing the story, right after Neo's last sentence.
+        // It first went out with a sentence of its own, for a few hours; the owner had that removed.
+        role: { key: 'tireless', earlier: ['\n\nSee the night through to the end to earn {role}.'] },
     },
 ];
 
@@ -248,17 +252,21 @@ export async function postScheduledNotices(client: Client, now = new Date(), not
     for (const n of notices) {
         if (now.getTime() < n.at.getTime() || now.getTime() > n.at.getTime() + SCHEDULED_NOTICE_WINDOW_MS) continue;
         // Panels that do not have it yet; and, for a notice with a role, panels
-        // still showing it exactly as it was set without the role line (the
-        // line was added after the notice went out, 2026-12-28, or the role
-        // could not be found or made then). A notice edited since is left alone.
-        const panels = await prisma.timerPanel.findMany({ where: { OR: [{ noticeKey: null }, { noticeKey: { not: n.key } }, ...(n.role ? [{ noticeKey: n.key, notice: n.text.trim() }] : [])] } });
+        // that have it in an earlier form: without the role (it was added after
+        // the notice went out, 2026-12-28, or the role could not be found or
+        // made then), or with an earlier ending. A notice edited since is left alone.
+        const panels = await prisma.timerPanel.findMany({ where: { OR: [{ noticeKey: null }, { noticeKey: { not: n.key } }, ...(n.role ? [{ noticeKey: n.key }] : [])] } });
         for (const panel of panels) {
             const guild = client.guilds.cache.get(panel.guildId) ?? (await client.guilds.fetch(panel.guildId).catch(() => null));
             if (!guild) continue;
             const roleId = n.role ? await ensureRewardRole(guild, n.role.key, panel.guildId).catch(() => null) : null;
-            const text = n.role && roleId ? `${n.text}\n\n${n.role.line.replaceAll('{role}', `<@&${roleId}>`)}` : n.text;
-            // Already up without the role line, and still no role: nothing to change.
-            if (panel.noticeKey === n.key && text === n.text) continue;
+            const mention = roleId ? `<@&${roleId}>` : null;
+            const text = mention ? `${n.text} ${mention}` : n.text;
+            if (panel.noticeKey === n.key) {
+                // Already up: only an earlier form of it is brought up to date.
+                const earlier = [n.text, ...(mention ? (n.role?.earlier ?? []).map((e) => `${n.text}${e.replaceAll('{role}', mention)}`) : [])].map((t) => t.trim());
+                if (panel.notice === text || !earlier.includes(panel.notice ?? '')) continue;
+            }
             const result = await setPanelNotice(client, guild, panel.channelId, text).catch((e) => {
                 console.error(`Timer scheduled notice ${n.key} failed in ${panel.channelId}:`, e instanceof Error ? e.message : e);
                 return 'failed' as const;

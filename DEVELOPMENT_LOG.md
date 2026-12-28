@@ -6,6 +6,10 @@ Newest first. Each entry records what changed and, more importantly, why.
 
 
 
+## 2026-12-28: Set 5.3 notice: the role sits right after Neo's last sentence
+
+Owner's ask: the sentence added earlier today ("See the night through to the end to earn (role).") is gone. The notice now ends "...Neo Universe will be waiting. (role mention)", as the Second Love notice does. `ScheduledNotice.role` no longer has a line of its own; `earlier` lists the endings a notice went out with before, so `postScheduledNotices` rewrites a panel still showing one of those (or no role at all) to the current form, once. A notice edited by hand is left alone. Tests in `scripts/test-timer.ts`.
+
 ## 2026-12-28: Night shift x3; the bot controls the reward roles; a role for finishing Set 5.3
 
 Three asks from the owner, on launch day for Set 5.3.
