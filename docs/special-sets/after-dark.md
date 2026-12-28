@@ -115,7 +115,7 @@ Dropped: Rulership's solo "the night is my board" (she is in Mahjong Mafia).
 
 Night shift (owner, 2026-12-23): the 22:00-06:00 JST double rate covers Set 5.2 too. From 2026-12-28 (owner) it is a triple rate: each After Dark line counts three times in the pool at night (`NIGHT_SHIFT_WEIGHT`).
 
-Role (owner, 2026-12-28): finishing Set 5.3 (finding Signatures) gives a role; the ping adds "You obtained (role)" in small text. The bot finds or makes the role itself (`REWARD_ROLES` in `rewards.ts`). Its name in code, '『Late Night Darling』', is Claude's placeholder: the owner has not picked a name yet, and can rename the role in Discord at any time.
+Role (owner, 2026-12-28): finishing Set 5.3 (finding Signatures) gives a role; the ping adds "You obtained (role)" in small text. The bot finds or makes the role itself (`REWARD_ROLES` in `rewards.ts`). Its name is 『Late Night Darling』 (owner, 2026-12-28, in Neo Universe's bracket style); the role can be renamed in Discord at any time.
 
 Gating (owner, 2026-12-23): each catch unlocks only once the trainer has found the Part 1 line(s) it answers; the finale only once everything else in both sets is found. 3 AM Experiment has no catch.
 
