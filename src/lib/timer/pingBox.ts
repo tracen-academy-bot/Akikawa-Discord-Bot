@@ -67,6 +67,9 @@ export function pingBox(parts: PingBoxParts) {
         if (i > 0) box.addSeparatorComponents(new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Small));
         box.addTextDisplayComponents(new TextDisplayBuilder().setContent(section));
     });
+    // A "---" as the main text's last line sits between it and the subtext
+    // (Night Check Report's closing note; owner, 2026-12-28).
+    if (sub && sections.length > 0 && /(^|\n)---$/.test(main)) box.addSeparatorComponents(new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Small));
     if (sub) box.addTextDisplayComponents(new TextDisplayBuilder().setContent(sub));
     const files: AttachmentBuilder[] = [];
     if (parts.mediaPath) {

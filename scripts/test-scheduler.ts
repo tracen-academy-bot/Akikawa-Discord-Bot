@@ -1092,6 +1092,12 @@ async function main() {
     const plainBox = pingBox({ text: openers.fillOpener(PING_OPENERS[0]!, 'u1'), mediaPath: openers.specialMediaPath(PING_OPENERS[0]!), extraLines: ['**Milestone!** That makes run #**25**!'] });
     const plainBoxJson = plainBox.components[0]!.toJSON() as { components: { type: number; content?: string }[] };
     check('box: a plain reminder is a box too: line, divider, extras, no file', [plainBoxJson.components.map((c) => c.type), plainBox.files.length, (plainBox.flags & 32768) === 32768], [[10, 14, 10], 0, true]);
+    // Owner, 2026-12-28: a "---" right before the subtext draws a divider above it.
+    const finale = openers.SPECIAL_SETS.flatMap((s) => s.openers).find((o) => o.id === 'after-dark-2.finale')!;
+    const finaleJson = pingBox({ text: openers.fillOpener(finale.text, 'u1') }).components[0]!.toJSON() as { components: { type: number; content?: string }[] };
+    check('box: Night Check Report is text, divider, then its closing note', [finaleJson.components.map((c) => c.type), finaleJson.components[0]!.content?.endsWith('Lights out, everyone.'), finaleJson.components[2]!.content?.startsWith('-# As you are about to head to bed')], [[10, 14, 10], true, true]);
+    check('box: no "---" is left as text anywhere in it', finaleJson.components.some((c) => c.content?.includes('---')), false);
+    check('box: a subtext with no "---" before it gets no divider', (pingBox({ text: 'Hi!\n-# Footer.' }).components[0]!.toJSON() as { components: { type: number }[] }).components.map((c) => c.type), [10, 10]);
     check('box: with no extras, no divider', (pingBox({ text: 'Hi <@u1>!' }).components[0]!.toJSON() as { components: unknown[] }).components.length, 1);
     const scheduler = await import('../src/lib/timer/scheduler');
     const sum = { milestone: 25, totalRuns: 25, currentStreakDays: 4, newLongestStreak: false, firstOfDay: true } as Parameters<typeof scheduler.pingExtraLines>[0];
