@@ -10,6 +10,10 @@ Newest first. Each entry records what changed and, more importantly, why.
 
 Owner's ask: the sentence added earlier today ("See the night through to the end to earn (role).") is gone. The notice now ends "...Neo Universe will be waiting. (role mention)", as the Second Love notice does. `ScheduledNotice.role` no longer has a line of its own; `earlier` lists the endings a notice went out with before, so `postScheduledNotices` rewrites a panel still showing one of those (or no role at all) to the current form, once. A notice edited by hand is left alone. Tests in `scripts/test-timer.ts`.
 
+## 2026-12-28: 『Late Night Darling』 gets its colours
+
+Owner's ask: "blue and yellow". The role is a gradient from a night-sky blue (`#4A6CF7`) to a moon yellow (`#FFD25A`) where the server has gradient roles (the `ENHANCED_ROLE_COLORS` feature), else the blue alone (`LATE_NIGHT_COLORS`, `rewardRoleColors`). `ensureRewardRole` sets them only while the role has no colour, so a role the bot already made gets them and a colour picked in Discord is never changed. A failed colouring is logged and does not stop the role being given. The two hex values are Claude's pick.
+
 ## 2026-12-28: Night shift x3; the bot controls the reward roles; a role for finishing Set 5.3
 
 Three asks from the owner, on launch day for Set 5.3.

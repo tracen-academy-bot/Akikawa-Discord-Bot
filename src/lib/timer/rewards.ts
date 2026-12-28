@@ -296,6 +296,20 @@ export interface RewardRole {
     earnedBy: string;
     /** True when a trainer earns it once and keeps it: found or made by the bot the first time it is earned. */
     earned: boolean;
+    /**
+     * Its colours, given only while the role has none (so a colour picked in
+     * Discord is never changed): a gradient from `primary` to `secondary`
+     * where the server has gradient roles, else `primary` alone.
+     */
+    colors?: { primary: number; secondary: number };
+}
+
+/** 『Late Night Darling』 (owner, 2026-12-28: "blue and yellow"): a night-sky blue into a moon yellow. */
+export const LATE_NIGHT_COLORS = { primary: 0x4a6cf7, secondary: 0xffd25a } as const;
+
+/** What to pass as a role's `colors`: the gradient where the server has them, else the first colour alone. */
+export function rewardRoleColors(colors: { primary: number; secondary: number }, gradients: boolean): { primaryColor: number; secondaryColor?: number } {
+    return gradients ? { primaryColor: colors.primary, secondaryColor: colors.secondary } : { primaryColor: colors.primary };
 }
 
 /**
@@ -311,7 +325,7 @@ export const REWARD_ROLES: readonly RewardRole[] = [
     { key: 'second', field: 'secondRoleId', name: 'Autorun Enjoyers', earnedBy: `Weekly, places ${TOP_ROLE_PLACES + 1}–${SECOND_ROLE_PLACES}`, earned: false },
     { key: 'third', field: 'thirdRoleId', name: 'Autorun Regulars', earnedBy: `Weekly, places ${SECOND_ROLE_PLACES + 1}–${AWARD_PLACES}`, earned: false },
     { key: 'secondLove', field: 'secondLoveRoleId', name: "Ramonu's Second Love", earnedBy: "A forced success at Ramonu's Remedial Rehearsal", earned: true },
-    { key: 'tireless', field: 'tirelessRoleId', name: '『Late Night Darling』', earnedBy: 'Finishing Set 5.3, Tracen After Dark: The Tireless', earned: true },
+    { key: 'tireless', field: 'tirelessRoleId', name: '『Late Night Darling』', earnedBy: 'Finishing Set 5.3, Tracen After Dark: The Tireless', earned: true, colors: LATE_NIGHT_COLORS },
 ];
 
 /** The reward role with this key. */
@@ -344,6 +358,17 @@ export async function ensureRewardRole(guild: Guild, key: RewardRole['key'], gui
         if (!roleId) {
             roleId = (await guild.roles.create({ name: def.name, permissions: [], mentionable: false, reason: `Timer reward role: ${def.earnedBy}` })).id;
             console.log(`Timer reward role "${def.name}" made in ${guildId}: ${roleId}.`);
+        }
+        // Its colours, while it has none. A failure here (no gradient after all, a role above mine) is not fatal.
+        if (def.colors) {
+            const role = (await guild.roles.fetch(roleId).catch(() => null)) as { color?: number; colors?: { primaryColor: number }; edit?: (o: object) => Promise<unknown> } | null;
+            const plain = role && (role.colors?.primaryColor ?? role.color ?? 0) === 0;
+            if (plain && role.edit) {
+                const gradients = guild.features?.includes('ENHANCED_ROLE_COLORS') ?? false;
+                await role
+                    .edit({ colors: rewardRoleColors(def.colors, gradients), reason: `Timer reward role: ${def.earnedBy}` })
+                    .catch((e) => console.warn(`Timer reward role "${def.name}": could not colour it in ${guildId}:`, e instanceof Error ? e.message : e));
+            }
         }
         if (roleId !== saved) {
             // A new settings row counts last week as awarded: making a role must not set off a weekly award.
