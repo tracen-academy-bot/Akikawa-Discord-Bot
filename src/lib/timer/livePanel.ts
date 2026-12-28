@@ -247,12 +247,18 @@ export async function postScheduledNotices(client: Client, now = new Date(), not
     let set = 0;
     for (const n of notices) {
         if (now.getTime() < n.at.getTime() || now.getTime() > n.at.getTime() + SCHEDULED_NOTICE_WINDOW_MS) continue;
-        const panels = await prisma.timerPanel.findMany({ where: { OR: [{ noticeKey: null }, { noticeKey: { not: n.key } }] } });
+        // Panels that do not have it yet; and, for a notice with a role, panels
+        // still showing it exactly as it was set without the role line (the
+        // line was added after the notice went out, 2026-12-28, or the role
+        // could not be found or made then). A notice edited since is left alone.
+        const panels = await prisma.timerPanel.findMany({ where: { OR: [{ noticeKey: null }, { noticeKey: { not: n.key } }, ...(n.role ? [{ noticeKey: n.key, notice: n.text.trim() }] : [])] } });
         for (const panel of panels) {
             const guild = client.guilds.cache.get(panel.guildId) ?? (await client.guilds.fetch(panel.guildId).catch(() => null));
             if (!guild) continue;
             const roleId = n.role ? await ensureRewardRole(guild, n.role.key, panel.guildId).catch(() => null) : null;
             const text = n.role && roleId ? `${n.text}\n\n${n.role.line.replaceAll('{role}', `<@&${roleId}>`)}` : n.text;
+            // Already up without the role line, and still no role: nothing to change.
+            if (panel.noticeKey === n.key && text === n.text) continue;
             const result = await setPanelNotice(client, guild, panel.channelId, text).catch((e) => {
                 console.error(`Timer scheduled notice ${n.key} failed in ${panel.channelId}:`, e instanceof Error ? e.message : e);
                 return 'failed' as const;
