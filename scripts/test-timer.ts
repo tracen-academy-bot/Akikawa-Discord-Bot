@@ -411,6 +411,14 @@ async function rewardChecks() {
     const hasRole = [await live.postScheduledNotices(client, new Date('2030-01-06T16:00:00Z'), withRole('role-set')), (await prisma.timerPanel.findUnique({ where: { channelId: 'c-timer' } }))?.notice];
     await prisma.timerSettings.update({ where: { guildId: G2 }, data: { tirelessRoleId: null } });
     check('scheduled notice: ends with its reward role when there is one; without one, the line is left out', [noRole, hasRole], [[1, 'Story open.'], [1, 'Story open.\n\nFinish it to earn <@&r-night>.']]);
+    // A notice already up without its role line gets the line once the role is there (2026-12-28: the line came after launch).
+    const late = [await live.postScheduledNotices(client, new Date('2030-01-06T16:00:00Z'), withRole('role-late')), await live.postScheduledNotices(client, new Date('2030-01-06T16:01:00Z'), withRole('role-late'))];
+    await prisma.timerSettings.update({ where: { guildId: G2 }, data: { tirelessRoleId: 'r-night' } });
+    const lateSet = [await live.postScheduledNotices(client, new Date('2030-01-06T16:02:00Z'), withRole('role-late')), (await prisma.timerPanel.findUnique({ where: { channelId: 'c-timer' } }))?.notice, await live.postScheduledNotices(client, new Date('2030-01-06T16:03:00Z'), withRole('role-late'))];
+    await live.setPanelNotice(client, guild, 'c-timer', 'Edited by hand.');
+    const handEdited = [await live.postScheduledNotices(client, new Date('2030-01-06T16:04:00Z'), withRole('role-late')), (await prisma.timerPanel.findUnique({ where: { channelId: 'c-timer' } }))?.notice];
+    await prisma.timerSettings.update({ where: { guildId: G2 }, data: { tirelessRoleId: null } });
+    check('scheduled notice: one already up gets its role line later, once; a notice edited since is left alone', [late, lateSet, handEdited], [[1, 0], [1, 'Story open.\n\nFinish it to earn <@&r-night>.', 0], [0, 'Edited by hand.']]);
     check('scheduled notice: this week\'s, Monday 00:01 JST, with an en dash', [live.SCHEDULED_NOTICES[0]?.at.toISOString(), live.SCHEDULED_NOTICES[0]?.text.includes('victory \u2013 that')], ['2026-11-15T15:01:00.000Z', true]);
     await prisma.timerPanel.deleteMany({ where: { guildId: G2 } });
 
