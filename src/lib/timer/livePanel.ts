@@ -2,7 +2,7 @@ import { AttachmentBuilder, type Client, type Guild, type Message } from 'discor
 import { prisma } from '../../db/prisma';
 import { LIVE_DAY_ROWS, LIVE_WEEK_ROWS, renderLiveBoard } from '../image/renderTimerLeaderboard';
 import { displayName } from './boardImage';
-import { buildPanel } from './panel';
+import { BUTTON_START, buildPanel } from './panel';
 import { noticeBox } from './pingBox';
 import { ensureRewardRole, getBoard, getDayBoard, getTimerSettings, type RewardRole } from './rewards';
 import { STREAK_TIMEZONE, getPanelContext, listActiveTimers } from './service';
@@ -53,7 +53,7 @@ export async function liveBoardFile(guild: Guild, now = new Date()): Promise<Att
     const second = settings?.secondRoleId ? guild.roles.cache.get(settings.secondRoleId) : undefined;
     const third = settings?.thirdRoleId ? guild.roles.cache.get(settings.thirdRoleId) : undefined;
     const image = await renderLiveBoard(week, today, names, { topRoleName: top?.name ?? null, secondRoleName: second?.name ?? null, thirdRoleName: third?.name ?? null, ...labels(now) });
-    return new AttachmentBuilder(image, { name: 'training-live.png' });
+    return new AttachmentBuilder(image, { name: LIVE_BOARD_FILE });
 }
 
 /** A text channel the bot can post in, or null. */
@@ -62,19 +62,82 @@ async function sendable(client: Client, channelId: string) {
     return channel?.isTextBased() && 'send' in channel ? channel : null;
 }
 
+/** The live board's file name: how a board message is told apart (`isStickyPiece`). */
+const LIVE_BOARD_FILE = 'training-live.png';
+/** The notice box's heading (`noticeBox`). */
+const NOTICE_HEADING = '### Notice';
+/** How far back a repost looks for sticky pieces left behind. */
+const STICKY_SWEEP_LIMIT = 50;
+
+/**
+ * One channel's sticky is changed by one thing at a time (owner, 2026-12-28:
+ * a notice with the role showed once, then a copy without it was left up).
+ * At startup the repost of every panel and the scheduled notices ran
+ * together: each read the old row, so one posted a notice the other had
+ * just replaced, or a second trio whose messages nothing remembered.
+ */
+const panelLocks = new Map<string, Promise<unknown>>();
+function withPanelLock<T>(channelId: string, work: () => Promise<T>): Promise<T> {
+    const result = (panelLocks.get(channelId) ?? Promise.resolve()).then(work, work);
+    const tail = result.catch(() => undefined);
+    panelLocks.set(channelId, tail);
+    void tail.then(() => {
+        if (panelLocks.get(channelId) === tail) panelLocks.delete(channelId);
+    });
+    return result;
+}
+
+/**
+ * Whether `message` is a piece of the sticky posted by the bot (`botId`):
+ * the live board (by its file name), the panel (by its Start button) or
+ * the notice (by its heading). Timer pings and everything else are not.
+ */
+export function isStickyPiece(message: unknown, botId: string): boolean {
+    const m = message as { author?: { id?: string }; attachments?: { values?: () => Iterable<{ name?: string | null }> }; components?: unknown };
+    if (m?.author?.id !== botId) return false;
+    if ([...(m.attachments?.values?.() ?? [])].some((a) => a.name === LIVE_BOARD_FILE)) return true;
+    const marked = (c: unknown, depth = 0): boolean => {
+        if (!c || typeof c !== 'object' || depth > 6) return false;
+        const o = c as { customId?: unknown; content?: unknown; components?: unknown; accessory?: unknown; data?: { custom_id?: unknown; content?: unknown } };
+        if ((o.customId ?? o.data?.custom_id) === BUTTON_START || (o.content ?? o.data?.content) === NOTICE_HEADING) return true;
+        return (Array.isArray(o.components) && o.components.some((x) => marked(x, depth + 1))) || marked(o.accessory, depth + 1);
+    };
+    return Array.isArray(m.components) && m.components.some((c) => marked(c));
+}
+
 /**
  * Posts a fresh live board and panel at the bottom of `channelId`, deleting
- * the old pair there if there is one. Returns false when the channel cannot
- * be posted in.
+ * the old pair there if there is one, and any sticky piece left behind in
+ * the last `STICKY_SWEEP_LIMIT` messages. Returns false when the channel
+ * cannot be posted in. One at a time per channel (`withPanelLock`).
  */
-export async function postPanelPair(client: Client, guild: Guild, channelId: string): Promise<boolean> {
+export function postPanelPair(client: Client, guild: Guild, channelId: string): Promise<boolean> {
+    return withPanelLock(channelId, () => postPanelPairNow(client, guild, channelId));
+}
+
+/** `postPanelPair`, for a caller that already holds the channel's lock. */
+async function postPanelPairNow(client: Client, guild: Guild, channelId: string): Promise<boolean> {
     const channel = await sendable(client, channelId);
     if (!channel) return false;
 
     const old = await prisma.timerPanel.findUnique({ where: { channelId } });
+    const gone = new Set<string>();
     if (old) {
         for (const id of [old.boardMessageId, old.panelMessageId, old.noticeMessageId]) {
-            if (id) await channel.messages.delete(id).catch(() => undefined);
+            if (!id) continue;
+            gone.add(id);
+            await channel.messages.delete(id).catch(() => undefined);
+        }
+    }
+    // Pieces nothing remembers (a repost that lost a race, another instance
+    // during a deploy): a stale notice must not sit above the real one.
+    const botId = client.user?.id;
+    if (botId) {
+        const recent = await channel.messages.fetch({ limit: STICKY_SWEEP_LIMIT }).catch(() => null);
+        for (const [id, message] of recent && typeof recent.entries === 'function' ? recent.entries() : []) {
+            if (gone.has(id) || !isStickyPiece(message, botId)) continue;
+            await channel.messages.delete(id).catch(() => undefined);
+            console.log(`Timer sticky: a piece left behind was removed in ${channelId}: ${id}.`);
         }
     }
 
@@ -288,7 +351,16 @@ export const NOTICE_MAX_LENGTH = 2000;
  * the sticky is re-posted so the notice sits right under the panel.
  * 'no-panel' when the bot keeps no panel there.
  */
-export async function setPanelNotice(
+export function setPanelNotice(
+    client: Client,
+    guild: Guild,
+    channelId: string,
+    text: string | null,
+): Promise<'saved' | 'removed' | 'no-panel' | 'failed'> {
+    return withPanelLock(channelId, () => setPanelNoticeNow(client, guild, channelId, text));
+}
+
+async function setPanelNoticeNow(
     client: Client,
     guild: Guild,
     channelId: string,
@@ -315,7 +387,7 @@ export async function setPanelNotice(
             // a box by an edit: post the sticky again, notice included.
         }
     }
-    return (await postPanelPair(client, guild, channelId)) ? 'saved' : 'failed';
+    return (await postPanelPairNow(client, guild, channelId)) ? 'saved' : 'failed';
 }
 
 /**

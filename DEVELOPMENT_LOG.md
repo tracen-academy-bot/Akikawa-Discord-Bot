@@ -10,6 +10,16 @@ Newest first. Each entry records what changed and, more importantly, why.
 
 Owner's ask: the sentence added earlier today ("See the night through to the end to earn (role).") is gone. The notice now ends "...Neo Universe will be waiting. (role mention)", as the Second Love notice does. `ScheduledNotice.role` no longer has a line of its own; `earlier` lists the endings a notice went out with before, so `postScheduledNotices` rewrites a panel still showing one of those (or no role at all) to the current form, once. A notice edited by hand is left alone. Tests in `scripts/test-timer.ts`.
 
+## 2026-12-28: the sticky is changed by one thing at a time
+
+Owner, with a screenshot of the Set 5.3 notice without the role: "it showed up once then it didn't delete and overrode". Cause: at startup `repostAllPanels` and the first scheduler tick (`postScheduledNotices` -> `setPanelNotice`) ran together on the same channel with nothing between them. Each read the `TimerPanel` row before the other wrote, so the repost put up the notice text it had read earlier (without the role) after the update had already edited it in, and two reposts at once left a second trio nothing remembered. Every deploy restarts the bot, so the four deploys of the day each rolled this dice.
+
+- `withPanelLock` (livePanel.ts): `postPanelPair` and `setPanelNotice` run one at a time per channel, each reading the row afresh once it holds the lock.
+- `isStickyPiece` and a sweep in `postPanelPair`: any board, panel or notice by the bot in the channel's last 50 messages that the row does not remember is deleted on a repost, so a piece left behind (by this race, or by an old instance still up during a deploy, which an in-process lock cannot stop) is cleaned up at the next repost. Timer pings are not pieces and stay.
+- Tests (test-timer.ts): a slow fake channel; a repost and a notice change together, both orders, and two reposts at once. Without the lock they fail the way the owner saw: the old notice wins, or six messages instead of three.
+
+Same day, owner: "make it so that 5.2 ending secretly gate 5.1". Already so, nothing changed: Night Check Report's `after` lists all eleven Set 5.1 lines (3 AM Experiment included) and the eight catches, the existing check in test-scheduler.ts ("the finale waits on every other line of both sets") passes, and the Specials view shows an unfound line as "???" with no word of what it waits on.
+
 ## 2026-12-28: 『Late Night Darling』: the colours are forced
 
 Owner: "just force color change. we do have gradient roles". `forceRoleColors` sets the gradient whenever the role does not already have it, over any colour picked in Discord, and falls back to the blue alone only if Discord refuses the gradient. The server-feature check is gone: the bot tries the gradient and lets Discord answer. `refreshRewardRoleColors` runs at startup, so a deploy recolours the role without waiting for a finisher. This replaces "only while the role has none" from the entry below.
