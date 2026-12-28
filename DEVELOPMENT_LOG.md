@@ -6,6 +6,10 @@ Newest first. Each entry records what changed and, more importantly, why.
 
 
 
+## 2026-12-28: Night Check Report: a divider before the closing note
+
+Owner's ask: Set 5.2's finale now has a `---` line between Fuji's last line and the small "To be continued" note. Text only.
+
 ## 2026-12-27: One trainer ungrounded, a third time
 
 Owner's ask: trainer `457773317739380738` was grounded by the gate line again. A third data migration (`20261227100000_unground_trainer_third`) sets their `groundedRuns` to 0 in every guild. One time only, as before. No code changes.

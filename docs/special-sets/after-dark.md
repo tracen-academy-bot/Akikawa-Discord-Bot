@@ -200,6 +200,7 @@ Gating (owner, 2026-12-23): each catch unlocks only once the trainer has found t
     > Epiphaneia: And I woke up the whole east wing! Fate!
     > Hishiama: ...Plus one on the gate. Yes, *on*. So everyone's accounted for– wait. Oi, {user}. You've been out all night too, haven't you? Get to bed, now. You still have us to look after, remember?
     > Fuji: Fufu. Indeed. Good night, Trainer. Lights out, everyone.
+    > ---
     > -# As you are about to head to bed, you feel a tug from... a paw?! "Hey... you free to talk to Kaichou?" (To be continued.)
 
 ## Open questions
