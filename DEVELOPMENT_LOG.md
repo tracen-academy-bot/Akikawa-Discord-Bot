@@ -6,6 +6,20 @@ Newest first. Each entry records what changed and, more importantly, why.
 
 
 
+## 2026-12-28: Night shift x3; the bot controls the reward roles; a role for finishing Set 5.3
+
+Three asks from the owner, on launch day for Set 5.3.
+
+**Night shift.** From 22:00 to 06:00 JST, each Tracen After Dark line now counts three times in the pool, not twice (`NIGHT_SHIFT_WEIGHT` in `openers.ts`). The total chance of a special is unchanged. The Tireless buff (+3% at night for finishers) is not touched.
+
+**The bot controls the reward roles** (`REWARD_ROLES`, `ensureRewardRole` in `rewards.ts`). Five roles: the three weekly ones, Ramonu's Second Love, and the new one. For each, a saved id wins. With none, or when that role was deleted, a server role of the same name is taken over as it is: nobody loses it and nothing about it changes. With none of that name, the bot makes one (no permissions, not mentionable). After that only the id counts, so a role can be renamed in Discord. The two earned roles (Second Love, Set 5.3) are found or made the first time someone earns them. The weekly ones are only found or made when asked on the website, because an unset weekly role means "no weekly role". Making a role in a guild with no settings row does not set off a weekly award (the new row counts last week as awarded).
+
+**Role for finishing Set 5.3** (`TimerSettings.tirelessRoleId`, migration `20261228100000_tireless_role`). Given on the ping that shows Signatures, which adds `-# You obtained (role).` A role picked later goes to everyone who had already finished (`giveTirelessToFinishers`). The name in code, "Tracen's Light Left On", is Claude's placeholder until the owner picks one.
+
+**Website.** The Training page has a "Reward roles" form for Club Managers: one picker per role (a server role, none, or "let the bot find or make it"), saved by `POST /timer/roles` behind the usual login, officer and CSRF checks. `/timer rewards` still works and now points to the website; its role options were left in place for tonight and can be removed after launch.
+
+Not checked: the website form in a browser (the dashboard needs Discord sign-in), and a real role being made in Discord. The third weekly role's name in code, "Autorun Regulars", is a guess from a cut-off screenshot; it only matters if that role is ever unset and the bot is asked to find or make it. Tests: `scripts/test-scheduler.ts` ("reward roles", "night shift").
+
 ## 2026-12-28: Night Check Report: a divider before the closing note
 
 Owner's ask: Set 5.2's finale now has a divider after Fuji's last line. Under it, the paw line is normal text, and only "(To be continued.)" is small. The text gains a `---` line there. `pingBox` already drew a divider for a `---` between two parts of the main text, but one sitting right before the `-#` subtext was dropped without a trace; it now draws the divider above the subtext (the finale no longer needs this, but the silent drop was a trap). Tests in `scripts/test-scheduler.ts`.

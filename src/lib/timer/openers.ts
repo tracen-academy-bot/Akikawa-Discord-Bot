@@ -1013,7 +1013,10 @@ export const NIGHT_SET = 'after-dark';
 /** The extra special chance while grounded (owner, 2026-12-23). */
 export const GROUNDED_CHANCE = 0.02;
 
-/** True from 22:00 to 06:00 JST: the night shift, when After Dark lines come up twice as often. */
+/** How many times each After Dark line counts in the pool on the night shift (owner: 2 on 2026-12-07, 3 on 2026-12-28). */
+export const NIGHT_SHIFT_WEIGHT = 3;
+
+/** True from 22:00 to 06:00 JST: the night shift, when After Dark lines come up `NIGHT_SHIFT_WEIGHT` times as often. */
 export function isNightShift(now: Date = new Date()): boolean {
     const jstHour = (now.getUTCHours() + 9) % 24;
     return jstHour >= 22 || jstHour < 6;
@@ -1021,12 +1024,12 @@ export function isNightShift(now: Date = new Date()): boolean {
 
 /**
  * A trainer's usual pool with the night shift applied: at night, each
- * Tracen After Dark line in it counts twice, so those lines come up twice as
- * often and every other special a little less (the total chance of a special
- * is unchanged). By day the pool is returned as it is.
+ * Tracen After Dark line in it counts `NIGHT_SHIFT_WEIGHT` times, so those
+ * lines come up that many times as often and every other special less (the
+ * total chance of a special is unchanged). By day the pool is returned as it is.
  */
 export function nightWeighted(pool: readonly string[], now: Date = new Date()): string[] {
     if (!isNightShift(now)) return [...pool];
     const night = new Set(RARE_OPENERS.filter((o) => AFTER_DARK_SETS.includes(o.set)).map((o) => o.text));
-    return [...pool, ...pool.filter((t) => night.has(t))];
+    return pool.flatMap((t) => (night.has(t) ? new Array<string>(NIGHT_SHIFT_WEIGHT).fill(t) : [t]));
 }
