@@ -383,6 +383,74 @@ async function rewardChecks() {
     deleted.length = 0;
     check('remove: deletes the board and panel, forgets the channel', [await live.removePanel(client, 'c-gone'), deleted.sort(), await prisma.timerPanel.findUnique({ where: { channelId: 'c-gone' } })], [true, [gone!.boardMessageId!, gone!.panelMessageId].sort(), null]);
     check('remove: nothing to remove the second time; no sticky check there', [await live.removePanel(client, 'c-gone'), await live.restoreSticky(client, 'c-gone')], [false, 'skip']);
+    // The sticky is changed by one thing at a time, and pieces left behind are swept (owner, 2026-12-28).
+    {
+        const BOT = 'bot-1';
+        check(
+            'sticky pieces: the board, the panel and the notice, only when the bot posted them; a ping is not one',
+            [
+                live.isStickyPiece({ author: { id: BOT }, attachments: new Map([['a', { name: 'training-live.png' }]]), components: [] }, BOT),
+                live.isStickyPiece({ author: { id: BOT }, components: [{ components: [{ customId: 'timer:start' }] }] }, BOT),
+                live.isStickyPiece({ author: { id: BOT }, components: [{ components: [{ content: '### Notice' }, { content: 'Hello.' }] }] }, BOT),
+                live.isStickyPiece({ author: { id: BOT }, components: [{ components: [{ data: { content: '### Notice' } }] }] }, BOT),
+                live.isStickyPiece({ author: { id: 'someone' }, components: [{ components: [{ content: '### Notice' }] }] }, BOT),
+                live.isStickyPiece({ author: { id: BOT }, attachments: new Map([['a', { name: 'afterglow.mp4' }]]), components: [{ components: [{ content: 'A ping.' }] }] }, BOT),
+            ],
+            [true, true, true, true, false, false],
+        );
+        // A channel that holds its messages, slow enough for two changes to overlap.
+        type Held = { id: string; author: { id: string }; attachments: Map<string, { name: string }>; components: unknown[]; text: string | null };
+        const held = new Map<string, Held>();
+        let n = 0;
+        const pause = () => new Promise((r) => setTimeout(r, 5));
+        const shape = (payload: NoticePayload & { files?: unknown[] }): Omit<Held, 'id'> => ({
+            author: { id: BOT },
+            attachments: new Map(payload.files ? [['a', { name: 'training-live.png' }]] : []),
+            components: payload.files ? [] : payload.flags ? [{ components: [{ content: '### Notice' }] }] : [{ components: [{ customId: 'timer:start' }] }],
+            text: payload.flags ? noticeOf(payload).text : null,
+        });
+        const raceChannel = {
+            id: 'c-race',
+            isTextBased: () => true,
+            send: async (payload: NoticePayload & { files?: unknown[] }) => {
+                await pause();
+                const id = `m-${++n}`;
+                held.set(id, { id, ...shape(payload) });
+                return { id };
+            },
+            messages: {
+                delete: async (id: string) => {
+                    await pause();
+                    if (!held.delete(id)) throw new Error('Unknown Message');
+                },
+                fetch: async (q: string | object) => {
+                    await pause();
+                    if (typeof q !== 'string') return new Map(held);
+                    const message = held.get(q);
+                    if (!message) throw new Error('Unknown Message');
+                    return { edit: async (payload: NoticePayload) => void Object.assign(message, shape(payload)) };
+                },
+            },
+        };
+        const raceClient = { user: { id: BOT }, channels: { fetch: async () => raceChannel }, guilds: { cache: new Map([[G2, guild]]), fetch: async () => guild } } as never;
+        const notices = () => [...held.values()].filter((m) => m.text !== null).map((m) => m.text);
+        const pieces = () => [held.size, notices()];
+        await prisma.timerPanel.deleteMany({ where: { channelId: 'c-race' } });
+        await live.postPanelPair(raceClient, guild, 'c-race');
+        await live.setPanelNotice(raceClient, guild, 'c-race', 'Old notice.');
+        check('sticky race: a board, a panel and the notice to begin with', pieces(), [3, ['### Notice\nOld notice.']]);
+        // Startup: the repost of every panel and a scheduled notice, together.
+        await Promise.all([live.postPanelPair(raceClient, guild, 'c-race'), live.setPanelNotice(raceClient, guild, 'c-race', 'New notice, with the role.')]);
+        check('sticky race: a repost and a new notice together leave one sticky, with the new notice', pieces(), [3, ['### Notice\nNew notice, with the role.']]);
+        await Promise.all([live.setPanelNotice(raceClient, guild, 'c-race', 'Newer.'), live.postPanelPair(raceClient, guild, 'c-race'), live.postPanelPair(raceClient, guild, 'c-race')]);
+        check('sticky race: the other way round, and two reposts at once', pieces(), [3, ['### Notice\nNewer.']]);
+        // A stale notice nothing remembers, and a ping: the next repost removes the first only.
+        held.set('stale', { id: 'stale', ...shape({ flags: 1, components: [] }), text: 'Stale.' });
+        held.set('ping', { id: 'ping', author: { id: BOT }, attachments: new Map(), components: [{ components: [{ content: 'A ping.' }] }], text: null });
+        await live.postPanelPair(raceClient, guild, 'c-race');
+        check('sticky sweep: a notice left behind goes, a ping stays', [held.has('stale'), held.has('ping'), notices()], [false, true, ['### Notice\nNewer.']]);
+        await prisma.timerPanel.deleteMany({ where: { channelId: 'c-race' } });
+    }
     // Mentions in notices (owner, 2026-11-17): a bare @<id> becomes a role or member pill.
     const rolesGuild = { roles: { cache: new Map([['1571417213028667393', {}]]) } };
     check('notice mentions: a role id becomes a role pill, any other id a member pill; existing pills untouched', live.resolveNoticeMentions(rolesGuild, 'Hi @1571417213028667393 and @123456789012345678, not <@&1571417213028667393> or <@123456789012345678> or email@1571417213028667393'), 'Hi <@&1571417213028667393> and <@123456789012345678>, not <@&1571417213028667393> or <@123456789012345678> or email@1571417213028667393');
