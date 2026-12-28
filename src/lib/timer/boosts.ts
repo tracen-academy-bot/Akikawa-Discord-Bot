@@ -174,7 +174,7 @@ export async function boostsView(guildId: string, discordUserId: string, now: Da
     ]);
     // Grounded: both After Dark sets count as off (as on a ping).
     const settings = groundedSettings(rawSettings, grounded);
-    // The night shift: After Dark lines count twice in the usual pool (as on a ping).
+    // The night shift: After Dark lines count `NIGHT_SHIFT_WEIGHT` times in the usual pool (as on a ping).
     const pool = nightWeighted(await trainerPool(guildId, discordUserId, rarePoolFor(settings.disabledSets, lockedSets, now)), now);
     // Listed as if Boosts were on, so paused ones still show.
     const all = await extraChances(guildId, discordUserId, { ...settings, boosts: true }, lockedSets, timer?.earlyStart ?? false, pool, now);
@@ -211,9 +211,9 @@ export async function boostsView(guildId: string, discordUserId: string, now: Da
     if (extras.length === 0 && inactive.length === 0) lines.push('No boosts right now.');
     for (const e of extras) lines.push(`**+${percent(e.chance)}** ${e.label ?? ''}${settings.boosts || e.content ? '' : ' (paused)'}`);
     for (const e of inactive) lines.push(`**+${percent(e.chance)}** ${e.label ?? ''} (inactive)`);
-    // Owner, 2026-12-07: from 22:00 to 06:00 JST, After Dark lines come up twice as often (no extra chance overall).
+    // Owner, 2026-12-07: from 22:00 to 06:00 JST, After Dark lines come up more often (no extra chance overall): twice, then three times from 2026-12-28.
     if (isNightShift(now) && pool.some((t) => RARE_OPENERS.some((o) => AFTER_DARK_SETS.includes(o.set) && o.text === t))) {
-        lines.push('-# Night shift: Tracen After Dark lines come up twice as often until 06:00 JST.');
+        lines.push('-# Night shift: Tracen After Dark lines come up three times as often until 06:00 JST.');
     }
     // By day, a finisher of Set 5.3 is told when The Tireless comes back.
     if (!isNightShift(now) && (await foundSpecialIds(guildId, discordUserId)).has(TIRELESS_BUFF.special)) {

@@ -11,13 +11,13 @@ import {
 } from './service';
 import { prisma } from '../../db/prisma';
 import { refreshPanel } from './panel';
-import { awardMilestone, getTimerSettings, grantSecondLove, runWeeklyAwards, type WeeklyAward } from './rewards';
+import { awardMilestone, getTimerSettings, grantSecondLove, grantTireless, tirelessRoleLine, runWeeklyAwards, type WeeklyAward } from './rewards';
 import { weekResultsPost } from './boardImage';
 import { applyOutcome, chooseOpener, groundedLeft, groundedSettings, wakeForNewLines, completionNotice, endBoostsHitBy, tickGuarantee, grantBoost, trainerPool, isRareOpener, lockedSetsFor, outcomeState, recentCommons, recordRareOpener, rememberCommon, spendBoosts } from './rares';
 import { extraChances, fortuneBaseAdjust } from './boosts';
 import { tentUnlockNotice } from './fortune';
 import { nextForcedPing } from './forced';
-import { commonsFor, fillOpener, nightWeighted, outcomeLines, pickOpener, rarePoolFor, rollOutcome, setsUnlockedBy, specialByText, specialCredit, specialMediaPath, type RolledOutcome } from './openers';
+import { TIRELESS_BUFF, commonsFor, fillOpener, nightWeighted, outcomeLines, pickOpener, rarePoolFor, rollOutcome, setsUnlockedBy, specialByText, specialCredit, specialMediaPath, type RolledOutcome } from './openers';
 import { pingBox, rainbowAccent } from './pingBox';
 import { getUserSettings, pingMinutes } from './userSettings';
 import { checkAllStickies, repostAllPanels, currentPanelMessageId, postRoleWinNotice, postScheduledNotices, flushLiveBoards, keepPanelAtBottom, markAllLiveBoardsDirty, markLiveBoardsDirty, noteChannelActivity } from './livePanel';
@@ -183,7 +183,7 @@ async function processExpiredTimers(client: Client): Promise<void> {
                 const settings = groundedSettings(await getUserSettings(timer.guildId, timer.discordUserId), grounded);
                 const lockedSets = await lockedSetsFor(timer.guildId, timer.discordUserId);
                 // Specials that wait on others (Special.after) stay out of the pool and the boosts until then.
-                // The night shift (22:00-06:00 JST): After Dark lines count twice in the usual pool.
+                // The night shift (22:00-06:00 JST): After Dark lines count three times in the usual pool (`NIGHT_SHIFT_WEIGHT`).
                 const pool = nightWeighted(await trainerPool(timer.guildId, timer.discordUserId, rarePoolFor(settings.disabledSets, lockedSets)), now);
                 const extras = await Promise.all(
                     (await extraChances(timer.guildId, timer.discordUserId, settings, lockedSets, timer.earlyStart, pool)).map(async (e) => ({
@@ -219,7 +219,9 @@ async function processExpiredTimers(client: Client): Promise<void> {
                         console.warn(`Ramonu's Second Love: the win notice failed for ${timer.guildId}:`, e instanceof Error ? e.message : e),
                     );
                 }
-                const text = intro ? forced!.text! : pingText(opener, timer.discordUserId, rolled, role);
+                // Finishing Set 5.3 (Signatures) gives the guild's Tireless role, when one is set; the ping says so.
+                const tireless = special?.id === TIRELESS_BUFF.special ? await grantTireless(await guildOf(client, timer.guildId), timer.guildId, timer.discordUserId) : null;
+                const text = intro ? forced!.text! : `${pingText(opener, timer.discordUserId, rolled, role)}${tirelessRoleLine(tireless)}`;
                 // The first time a trainer gets a set's prerequisite, the ping says the set opened.
                 const unlocked = setsUnlockedBy(opener, lockedSets).map((s) => s.name);
                 // Completing a set rests it (or turns it off), said on this ping; saved after the find.

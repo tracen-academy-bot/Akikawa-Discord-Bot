@@ -416,6 +416,8 @@ async function handleRewards(interaction: ChatInputCommandInteraction) {
         `Weekly role, ${placesLabel('third')}: ${settings?.thirdRoleId ? `<@&${settings.thirdRoleId}>` : 'not set (`third_role`)'}`,
         `End-of-week board: ${settings?.announceChannelId ? `<#${settings.announceChannelId}>` : 'not posted'}`,
         `Ramonu's Second Love: ${settings?.secondLoveRoleId ? `<@&${settings.secondLoveRoleId}>` : 'not set (`second_love_role`)'}`,
+        `Set 5.3, The Tireless: ${settings?.tirelessRoleId ? `<@&${settings.tirelessRoleId}>` : 'the bot finds or makes it when first earned'}`,
+        '-# Reward roles can be picked on the website (Training → Reward roles).',
         `This week ends <t:${ends}:F> (<t:${ends}:R>); it is awarded about 15 minutes later.`,
         ...(firstSetup
             ? [

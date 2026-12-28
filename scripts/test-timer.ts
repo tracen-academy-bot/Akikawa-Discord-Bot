@@ -404,6 +404,13 @@ async function rewardChecks() {
     check('scheduled notice: set at its time', [await live.postScheduledNotices(client, new Date('2030-01-06T15:01:30Z'), sched), (await prisma.timerPanel.findUnique({ where: { channelId: 'c-timer' } }))?.notice, noticeLog.at(-1)?.text], [1, 'Scheduled hello.', '### Notice\nScheduled hello.']);
     check('scheduled notice: only once', await live.postScheduledNotices(client, new Date('2030-01-06T16:00:00Z'), sched), 0);
     check('scheduled notice: a new key is set again; none after a day', [await live.postScheduledNotices(client, new Date('2030-01-08T00:00:00Z'), [{ ...sched[0]!, key: 'late' }]), await live.postScheduledNotices(client, new Date('2030-01-06T16:00:00Z'), [{ ...sched[0]!, key: 'next' }])], [0, 1]);
+    // A notice can end with a reward role (owner, 2026-12-28): the line is added when the role is there.
+    const withRole = (key: string) => [{ key, at: new Date('2030-01-06T15:01:00Z'), text: 'Story open.', role: { key: 'tireless' as const, line: 'Finish it to earn {role}.' } }];
+    const noRole = [await live.postScheduledNotices(client, new Date('2030-01-06T16:00:00Z'), withRole('role-none')), (await prisma.timerPanel.findUnique({ where: { channelId: 'c-timer' } }))?.notice];
+    await prisma.timerSettings.update({ where: { guildId: G2 }, data: { tirelessRoleId: 'r-night' } });
+    const hasRole = [await live.postScheduledNotices(client, new Date('2030-01-06T16:00:00Z'), withRole('role-set')), (await prisma.timerPanel.findUnique({ where: { channelId: 'c-timer' } }))?.notice];
+    await prisma.timerSettings.update({ where: { guildId: G2 }, data: { tirelessRoleId: null } });
+    check('scheduled notice: ends with its reward role when there is one; without one, the line is left out', [noRole, hasRole], [[1, 'Story open.'], [1, 'Story open.\n\nFinish it to earn <@&r-night>.']]);
     check('scheduled notice: this week\'s, Monday 00:01 JST, with an en dash', [live.SCHEDULED_NOTICES[0]?.at.toISOString(), live.SCHEDULED_NOTICES[0]?.text.includes('victory \u2013 that')], ['2026-11-15T15:01:00.000Z', true]);
     await prisma.timerPanel.deleteMany({ where: { guildId: G2 } });
 

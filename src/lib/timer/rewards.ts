@@ -238,7 +238,7 @@ export function getTimerSettings(guildId: string): Promise<TimerSettings | null>
  */
 export function saveTimerSettings(
     guildId: string,
-    change: { topRoleId?: string | null; secondRoleId?: string | null; thirdRoleId?: string | null; announceChannelId?: string | null; secondLoveRoleId?: string | null },
+    change: { topRoleId?: string | null; secondRoleId?: string | null; thirdRoleId?: string | null; announceChannelId?: string | null; secondLoveRoleId?: string | null; tirelessRoleId?: string | null },
     now = new Date(),
 ): Promise<TimerSettings> {
     return prisma.timerSettings.upsert({
@@ -286,6 +286,125 @@ async function setRole(guild: Guild, userId: string, roleId: string, give: boole
     }
 }
 
+/** A reward role the bot keeps: where its id is saved, and the name it is found or made under. */
+export interface RewardRole {
+    key: 'top' | 'second' | 'third' | 'secondLove' | 'tireless';
+    field: 'topRoleId' | 'secondRoleId' | 'thirdRoleId' | 'secondLoveRoleId' | 'tirelessRoleId';
+    /** The role's name in the server: used to find it when no id is saved, and to make it. */
+    name: string;
+    /** What earns it, for the website. */
+    earnedBy: string;
+    /** True when a trainer earns it once and keeps it: found or made by the bot the first time it is earned. */
+    earned: boolean;
+}
+
+/**
+ * Every reward role (owner, 2026-12-28: the bot controls them). A saved id
+ * wins; with none, a role of this name is taken over as it is (nobody loses
+ * it, nothing about it changes); with none of that name, the bot makes one.
+ * After that the id is what counts, so the role can be renamed in Discord.
+ * The weekly ones are only found or made when asked on the website: unset
+ * means "no weekly role" (`/timer rewards off`).
+ */
+export const REWARD_ROLES: readonly RewardRole[] = [
+    { key: 'top', field: 'topRoleId', name: 'Autorun Abusers', earnedBy: `Weekly, places 1–${TOP_ROLE_PLACES}`, earned: false },
+    { key: 'second', field: 'secondRoleId', name: 'Autorun Enjoyers', earnedBy: `Weekly, places ${TOP_ROLE_PLACES + 1}–${SECOND_ROLE_PLACES}`, earned: false },
+    { key: 'third', field: 'thirdRoleId', name: 'Autorun Regulars', earnedBy: `Weekly, places ${SECOND_ROLE_PLACES + 1}–${AWARD_PLACES}`, earned: false },
+    { key: 'secondLove', field: 'secondLoveRoleId', name: "Ramonu's Second Love", earnedBy: "A forced success at Ramonu's Remedial Rehearsal", earned: true },
+    { key: 'tireless', field: 'tirelessRoleId', name: '『Late Night Darling』', earnedBy: 'Finishing Set 5.3, Tracen After Dark: The Tireless', earned: true },
+];
+
+/** The reward role with this key. */
+export function rewardRole(key: RewardRole['key']): RewardRole {
+    return REWARD_ROLES.find((r) => r.key === key)!;
+}
+
+/**
+ * Which existing role to use for a reward role, or null to make one: the
+ * saved one if the server still has it, else one with the same name (case
+ * and outer spaces aside) that is not @everyone or an integration's.
+ */
+export function adoptableRole(roles: readonly { id: string; name: string; managed?: boolean }[], savedId: string | null, name: string, guildId: string): string | null {
+    if (savedId && roles.some((r) => r.id === savedId)) return savedId;
+    const wanted = name.trim().toLowerCase();
+    return roles.find((r) => r.id !== guildId && !r.managed && r.name.trim().toLowerCase() === wanted)?.id ?? null;
+}
+
+/**
+ * The id of the guild's role for `key`, found or made (see `REWARD_ROLES`),
+ * and saved. Null when it could not be made (no Manage Roles). When the
+ * server's roles cannot be read at all, the saved id is trusted.
+ */
+export async function ensureRewardRole(guild: Guild, key: RewardRole['key'], guildId: string = guild.id, now = new Date()): Promise<string | null> {
+    const def = rewardRole(key);
+    const saved = (await getTimerSettings(guildId).catch(() => null))?.[def.field] ?? null;
+    try {
+        const all = [...(await guild.roles.fetch()).values()];
+        let roleId = adoptableRole(all, saved, def.name, guildId);
+        if (!roleId) {
+            roleId = (await guild.roles.create({ name: def.name, permissions: [], mentionable: false, reason: `Timer reward role: ${def.earnedBy}` })).id;
+            console.log(`Timer reward role "${def.name}" made in ${guildId}: ${roleId}.`);
+        }
+        if (roleId !== saved) {
+            // A new settings row counts last week as awarded: making a role must not set off a weekly award.
+            await prisma.timerSettings.upsert({
+                where: { guildId },
+                create: { guildId, [def.field]: roleId, lastAwardedWeek: shiftKey(weekKey(now), -7) },
+                update: { [def.field]: roleId },
+            });
+        }
+        return roleId;
+    } catch (e) {
+        console.warn(`Timer reward role "${def.name}": could not find or make it in ${guildId}:`, e instanceof Error ? e.message : e);
+        return saved;
+    }
+}
+
+/**
+ * Gives a trainer the guild's role for finishing Set 5.3, The Tireless
+ * (`TimerSettings.tirelessRoleId`; owner, 2026-12-28). Returns the role and
+ * whether they already had it, or null when it could not be found, made or
+ * given. Nothing is recorded here: the find of Signatures is the record,
+ * so a role set later still reaches them (`giveTirelessToFinishers`).
+ */
+export async function grantTireless(guild: Guild | null, guildId: string, userId: string): Promise<{ roleId: string; had: boolean } | null> {
+    if (!guild) {
+        console.warn(`The Tireless: guild ${guildId} unavailable; could not give the role to ${userId}.`);
+        return null;
+    }
+    const roleId = await ensureRewardRole(guild, 'tireless', guildId);
+    if (!roleId) {
+        console.warn(`The Tireless: no role could be found or made in ${guildId}; ${userId} finished Set 5.3.`);
+        return null;
+    }
+    try {
+        const member = await guild.members.fetch(userId);
+        if (member.roles.cache.has(roleId)) return { roleId, had: true };
+        await member.roles.add(roleId, 'The Tireless: finished Set 5.3');
+        return { roleId, had: false };
+    } catch (e) {
+        console.warn(`The Tireless: could not give ${roleId} to ${userId}:`, e instanceof Error ? e.message : e);
+        return null;
+    }
+}
+
+/** What Signatures' ping adds for the role just given: nothing when none was, or they already had it. */
+export function tirelessRoleLine(role: { roleId: string; had: boolean } | null): string {
+    return role && !role.had ? `\n-# You obtained <@&${role.roleId}>.` : '';
+}
+
+/**
+ * Gives the guild's Tireless role to every trainer who has already finished
+ * Set 5.3 (found `specialId`), for when the role is set after someone
+ * finished. Returns how many received it now.
+ */
+export async function giveTirelessToFinishers(guild: Guild, specialId: string): Promise<number> {
+    const finishers = await prisma.rareOpenerHit.findMany({ where: { guildId: guild.id, specialId }, select: { discordUserId: true }, distinct: ['discordUserId'] });
+    let given = 0;
+    for (const f of finishers) if ((await grantTireless(guild, guild.id, f.discordUserId))?.had === false) given += 1;
+    return given;
+}
+
 /**
  * Gives a trainer the guild's "Ramonu's Second Love" role
  * (`TimerSettings.secondLoveRoleId`) for a forced success at Ramonu's
@@ -303,7 +422,8 @@ export async function grantSecondLove(guild: Guild | null, guildId: string, user
     await prisma.timerSecondLove
         .upsert({ where: { guildId }, create: { guildId, firstUserId: userId }, update: {} })
         .catch((e) => console.warn(`Ramonu's Second Love: could not record the first for ${guildId}:`, e instanceof Error ? e.message : e));
-    const roleId = (await getTimerSettings(guildId).catch(() => null))?.secondLoveRoleId ?? null;
+    // Found or made by the bot when there is none (`REWARD_ROLES`).
+    const roleId = guild ? await ensureRewardRole(guild, 'secondLove', guildId) : ((await getTimerSettings(guildId).catch(() => null))?.secondLoveRoleId ?? null);
     if (!roleId) {
         console.warn(`Ramonu's Second Love: no role set for guild ${guildId} (/timer rewards second_love_role); ${userId} earned it.`);
         return null;

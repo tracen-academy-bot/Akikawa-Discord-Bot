@@ -28,6 +28,8 @@ import { renderTrainerReport } from '../lib/image/renderTrainerReport';
 import { renderBenchmark } from '../lib/image/renderBenchmark';
 import { renderTimerLeaderboard } from '../lib/image/renderTimerLeaderboard';
 import { getPanelContext } from '../lib/timer/service';
+import { REWARD_ROLES, ensureRewardRole, getTimerSettings, giveTirelessToFinishers, roleProblem, saveTimerSettings } from '../lib/timer/rewards';
+import { TIRELESS_BUFF } from '../lib/timer/openers';
 import { getBoard, type BoardPeriod } from '../lib/timer/rewards';
 import { rankBand } from '../lib/fans/cutoff';
 
@@ -550,6 +552,32 @@ export function startDashboard(client: () => Client): () => void {
         const guild = client().guilds.cache.get(guildId);
         const nameOf = (id: string) => guild?.members.cache.get(id)?.displayName ?? id;
 
+        // Reward roles (owner, 2026-12-28): picked here, not with /timer rewards.
+        // Each is a server role, none, or left to the bot to find by name or make.
+        let rolesForm = '';
+        if (req.user?.isOfficer && guild) {
+            const settings = await getTimerSettings(guildId);
+            const serverRoles = [...guild.roles.cache.values()].filter((r) => r.id !== guild.id && !r.managed).sort((a, b) => b.position - a.position);
+            const picker = (r: (typeof REWARD_ROLES)[number]) => {
+                const saved = settings?.[r.field] ?? null;
+                const gone = saved !== null && !guild.roles.cache.has(saved);
+                return `<div><label for="role_${r.key}">${esc(r.earnedBy)}</label>
+              <select id="role_${r.key}" name="role_${r.key}">
+                <option value=""${saved === null ? ' selected' : ''}>${r.earned ? `Not picked: the bot finds or makes “${esc(r.name)}” when first earned` : 'None'}</option>
+                <option value="make">Let the bot find or make “${esc(r.name)}” now</option>
+                ${gone ? `<option value="${esc(saved)}" selected>(deleted role ${esc(saved)})</option>` : ''}
+                ${serverRoles.map((s) => `<option value="${esc(s.id)}"${s.id === saved ? ' selected' : ''}>${esc(s.name)}</option>`).join('')}
+              </select></div>`;
+            };
+            rolesForm = `<h2>Reward roles</h2>
+          <p class="sub">The bot gives these. Picking a role takes it over as it is: nobody loses it and nothing about it changes. Renaming it in Discord later is fine.</p>
+          <div class="card"><form class="inline" method="post" action="/timer/roles">
+            ${csrfField(csrf(req))}
+            ${REWARD_ROLES.map(picker).join('')}
+            <div><button type="submit">Save roles</button></div>
+          </form></div>`;
+        }
+
         const body = rows
             .map(
                 (r, i) =>
@@ -564,7 +592,7 @@ export function startDashboard(client: () => Client): () => void {
                 title: 'Training',
                 user: req.user,
                 active: 'timer',
-                body: `<h1>Independent Training</h1>
+                body: `${flash(req)}<h1>Independent Training</h1>
           <p class="sub">50-minute runs tracked by the timer panel.</p>
           <div class="tiles">
             ${tile('Training now', String(active.length))}
@@ -577,7 +605,8 @@ export function startDashboard(client: () => Client): () => void {
           </p>
           <div class="panel">
             ${rows.length === 0 ? '<div class="empty">No runs recorded in this period.</div>' : `<table data-sortable><thead><tr><th data-sort>#</th><th data-sort>Trainer</th><th class="right" data-sort>Runs</th><th class="right" data-sort>Time</th></tr></thead><tbody>${body}</tbody></table>`}
-          </div>`,
+          </div>
+          ${rolesForm}`,
             }),
         );
     });
@@ -684,6 +713,37 @@ export function startDashboard(client: () => Client): () => void {
 
         await prisma.trackedCircle.delete({ where: { id: circle.id } });
         return res.redirect(`/?ok=${encodeURIComponent(`Stopped tracking ${circle.name}.`)}`);
+    });
+
+    // Reward roles: each picker is a role id, "" (none) or "make" (the bot finds or makes it).
+    app.post('/timer/roles', ...mutate, async (req, res) => {
+        const guild = client().guilds.cache.get(guildId);
+        if (!guild) return res.redirect('/timer?err=The+bot+cannot+see+the+server+right+now.');
+        const before = await getTimerSettings(guildId);
+        const change: Partial<Record<(typeof REWARD_ROLES)[number]['field'], string | null>> = {};
+        const make: (typeof REWARD_ROLES)[number]['key'][] = [];
+        for (const r of REWARD_ROLES) {
+            const raw: unknown = req.body[`role_${r.key}`];
+            if (typeof raw !== 'string') continue;
+            const value = raw.trim();
+            if (value === 'make') make.push(r.key);
+            else if (value === '') {
+                if ((before?.[r.field] ?? null) !== null) change[r.field] = null;
+            } else if (!/^\d{5,25}$/.test(value)) return res.redirect('/timer?err=Invalid+role.');
+            else if (value !== (before?.[r.field] ?? null)) {
+                const problem = await roleProblem(guild, value);
+                if (problem) return res.redirect(`/timer?err=${encodeURIComponent(problem)}`);
+                change[r.field] = value;
+            }
+        }
+        if (Object.keys(change).length > 0) await saveTimerSettings(guildId, change);
+        const failed: string[] = [];
+        for (const key of make) if (!(await ensureRewardRole(guild, key))) failed.push(REWARD_ROLES.find((r) => r.key === key)!.name);
+        // A Tireless role picked after someone finished Set 5.3 still reaches them.
+        const after = await getTimerSettings(guildId);
+        const given = after?.tirelessRoleId && after.tirelessRoleId !== before?.tirelessRoleId ? await giveTirelessToFinishers(guild, TIRELESS_BUFF.special) : 0;
+        if (failed.length > 0) return res.redirect(`/timer?err=${encodeURIComponent(`Could not find or make: ${failed.join(', ')}. Check that I have Manage Roles.`)}`);
+        return res.redirect(`/timer?ok=${encodeURIComponent(`Reward roles saved.${given > 0 ? ` The Set 5.3 role went to ${given} who had already finished.` : ''}`)}`);
     });
 
     app.post('/links', ...mutate, async (req, res) => {

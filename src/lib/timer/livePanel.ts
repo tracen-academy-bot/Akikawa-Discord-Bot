@@ -4,7 +4,7 @@ import { LIVE_DAY_ROWS, LIVE_WEEK_ROWS, renderLiveBoard } from '../image/renderT
 import { displayName } from './boardImage';
 import { buildPanel } from './panel';
 import { noticeBox } from './pingBox';
-import { getBoard, getDayBoard, getTimerSettings } from './rewards';
+import { ensureRewardRole, getBoard, getDayBoard, getTimerSettings, type RewardRole } from './rewards';
 import { STREAK_TIMEZONE, getPanelContext, listActiveTimers } from './service';
 
 /**
@@ -158,9 +158,18 @@ export const RAMONU_TEASER =
  * Notices the bot sets under every panel by itself at a given time (owner,
  * 2026-11-15): each once per panel (`TimerPanel.noticeKey`), at `at` or,
  * if the bot was down then, as soon as it is back within a day. A new week's
- * notice is a new entry.
+ * notice is a new entry. With `role`, its `line` goes at the end with
+ * `{role}` as that reward role's mention; the bot finds or makes the role
+ * then (`ensureRewardRole`), and leaves the line out if it cannot.
  */
-export const SCHEDULED_NOTICES: readonly { key: string; at: Date; text: string }[] = [
+export interface ScheduledNotice {
+    key: string;
+    at: Date;
+    text: string;
+    role?: { key: RewardRole['key']; line: string };
+}
+
+export const SCHEDULED_NOTICES: readonly ScheduledNotice[] = [
     {
         // Monday 2026-11-16 00:01 JST, a minute after the week's results.
         key: '2026-11-16-mejiro-estate',
@@ -225,6 +234,8 @@ export const SCHEDULED_NOTICES: readonly { key: string; at: Date; text: string }
             '',
             '『Signal』, received. 『Rendezvous』 point: the night. ...Neo Universe will be waiting.',
         ].join('\n'),
+        // Owner, 2026-12-28: the role for finishing the story, at the end of the notice.
+        role: { key: 'tireless', line: 'See the night through to the end to earn {role}.' },
     },
 ];
 
@@ -240,7 +251,9 @@ export async function postScheduledNotices(client: Client, now = new Date(), not
         for (const panel of panels) {
             const guild = client.guilds.cache.get(panel.guildId) ?? (await client.guilds.fetch(panel.guildId).catch(() => null));
             if (!guild) continue;
-            const result = await setPanelNotice(client, guild, panel.channelId, n.text).catch((e) => {
+            const roleId = n.role ? await ensureRewardRole(guild, n.role.key, panel.guildId).catch(() => null) : null;
+            const text = n.role && roleId ? `${n.text}\n\n${n.role.line.replaceAll('{role}', `<@&${roleId}>`)}` : n.text;
+            const result = await setPanelNotice(client, guild, panel.channelId, text).catch((e) => {
                 console.error(`Timer scheduled notice ${n.key} failed in ${panel.channelId}:`, e instanceof Error ? e.message : e);
                 return 'failed' as const;
             });

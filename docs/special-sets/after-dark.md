@@ -113,7 +113,9 @@ Dropped: Rulership's solo "the night is my board" (she is in Mahjong Mafia).
 
 ## Part 2: Enforcers
 
-Night shift (owner, 2026-12-23): the 22:00-06:00 JST double rate covers Set 5.2 too.
+Night shift (owner, 2026-12-23): the 22:00-06:00 JST double rate covers Set 5.2 too. From 2026-12-28 (owner) it is a triple rate: each After Dark line counts three times in the pool at night (`NIGHT_SHIFT_WEIGHT`).
+
+Role (owner, 2026-12-28): finishing Set 5.3 (finding Signatures) gives a role; the ping adds "You obtained (role)" in small text. The bot finds or makes the role itself (`REWARD_ROLES` in `rewards.ts`). Its name is 『Late Night Darling』 (owner, 2026-12-28, in Neo Universe's bracket style); the role can be renamed in Discord at any time.
 
 Gating (owner, 2026-12-23): each catch unlocks only once the trainer has found the Part 1 line(s) it answers; the finale only once everything else in both sets is found. 3 AM Experiment has no catch.
 
@@ -200,7 +202,9 @@ Gating (owner, 2026-12-23): each catch unlocks only once the trainer has found t
     > Epiphaneia: And I woke up the whole east wing! Fate!
     > Hishiama: ...Plus one on the gate. Yes, *on*. So everyone's accounted for– wait. Oi, {user}. You've been out all night too, haven't you? Get to bed, now. You still have us to look after, remember?
     > Fuji: Fufu. Indeed. Good night, Trainer. Lights out, everyone.
-    > -# As you are about to head to bed, you feel a tug from... a paw?! "Hey... you free to talk to Kaichou?" (To be continued.)
+    > ---
+    > As you are about to head to bed, you feel a tug from... a paw?! "Hey... you free to talk to Kaichou?"
+    > -# (To be continued.)
 
 ## Open questions
 
@@ -257,6 +261,8 @@ Launch announcement (the owner's text, 2026-12-24: short on purpose, no mechanic
     > **Set 5.3: The Tireless** is open. A continuous story about a wild night, and a trainer who wouldn't sleep until everyone was home.
     >
     > 『Signal』, received. 『Rendezvous』 point: the night. ...Neo Universe will be waiting.
+    >
+    > See the night through to the end to earn (the role, as a mention). [added 2026-12-28 at the owner's ask; the wording is Claude's]
 
 1. **Luna-chan** (owner's version, 2026-12-24; Marche Lorraine speaks through her puppet "Maru-chan", per her notes)
     > Rudolf: ...Ah. Excuse the pile of suggestions. Probably Suzuka asking for her morning runs... again... *sighs* This girl sure is persistent. ...Ahem, anyways.

@@ -132,6 +132,9 @@ model TimerSettings {
     /// "Ramonu's Second Love": given for a forced success at Ramonu's
     /// Remedial Rehearsal (`ForcedSuccess` in openers.ts). Null: not given.
     secondLoveRoleId  String?
+    /// Given for finishing Set 5.3, The Tireless (finding Signatures). Null:
+    /// not given. Set later, it goes to everyone who had already finished.
+    tirelessRoleId    String?
     updatedAt         DateTime @updatedAt
 }
 

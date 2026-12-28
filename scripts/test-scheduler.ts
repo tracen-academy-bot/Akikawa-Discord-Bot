@@ -671,6 +671,38 @@ async function main() {
     check('second love: no role set gives nothing', await rewardsMod.grantSecondLove(guildWith(false), OG, T), null);
     await rewardsMod.saveTimerSettings(OG, { secondLoveRoleId: 'role-love' });
     check('second love: given, or already had', [await rewardsMod.grantSecondLove(guildWith(false), OG, T), await rewardsMod.grantSecondLove(guildWith(true), OG, T), added], [{ roleId: 'role-love', had: false }, { roleId: 'role-love', had: true }, ['role-love']]);
+    // Reward roles (owner, 2026-12-28): the bot finds a role by its saved id, else by name, else makes it.
+    {
+        const RG = 'reward-roles-guild';
+        await prisma.timerSettings.deleteMany({ where: { guildId: RG } });
+        const have = [{ id: RG, name: '@everyone' }, { id: 'r-bot', name: '『Late Night Darling』', managed: true }, { id: 'r-old', name: ' 『late night darling』 ' }, { id: 'r-x', name: 'Other' }];
+        check('reward roles: the saved role wins; else one of the same name (not an integration\'s); else none', [rewardsMod.adoptableRole(have, 'r-x', '『Late Night Darling』', RG), rewardsMod.adoptableRole(have, 'r-gone', '『Late Night Darling』', RG), rewardsMod.adoptableRole(have, null, 'Nope', RG), rewardsMod.adoptableRole(have, null, '@everyone', RG)], ['r-x', 'r-old', null, null]);
+        const made: string[] = [];
+        const added: string[] = [];
+        const fakeGuild = (roles: { id: string; name: string }[], canMake = true) =>
+            ({
+                id: RG,
+                roles: {
+                    fetch: async () => new Map(roles.map((r) => [r.id, r])),
+                    create: async (o: { name: string }) => {
+                        if (!canMake) throw new Error('Missing Permissions');
+                        made.push(o.name);
+                        roles.push({ id: 'r-made', name: o.name });
+                        return { id: 'r-made' };
+                    },
+                },
+                members: { fetch: async () => ({ roles: { cache: new Map<string, unknown>(), add: async (id: string) => void added.push(id) } }) },
+            }) as never;
+        check('reward roles: with no Manage Roles and nothing to take over, nothing is given', [await rewardsMod.grantTireless(fakeGuild([], false), RG, 'fin'), (await rewardsMod.getTimerSettings(RG))?.tirelessRoleId ?? null], [null, null]);
+        const server: { id: string; name: string }[] = [];
+        check('reward roles: finishing Set 5.3 makes the role once, saves it, and gives it', [await rewardsMod.grantTireless(fakeGuild(server), RG, 'fin'), await rewardsMod.grantTireless(fakeGuild(server), RG, 'fin2'), made, added, (await rewardsMod.getTimerSettings(RG))?.tirelessRoleId], [{ roleId: 'r-made', had: false }, { roleId: 'r-made', had: false }, ['『Late Night Darling』'], ['r-made', 'r-made'], 'r-made']);
+        check('reward roles: making one does not set off a weekly award', (await rewardsMod.getTimerSettings(RG))?.lastAwardedWeek, rewardsMod.shiftKey(rewardsMod.weekKey(new Date()), -7));
+        check('reward roles: a renamed role is still the one (the id counts)', await rewardsMod.ensureRewardRole(fakeGuild([{ id: 'r-made', name: 'Renamed' }]), 'tireless'), 'r-made');
+        check('reward roles: a deleted role is replaced by one of the same name, taken over as it is', [await rewardsMod.ensureRewardRole(fakeGuild([{ id: 'r-theirs', name: '『Late Night Darling』' }]), 'tireless'), made.length], ['r-theirs', 1]);
+        check('reward roles: the ping says so only when the role was just given', [rewardsMod.tirelessRoleLine({ roleId: 'r1', had: false }), rewardsMod.tirelessRoleLine({ roleId: 'r1', had: true }), rewardsMod.tirelessRoleLine(null)], ['\n-# You obtained <@&r1>.', '', '']);
+        check('reward roles: five, each with its own setting', [rewardsMod.REWARD_ROLES.map((r) => r.key), new Set(rewardsMod.REWARD_ROLES.map((r) => r.field)).size], [['top', 'second', 'third', 'secondLove', 'tireless'], 5]);
+        await prisma.timerSettings.deleteMany({ where: { guildId: RG } });
+    }
     check('second love: a refused grant (permissions) gives nothing, without throwing', await rewardsMod.grantSecondLove(guildWith(false, true), OG, T), null);
 
     // Set completion and the page: the Rehearsal is listed after the 9, never counted.
@@ -907,7 +939,7 @@ async function main() {
             await prisma.timerUserSettings.deleteMany({ where: { guildId: G2 } });
             const night = new Date('2026-12-23T14:00:00Z');
             const hole = openers.specialById('after-dark-2.hole')!.text;
-            check('night shift: covers Set 5.2 too', [openers.nightWeighted([hole], night).length, openers.nightWeighted([hole], new Date('2026-12-23T03:00:00Z')).length], [2, 1]);
+            check('night shift: covers Set 5.2 too', [openers.nightWeighted([hole], night).length, openers.nightWeighted([hole], new Date('2026-12-23T03:00:00Z')).length], [3, 1]);
             const lp = await import('../src/lib/timer/livePanel');
             const n2 = lp.SCHEDULED_NOTICES.find((n) => n.key === '2026-12-23-after-dark-2');
             check('after dark 2: its notice is at 22:00 JST, no em dashes', [n2?.at.toISOString(), n2?.text.includes('\u2014')], ['2026-12-23T13:00:00.000Z', false]);
@@ -969,6 +1001,7 @@ async function main() {
             const lp3 = await import('../src/lib/timer/livePanel');
             const n3 = lp3.SCHEDULED_NOTICES.find((n) => n.key === '2026-12-28-after-dark-3');
             check('tireless: its notice is at 22:00 JST on Monday, no em dashes, no straight quotes', [n3?.at.toISOString(), n3?.text.includes('\u2014'), n3?.text.includes('"')], ['2026-12-28T13:00:00.000Z', false, false]);
+            check('tireless: its notice ends with the role for finishing (owner, 2026-12-28)', n3?.role, { key: 'tireless', line: 'See the night through to the end to earn {role}.' });
             await prisma.rareOpenerHit.deleteMany({ where: { guildId: G3 } });
             await prisma.timerUserSettings.deleteMany({ where: { guildId: G3 } });
         }
@@ -977,7 +1010,7 @@ async function main() {
         const at = (h: number, m = 0) => new Date(Date.UTC(2026, 11, 7, h, m));
         check('night shift: 22:00 to 06:00 JST', [openers.isNightShift(at(12, 59)), openers.isNightShift(at(13)), openers.isNightShift(at(20, 59)), openers.isNightShift(at(21))], [false, true, true, false]);
         const mixed = [ad.openers[0]!.text, openers.specialById('set1.tachyon')!.text];
-        check('night shift: After Dark lines count twice in the pool at night, once by day', [openers.nightWeighted(mixed, at(15)).length, openers.nightWeighted(mixed, at(15)).filter((t) => t === ad.openers[0]!.text).length, openers.nightWeighted(mixed, at(3)).length], [3, 2, 2]);
+        check('night shift: After Dark lines count three times in the pool at night (owner, 2026-12-28), once by day', [openers.NIGHT_SHIFT_WEIGHT, openers.nightWeighted(mixed, at(15)).length, openers.nightWeighted(mixed, at(15)).filter((t) => t === ad.openers[0]!.text).length, openers.nightWeighted(mixed, at(3)).length], [3, 4, 3, 2]);
         const OPEN2 = new Date('2026-12-08T03:00:00Z');
         check('pages: Set 4 sits between Set 3.5 and Set 5.1', [rares.pageOfSet('after-dark', OPEN2) - rares.pageOfSet('mejiro-estate', OPEN2)], [3]);
     }
@@ -1092,6 +1125,13 @@ async function main() {
     const plainBox = pingBox({ text: openers.fillOpener(PING_OPENERS[0]!, 'u1'), mediaPath: openers.specialMediaPath(PING_OPENERS[0]!), extraLines: ['**Milestone!** That makes run #**25**!'] });
     const plainBoxJson = plainBox.components[0]!.toJSON() as { components: { type: number; content?: string }[] };
     check('box: a plain reminder is a box too: line, divider, extras, no file', [plainBoxJson.components.map((c) => c.type), plainBox.files.length, (plainBox.flags & 32768) === 32768], [[10, 14, 10], 0, true]);
+    // Owner, 2026-12-28: a "---" right before the subtext draws a divider above it.
+    const finale = openers.SPECIAL_SETS.flatMap((s) => s.openers).find((o) => o.id === 'after-dark-2.finale')!;
+    const finaleJson = pingBox({ text: openers.fillOpener(finale.text, 'u1') }).components[0]!.toJSON() as { components: { type: number; content?: string }[] };
+    check('box: Night Check Report is the report, a divider, the paw in normal text, then "To be continued" small', [finaleJson.components.map((c) => c.type), finaleJson.components[0]!.content?.endsWith('Lights out, everyone.'), finaleJson.components[2]!.content?.startsWith('As you are about to head to bed'), finaleJson.components[3]!.content], [[10, 14, 10, 10], true, true, '-# (To be continued.)']);
+    check('box: a "---" right before the subtext draws a divider above it', (pingBox({ text: 'Hi!\n---\n-# Footer.' }).components[0]!.toJSON() as { components: { type: number }[] }).components.map((c) => c.type), [10, 14, 10]);
+    check('box: no "---" is left as text anywhere in it', finaleJson.components.some((c) => c.content?.includes('---')), false);
+    check('box: a subtext with no "---" before it gets no divider', (pingBox({ text: 'Hi!\n-# Footer.' }).components[0]!.toJSON() as { components: { type: number }[] }).components.map((c) => c.type), [10, 10]);
     check('box: with no extras, no divider', (pingBox({ text: 'Hi <@u1>!' }).components[0]!.toJSON() as { components: unknown[] }).components.length, 1);
     const scheduler = await import('../src/lib/timer/scheduler');
     const sum = { milestone: 25, totalRuns: 25, currentStreakDays: 4, newLongestStreak: false, firstOfDay: true } as Parameters<typeof scheduler.pingExtraLines>[0];

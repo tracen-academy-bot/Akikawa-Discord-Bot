@@ -539,7 +539,7 @@ export const SPECIAL_SETS: readonly SpecialSet[] = [
         { id: 'after-dark-2.jumpscare', name: "Jump Scare of Fate", text: "Epiphaneia: {user}! The Voice of Fate says it's LIGHTS OUT! *slams the door open*\nEveryone: AAAAAAAAHHH!!\nPandora: I-I wasn't scared! I'm a genius! It's fine! It's... it's fine...\nPrincess: I almost punched her! ...Wait, she *can* be punched. That's a relief.\nHeart: Be bold, be brave... b-but knock first!\nFlash: ...Statistically, that was the scariest part of the film.\nEpiphaneia: ...Wait. Did I just scare everyone? ...That's fate too! Now, BED!\nFuku (poking her head in): Ooh, who mentioned fate? Mumu... my crystal ball says an early night will help everyone run well tomorrow! Namu, namu!", after: ['after-dark.movienight'], opensAt: AFTER_DARK_2_OPENS },
         { id: 'after-dark-2.gate', name: "...Get Off the Gate!", text: "Hishiama: Oi oi oi... Stay Gold?! What're you doing up on the gate?!\nStay Gold: ...Hanging around. Ma, a good journey has detours. This one's just... pointier.\nMaru (from the car, engine running): Ste-chan~? Onee-san's still idling here! Are you still coming, or? Tacchan's getting impatient~\nHishiama: Hold still, I'm getting the ladder! ...And you, {user}! You were about to get in that car, weren't you?!\nStay Gold: Mm. Let's get caught quietly.\n-# Hishi Amazon was mad. *Very* mad. Not necessarily at you, but still. Somehow Stego and Maru-chan still went on their trip that night (Maruzensky really knows her way around, with her *maturity* and all), but now you're all grounded. Well, the school bell is still pretty fun. Maybe Curren can drag you around. Maybe. She's pretty mad you can't have parfait dates though... who taught her that?!\n-# Tracen After Dark is off for you for the next 30 runs, but you gain a 2% chance of a special for those runs.", after: ['after-dark.getinthecar'], opensAt: AFTER_DARK_2_OPENS, outcomes: GROUNDED_OUTCOMES },
         // The finale: only once every other line of Sets 5.1 and 5.2 is found (owner, 2026-12-23).
-        { id: 'after-dark-2.finale', name: "Night Check Report", text: "Hishiama: Alright, night check! Report in. Who caught what?\nFenomeno: Honkan reports... one pit, one villain, one hero, de arimasu. Honkan is still a little muddy.\nFuji: Two late pony-chans and one rice cooker, returned. Fufu.\nBamboo: One Victory Club meeting-ssu! Mochi confiscated-ssu! ...The evidence was eaten-ssu.\nGroove: The Mahjong Mafia. Partially. And one manga artist. ...Kaichou, where were *you*?\nRudolf: Reviewing... aviation. For the council. Thoroughly.\nEpiphaneia: And I woke up the whole east wing! Fate!\nHishiama: ...Plus one on the gate. Yes, *on*. So everyone's accounted for– wait. Oi, {user}. You've been out all night too, haven't you? Get to bed, now. You still have us to look after, remember?\nFuji: Fufu. Indeed. Good night, Trainer. Lights out, everyone.\n-# As you are about to head to bed, you feel a tug from... a paw?! \"Hey... you free to talk to Kaichou?\" (To be continued.)", after: ['after-dark.cafeteria', 'after-dark.frontview', 'after-dark.tagalong', 'after-dark.flightsim', 'after-dark.mahjong', 'after-dark.movienight', 'after-dark.fangs', 'after-dark.evilplan', 'after-dark.experiment', 'after-dark.getinthecar', 'after-dark.victoryclub', 'after-dark-2.hole', 'after-dark-2.door', 'after-dark-2.queen', 'after-dark-2.garlic', 'after-dark-2.confiscated', 'after-dark-2.luna', 'after-dark-2.jumpscare', 'after-dark-2.gate'], opensAt: AFTER_DARK_2_OPENS },
+        { id: 'after-dark-2.finale', name: "Night Check Report", text: "Hishiama: Alright, night check! Report in. Who caught what?\nFenomeno: Honkan reports... one pit, one villain, one hero, de arimasu. Honkan is still a little muddy.\nFuji: Two late pony-chans and one rice cooker, returned. Fufu.\nBamboo: One Victory Club meeting-ssu! Mochi confiscated-ssu! ...The evidence was eaten-ssu.\nGroove: The Mahjong Mafia. Partially. And one manga artist. ...Kaichou, where were *you*?\nRudolf: Reviewing... aviation. For the council. Thoroughly.\nEpiphaneia: And I woke up the whole east wing! Fate!\nHishiama: ...Plus one on the gate. Yes, *on*. So everyone's accounted for– wait. Oi, {user}. You've been out all night too, haven't you? Get to bed, now. You still have us to look after, remember?\nFuji: Fufu. Indeed. Good night, Trainer. Lights out, everyone.\n---\nAs you are about to head to bed, you feel a tug from... a paw?! \"Hey... you free to talk to Kaichou?\"\n-# (To be continued.)", after: ['after-dark.cafeteria', 'after-dark.frontview', 'after-dark.tagalong', 'after-dark.flightsim', 'after-dark.mahjong', 'after-dark.movienight', 'after-dark.fangs', 'after-dark.evilplan', 'after-dark.experiment', 'after-dark.getinthecar', 'after-dark.victoryclub', 'after-dark-2.hole', 'after-dark-2.door', 'after-dark-2.queen', 'after-dark-2.garlic', 'after-dark-2.confiscated', 'after-dark-2.luna', 'after-dark-2.jumpscare', 'after-dark-2.gate'], opensAt: AFTER_DARK_2_OPENS },
         ],
     },
     // Owner, 2026-12-24: Tracen After Dark, part 3 (docs/special-sets/after-dark.md).
@@ -1013,7 +1013,10 @@ export const NIGHT_SET = 'after-dark';
 /** The extra special chance while grounded (owner, 2026-12-23). */
 export const GROUNDED_CHANCE = 0.02;
 
-/** True from 22:00 to 06:00 JST: the night shift, when After Dark lines come up twice as often. */
+/** How many times each After Dark line counts in the pool on the night shift (owner: 2 on 2026-12-07, 3 on 2026-12-28). */
+export const NIGHT_SHIFT_WEIGHT = 3;
+
+/** True from 22:00 to 06:00 JST: the night shift, when After Dark lines come up `NIGHT_SHIFT_WEIGHT` times as often. */
 export function isNightShift(now: Date = new Date()): boolean {
     const jstHour = (now.getUTCHours() + 9) % 24;
     return jstHour >= 22 || jstHour < 6;
@@ -1021,12 +1024,12 @@ export function isNightShift(now: Date = new Date()): boolean {
 
 /**
  * A trainer's usual pool with the night shift applied: at night, each
- * Tracen After Dark line in it counts twice, so those lines come up twice as
- * often and every other special a little less (the total chance of a special
- * is unchanged). By day the pool is returned as it is.
+ * Tracen After Dark line in it counts `NIGHT_SHIFT_WEIGHT` times, so those
+ * lines come up that many times as often and every other special less (the
+ * total chance of a special is unchanged). By day the pool is returned as it is.
  */
 export function nightWeighted(pool: readonly string[], now: Date = new Date()): string[] {
     if (!isNightShift(now)) return [...pool];
     const night = new Set(RARE_OPENERS.filter((o) => AFTER_DARK_SETS.includes(o.set)).map((o) => o.text));
-    return [...pool, ...pool.filter((t) => night.has(t))];
+    return pool.flatMap((t) => (night.has(t) ? new Array<string>(NIGHT_SHIFT_WEIGHT).fill(t) : [t]));
 }
