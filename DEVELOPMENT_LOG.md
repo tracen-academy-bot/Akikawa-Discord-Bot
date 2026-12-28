@@ -8,7 +8,7 @@ Newest first. Each entry records what changed and, more importantly, why.
 
 ## 2026-12-28: Night Check Report: a divider before the closing note
 
-Owner's ask: Set 5.2's finale now has a divider between Fuji's last line and the small "To be continued" note. The text gains a `---` line there. `pingBox` already drew a divider for a `---` between two parts of the main text, but one sitting right before the `-#` subtext was dropped without a trace; it now draws the divider above the subtext. Tests in `scripts/test-scheduler.ts`.
+Owner's ask: Set 5.2's finale now has a divider after Fuji's last line. Under it, the paw line is normal text, and only "(To be continued.)" is small. The text gains a `---` line there. `pingBox` already drew a divider for a `---` between two parts of the main text, but one sitting right before the `-#` subtext was dropped without a trace; it now draws the divider above the subtext (the finale no longer needs this, but the silent drop was a trap). Tests in `scripts/test-scheduler.ts`.
 
 ## 2026-12-27: One trainer ungrounded, a third time
 
