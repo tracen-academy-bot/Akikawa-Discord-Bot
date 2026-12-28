@@ -405,12 +405,12 @@ async function rewardChecks() {
     check('scheduled notice: only once', await live.postScheduledNotices(client, new Date('2030-01-06T16:00:00Z'), sched), 0);
     check('scheduled notice: a new key is set again; none after a day', [await live.postScheduledNotices(client, new Date('2030-01-08T00:00:00Z'), [{ ...sched[0]!, key: 'late' }]), await live.postScheduledNotices(client, new Date('2030-01-06T16:00:00Z'), [{ ...sched[0]!, key: 'next' }])], [0, 1]);
     // A notice can end with a reward role (owner, 2026-12-28): the line is added when the role is there.
-    const withRole = (key: string) => [{ key, at: new Date('2030-01-06T15:01:00Z'), text: 'Story open.', role: { key: 'tireless' as const, line: 'Finish it to earn {role}.' } }];
+    const withRole = (key: string) => [{ key, at: new Date('2030-01-06T15:01:00Z'), text: 'Story open.', role: { key: 'tireless' as const, earlier: ['\n\nFinish it to earn {role}.'] } }];
     const noRole = [await live.postScheduledNotices(client, new Date('2030-01-06T16:00:00Z'), withRole('role-none')), (await prisma.timerPanel.findUnique({ where: { channelId: 'c-timer' } }))?.notice];
     await prisma.timerSettings.update({ where: { guildId: G2 }, data: { tirelessRoleId: 'r-night' } });
     const hasRole = [await live.postScheduledNotices(client, new Date('2030-01-06T16:00:00Z'), withRole('role-set')), (await prisma.timerPanel.findUnique({ where: { channelId: 'c-timer' } }))?.notice];
     await prisma.timerSettings.update({ where: { guildId: G2 }, data: { tirelessRoleId: null } });
-    check('scheduled notice: ends with its reward role when there is one; without one, the line is left out', [noRole, hasRole], [[1, 'Story open.'], [1, 'Story open.\n\nFinish it to earn <@&r-night>.']]);
+    check('scheduled notice: ends with its reward role, right after its last sentence; without one, it is left out', [noRole, hasRole], [[1, 'Story open.'], [1, 'Story open. <@&r-night>']]);
     // A notice already up without its role line gets the line once the role is there (2026-12-28: the line came after launch).
     const late = [await live.postScheduledNotices(client, new Date('2030-01-06T16:00:00Z'), withRole('role-late')), await live.postScheduledNotices(client, new Date('2030-01-06T16:01:00Z'), withRole('role-late'))];
     await prisma.timerSettings.update({ where: { guildId: G2 }, data: { tirelessRoleId: 'r-night' } });
@@ -418,7 +418,14 @@ async function rewardChecks() {
     await live.setPanelNotice(client, guild, 'c-timer', 'Edited by hand.');
     const handEdited = [await live.postScheduledNotices(client, new Date('2030-01-06T16:04:00Z'), withRole('role-late')), (await prisma.timerPanel.findUnique({ where: { channelId: 'c-timer' } }))?.notice];
     await prisma.timerSettings.update({ where: { guildId: G2 }, data: { tirelessRoleId: null } });
-    check('scheduled notice: one already up gets its role line later, once; a notice edited since is left alone', [late, lateSet, handEdited], [[1, 0], [1, 'Story open.\n\nFinish it to earn <@&r-night>.', 0], [0, 'Edited by hand.']]);
+    check('scheduled notice: one already up gets its role later, once; a notice edited since is left alone', [late, lateSet, handEdited], [[1, 0], [1, 'Story open. <@&r-night>', 0], [0, 'Edited by hand.']]);
+    // One that went out with an earlier ending (a sentence of its own, 2026-12-28) is rewritten to the current form.
+    await prisma.timerSettings.update({ where: { guildId: G2 }, data: { tirelessRoleId: 'r-night' } });
+    await live.setPanelNotice(client, guild, 'c-timer', 'Story open.\n\nFinish it to earn <@&r-night>.');
+    await prisma.timerPanel.update({ where: { channelId: 'c-timer' }, data: { noticeKey: 'role-late' } });
+    const rewritten = [await live.postScheduledNotices(client, new Date('2030-01-06T16:05:00Z'), withRole('role-late')), (await prisma.timerPanel.findUnique({ where: { channelId: 'c-timer' } }))?.notice, await live.postScheduledNotices(client, new Date('2030-01-06T16:06:00Z'), withRole('role-late'))];
+    await prisma.timerSettings.update({ where: { guildId: G2 }, data: { tirelessRoleId: null } });
+    check('scheduled notice: an earlier ending is replaced by the role right after the last sentence, once', rewritten, [1, 'Story open. <@&r-night>', 0]);
     check('scheduled notice: this week\'s, Monday 00:01 JST, with an en dash', [live.SCHEDULED_NOTICES[0]?.at.toISOString(), live.SCHEDULED_NOTICES[0]?.text.includes('victory \u2013 that')], ['2026-11-15T15:01:00.000Z', true]);
     await prisma.timerPanel.deleteMany({ where: { guildId: G2 } });
 

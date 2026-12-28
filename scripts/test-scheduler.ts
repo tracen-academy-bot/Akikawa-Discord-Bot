@@ -1001,7 +1001,7 @@ async function main() {
             const lp3 = await import('../src/lib/timer/livePanel');
             const n3 = lp3.SCHEDULED_NOTICES.find((n) => n.key === '2026-12-28-after-dark-3');
             check('tireless: its notice is at 22:00 JST on Monday, no em dashes, no straight quotes', [n3?.at.toISOString(), n3?.text.includes('\u2014'), n3?.text.includes('"')], ['2026-12-28T13:00:00.000Z', false, false]);
-            check('tireless: its notice ends with the role for finishing (owner, 2026-12-28)', n3?.role, { key: 'tireless', line: 'See the night through to the end to earn {role}.' });
+            check('tireless: its notice ends with the role for finishing, right after Neo (owner, 2026-12-28)', [n3?.role?.key, n3?.text.endsWith('...Neo Universe will be waiting.'), n3?.role?.earlier], ['tireless', true, ['\n\nSee the night through to the end to earn {role}.']]);
             await prisma.rareOpenerHit.deleteMany({ where: { guildId: G3 } });
             await prisma.timerUserSettings.deleteMany({ where: { guildId: G3 } });
         }
