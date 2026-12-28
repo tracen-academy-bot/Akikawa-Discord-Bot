@@ -700,6 +700,23 @@ async function main() {
         check('reward roles: a renamed role is still the one (the id counts)', await rewardsMod.ensureRewardRole(fakeGuild([{ id: 'r-made', name: 'Renamed' }]), 'tireless'), 'r-made');
         check('reward roles: a deleted role is replaced by one of the same name, taken over as it is', [await rewardsMod.ensureRewardRole(fakeGuild([{ id: 'r-theirs', name: '『Late Night Darling』' }]), 'tireless'), made.length], ['r-theirs', 1]);
         check('reward roles: the ping says so only when the role was just given', [rewardsMod.tirelessRoleLine({ roleId: 'r1', had: false }), rewardsMod.tirelessRoleLine({ roleId: 'r1', had: true }), rewardsMod.tirelessRoleLine(null)], ['\n-# You obtained <@&r1>.', '', '']);
+        // Colours (owner, 2026-12-28): blue into sunrise peach, only while the role has none.
+        const coloured: object[] = [];
+        const colourGuild = (color: number, features: string[]) =>
+            ({
+                id: RG,
+                features,
+                roles: {
+                    fetch: async (id?: string) => {
+                        const role = { id: 'r-made', name: '『Late Night Darling』', color, colors: { primaryColor: color }, edit: async (o: { colors: object }) => void coloured.push(o.colors) };
+                        return id ? role : new Map([[role.id, role]]);
+                    },
+                },
+            }) as never;
+        await rewardsMod.ensureRewardRole(colourGuild(0, ['ENHANCED_ROLE_COLORS']), 'tireless');
+        await rewardsMod.ensureRewardRole(colourGuild(0, []), 'tireless');
+        await rewardsMod.ensureRewardRole(colourGuild(0xff0000, ['ENHANCED_ROLE_COLORS']), 'tireless');
+        check('reward roles: 『Late Night Darling』 is blue into sunrise peach with gradients, blue without; a role with a colour keeps it', coloured, [{ primaryColor: 0x5b6cff, secondaryColor: 0xff9e7a }, { primaryColor: 0x5b6cff }]);
         check('reward roles: five, each with its own setting', [rewardsMod.REWARD_ROLES.map((r) => r.key), new Set(rewardsMod.REWARD_ROLES.map((r) => r.field)).size], [['top', 'second', 'third', 'secondLove', 'tireless'], 5]);
         await prisma.timerSettings.deleteMany({ where: { guildId: RG } });
     }
