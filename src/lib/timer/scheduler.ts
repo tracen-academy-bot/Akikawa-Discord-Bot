@@ -11,7 +11,7 @@ import {
 } from './service';
 import { prisma } from '../../db/prisma';
 import { refreshPanel } from './panel';
-import { awardMilestone, getTimerSettings, grantSecondLove, grantTireless, tirelessRoleLine, runWeeklyAwards, type WeeklyAward } from './rewards';
+import { awardMilestone, getTimerSettings, grantSecondLove, refreshRewardRoleColors, grantTireless, tirelessRoleLine, runWeeklyAwards, type WeeklyAward } from './rewards';
 import { weekResultsPost } from './boardImage';
 import { applyOutcome, chooseOpener, groundedLeft, groundedSettings, wakeForNewLines, completionNotice, endBoostsHitBy, tickGuarantee, grantBoost, trainerPool, isRareOpener, lockedSetsFor, outcomeState, recentCommons, recordRareOpener, rememberCommon, spendBoosts } from './rares';
 import { extraChances, fortuneBaseAdjust } from './boosts';
@@ -363,6 +363,10 @@ export function startScheduler(client: Client): () => void {
     // Every panel is reposted at startup, like /timer panel (owner, 2026-12-07),
     // so database-side notice changes show; then posts made while the bot was
     // offline are checked against the sticky.
+    // Reward roles with colours get them (owner, 2026-12-28: forced), so a deploy is enough to recolour one.
+    void refreshRewardRoleColors((id) => guildOf(client, id))
+        .then((n) => console.log(`Timer reward role colours checked at startup: ${n}.`))
+        .catch((e) => console.error('Timer reward role colours failed:', e));
     void repostAllPanels(client)
         .then((n) => console.log(`Timer panels reposted at startup: ${n}.`))
         .catch((e) => console.error('Timer panel repost failed:', e))

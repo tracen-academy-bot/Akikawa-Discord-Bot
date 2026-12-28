@@ -10,6 +10,10 @@ Newest first. Each entry records what changed and, more importantly, why.
 
 Owner's ask: the sentence added earlier today ("See the night through to the end to earn (role).") is gone. The notice now ends "...Neo Universe will be waiting. (role mention)", as the Second Love notice does. `ScheduledNotice.role` no longer has a line of its own; `earlier` lists the endings a notice went out with before, so `postScheduledNotices` rewrites a panel still showing one of those (or no role at all) to the current form, once. A notice edited by hand is left alone. Tests in `scripts/test-timer.ts`.
 
+## 2026-12-28: 『Late Night Darling』: the colours are forced
+
+Owner: "just force color change. we do have gradient roles". `forceRoleColors` sets the gradient whenever the role does not already have it, over any colour picked in Discord, and falls back to the blue alone only if Discord refuses the gradient. The server-feature check is gone: the bot tries the gradient and lets Discord answer. `refreshRewardRoleColors` runs at startup, so a deploy recolours the role without waiting for a finisher. This replaces "only while the role has none" from the entry below.
+
 ## 2026-12-28: 『Late Night Darling』 gets its colours
 
 Owner's ask: "blue and yellow", then a pick from ten sets Claude showed: set 7, "dawn after the all-nighter" ("clean for now"). The role is a gradient from a night blue (`#5B6CFF`) to a sunrise peach (`#FF9E7A`) where the server has gradient roles (the `ENHANCED_ROLE_COLORS` feature), else the blue alone (`LATE_NIGHT_COLORS`, `rewardRoleColors`). `ensureRewardRole` sets them only while the role has no colour, so a role the bot already made gets them and a colour picked in Discord is never changed. A failed colouring is logged and does not stop the role being given.
