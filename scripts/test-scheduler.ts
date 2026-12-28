@@ -700,23 +700,43 @@ async function main() {
         check('reward roles: a renamed role is still the one (the id counts)', await rewardsMod.ensureRewardRole(fakeGuild([{ id: 'r-made', name: 'Renamed' }]), 'tireless'), 'r-made');
         check('reward roles: a deleted role is replaced by one of the same name, taken over as it is', [await rewardsMod.ensureRewardRole(fakeGuild([{ id: 'r-theirs', name: '『Late Night Darling』' }]), 'tireless'), made.length], ['r-theirs', 1]);
         check('reward roles: the ping says so only when the role was just given', [rewardsMod.tirelessRoleLine({ roleId: 'r1', had: false }), rewardsMod.tirelessRoleLine({ roleId: 'r1', had: true }), rewardsMod.tirelessRoleLine(null)], ['\n-# You obtained <@&r1>.', '', '']);
-        // Colours (owner, 2026-12-28): blue into sunrise peach, only while the role has none.
+        // Colours (owner, 2026-12-28): blue into sunrise peach, forced.
+        const want = rewardsMod.LATE_NIGHT_COLORS;
+        const fakeRole = (primary: number, secondary: number | null, gradients = true) => {
+            const set: object[] = [];
+            return {
+                set,
+                role: {
+                    colors: { primaryColor: primary, secondaryColor: secondary },
+                    edit: async (o: { colors: { secondaryColor?: number } }) => {
+                        if (o.colors.secondaryColor !== undefined && !gradients) throw new Error('This server cannot use gradient roles');
+                        set.push(o.colors);
+                    },
+                },
+            };
+        };
+        const plain = fakeRole(0, null);
+        const red = fakeRole(0xff0000, null);
+        const done = fakeRole(want.primary, want.secondary);
+        const noGrad = fakeRole(0xff0000, null, false);
+        const noGradDone = fakeRole(want.primary, null, false);
+        check('reward roles: the gradient is forced on a plain role and over another colour; one that has it is left', [await rewardsMod.forceRoleColors(plain.role, want, 't'), plain.set, await rewardsMod.forceRoleColors(red.role, want, 't'), red.set, await rewardsMod.forceRoleColors(done.role, want, 't'), done.set], ['gradient', [{ primaryColor: 0x5b6cff, secondaryColor: 0xff9e7a }], 'gradient', [{ primaryColor: 0x5b6cff, secondaryColor: 0xff9e7a }], 'kept', []]);
+        check('reward roles: where gradients are refused, the blue alone, once', [await rewardsMod.forceRoleColors(noGrad.role, want, 't'), noGrad.set, await rewardsMod.forceRoleColors(noGradDone.role, want, 't'), noGradDone.set], ['solid', [{ primaryColor: 0x5b6cff }], 'kept', []]);
         const coloured: object[] = [];
-        const colourGuild = (color: number, features: string[]) =>
+        const colourGuild = (color: number) =>
             ({
                 id: RG,
-                features,
                 roles: {
                     fetch: async (id?: string) => {
-                        const role = { id: 'r-made', name: '『Late Night Darling』', color, colors: { primaryColor: color }, edit: async (o: { colors: object }) => void coloured.push(o.colors) };
+                        const role = { id: 'r-made', name: '『Late Night Darling』', color, colors: { primaryColor: color, secondaryColor: null }, edit: async (o: { colors: object }) => void coloured.push(o.colors) };
                         return id ? role : new Map([[role.id, role]]);
                     },
                 },
             }) as never;
-        await rewardsMod.ensureRewardRole(colourGuild(0, ['ENHANCED_ROLE_COLORS']), 'tireless');
-        await rewardsMod.ensureRewardRole(colourGuild(0, []), 'tireless');
-        await rewardsMod.ensureRewardRole(colourGuild(0xff0000, ['ENHANCED_ROLE_COLORS']), 'tireless');
-        check('reward roles: 『Late Night Darling』 is blue into sunrise peach with gradients, blue without; a role with a colour keeps it', coloured, [{ primaryColor: 0x5b6cff, secondaryColor: 0xff9e7a }, { primaryColor: 0x5b6cff }]);
+        await rewardsMod.ensureRewardRole(colourGuild(0xff0000), 'tireless');
+        check('reward roles: finding the role forces its colours', coloured, [{ primaryColor: 0x5b6cff, secondaryColor: 0xff9e7a }]);
+        const seenAtStartup = await rewardsMod.refreshRewardRoleColors(async (id: string) => (id === RG ? colourGuild(0) : null));
+        check('reward roles: at startup, every saved coloured role is checked', [seenAtStartup >= 1, coloured.length], [true, 2]);
         check('reward roles: five, each with its own setting', [rewardsMod.REWARD_ROLES.map((r) => r.key), new Set(rewardsMod.REWARD_ROLES.map((r) => r.field)).size], [['top', 'second', 'third', 'secondLove', 'tireless'], 5]);
         await prisma.timerSettings.deleteMany({ where: { guildId: RG } });
     }

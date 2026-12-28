@@ -297,9 +297,10 @@ export interface RewardRole {
     /** True when a trainer earns it once and keeps it: found or made by the bot the first time it is earned. */
     earned: boolean;
     /**
-     * Its colours, given only while the role has none (so a colour picked in
-     * Discord is never changed): a gradient from `primary` to `secondary`
-     * where the server has gradient roles, else `primary` alone.
+     * Its colours, forced (owner, 2026-12-28: "just force color change"): a
+     * gradient from `primary` to `secondary`; where the server refuses a
+     * gradient, `primary` alone. Set whenever the role does not have them, at
+     * startup included, so a colour picked in Discord does not last.
      */
     colors?: { primary: number; secondary: number };
 }
@@ -307,9 +308,50 @@ export interface RewardRole {
 /** 『Late Night Darling』 (owner, 2026-12-28; picked from ten sets, "clean for now"): a night blue into a sunrise peach, dawn after the all-nighter. */
 export const LATE_NIGHT_COLORS = { primary: 0x5b6cff, secondary: 0xff9e7a } as const;
 
-/** What to pass as a role's `colors`: the gradient where the server has them, else the first colour alone. */
+/** What to pass as a role's `colors`: the gradient, or the first colour alone. */
 export function rewardRoleColors(colors: { primary: number; secondary: number }, gradients: boolean): { primaryColor: number; secondaryColor?: number } {
     return gradients ? { primaryColor: colors.primary, secondaryColor: colors.secondary } : { primaryColor: colors.primary };
+}
+
+/**
+ * Forces a reward role's colours: nothing when it already has the gradient;
+ * else the gradient, and if Discord refuses that (no gradient roles), the
+ * first colour alone unless it is already that. Returns what was set.
+ */
+export async function forceRoleColors(
+    role: { color?: number; colors?: { primaryColor: number; secondaryColor?: number | null }; edit: (o: { colors: object; reason?: string }) => Promise<unknown> },
+    colors: { primary: number; secondary: number },
+    reason: string,
+): Promise<'kept' | 'gradient' | 'solid' | 'failed'> {
+    const primary = role.colors?.primaryColor ?? role.color ?? 0;
+    const secondary = role.colors?.secondaryColor ?? null;
+    if (primary === colors.primary && secondary === colors.secondary) return 'kept';
+    try {
+        await role.edit({ colors: rewardRoleColors(colors, true), reason });
+        return 'gradient';
+    } catch {
+        if (primary === colors.primary && secondary === null) return 'kept';
+        try {
+            await role.edit({ colors: rewardRoleColors(colors, false), reason });
+            return 'solid';
+        } catch {
+            return 'failed';
+        }
+    }
+}
+
+/** At startup: every saved reward role with colours gets them (`forceRoleColors`). Returns how many were looked at. */
+export async function refreshRewardRoleColors(guildOf: (guildId: string) => Promise<Guild | null>): Promise<number> {
+    let seen = 0;
+    for (const def of REWARD_ROLES.filter((r) => r.colors)) {
+        for (const row of await prisma.timerSettings.findMany({ where: { [def.field]: { not: null } }, select: { guildId: true } })) {
+            const guild = await guildOf(row.guildId).catch(() => null);
+            if (!guild) continue;
+            await ensureRewardRole(guild, def.key, row.guildId);
+            seen += 1;
+        }
+    }
+    return seen;
 }
 
 /**
@@ -359,15 +401,12 @@ export async function ensureRewardRole(guild: Guild, key: RewardRole['key'], gui
             roleId = (await guild.roles.create({ name: def.name, permissions: [], mentionable: false, reason: `Timer reward role: ${def.earnedBy}` })).id;
             console.log(`Timer reward role "${def.name}" made in ${guildId}: ${roleId}.`);
         }
-        // Its colours, while it has none. A failure here (no gradient after all, a role above mine) is not fatal.
+        // Its colours, forced. A failure here (a role above mine) is not fatal.
         if (def.colors) {
-            const role = (await guild.roles.fetch(roleId).catch(() => null)) as { color?: number; colors?: { primaryColor: number }; edit?: (o: object) => Promise<unknown> } | null;
-            const plain = role && (role.colors?.primaryColor ?? role.color ?? 0) === 0;
-            if (plain && role.edit) {
-                const gradients = guild.features?.includes('ENHANCED_ROLE_COLORS') ?? false;
-                await role
-                    .edit({ colors: rewardRoleColors(def.colors, gradients), reason: `Timer reward role: ${def.earnedBy}` })
-                    .catch((e) => console.warn(`Timer reward role "${def.name}": could not colour it in ${guildId}:`, e instanceof Error ? e.message : e));
+            const role = (await guild.roles.fetch(roleId).catch(() => null)) as Parameters<typeof forceRoleColors>[0] | null;
+            if (role && typeof role.edit === 'function') {
+                const result = await forceRoleColors(role, def.colors, `Timer reward role: ${def.earnedBy}`);
+                if (result !== 'kept') console.log(`Timer reward role "${def.name}" colours in ${guildId}: ${result}.`);
             }
         }
         if (roleId !== saved) {
