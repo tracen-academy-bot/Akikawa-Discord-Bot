@@ -304,8 +304,8 @@ export interface RewardRole {
     colors?: { primary: number; secondary: number };
 }
 
-/** 『Late Night Darling』 (owner, 2026-12-28: "blue and yellow"): a night-sky blue into a moon yellow. */
-export const LATE_NIGHT_COLORS = { primary: 0x4a6cf7, secondary: 0xffd25a } as const;
+/** 『Late Night Darling』 (owner, 2026-12-28; picked from ten sets, "clean for now"): a night blue into a sunrise peach, dawn after the all-nighter. */
+export const LATE_NIGHT_COLORS = { primary: 0x5b6cff, secondary: 0xff9e7a } as const;
 
 /** What to pass as a role's `colors`: the gradient where the server has them, else the first colour alone. */
 export function rewardRoleColors(colors: { primary: number; secondary: number }, gradients: boolean): { primaryColor: number; secondaryColor?: number } {

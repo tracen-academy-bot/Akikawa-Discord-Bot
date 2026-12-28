@@ -12,7 +12,7 @@ Owner's ask: the sentence added earlier today ("See the night through to the end
 
 ## 2026-12-28: 『Late Night Darling』 gets its colours
 
-Owner's ask: "blue and yellow". The role is a gradient from a night-sky blue (`#4A6CF7`) to a moon yellow (`#FFD25A`) where the server has gradient roles (the `ENHANCED_ROLE_COLORS` feature), else the blue alone (`LATE_NIGHT_COLORS`, `rewardRoleColors`). `ensureRewardRole` sets them only while the role has no colour, so a role the bot already made gets them and a colour picked in Discord is never changed. A failed colouring is logged and does not stop the role being given. The two hex values are Claude's pick.
+Owner's ask: "blue and yellow", then a pick from ten sets Claude showed: set 7, "dawn after the all-nighter" ("clean for now"). The role is a gradient from a night blue (`#5B6CFF`) to a sunrise peach (`#FF9E7A`) where the server has gradient roles (the `ENHANCED_ROLE_COLORS` feature), else the blue alone (`LATE_NIGHT_COLORS`, `rewardRoleColors`). `ensureRewardRole` sets them only while the role has no colour, so a role the bot already made gets them and a colour picked in Discord is never changed. A failed colouring is logged and does not stop the role being given.
 
 ## 2026-12-28: Night shift x3; the bot controls the reward roles; a role for finishing Set 5.3
 
