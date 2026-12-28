@@ -675,8 +675,8 @@ async function main() {
     {
         const RG = 'reward-roles-guild';
         await prisma.timerSettings.deleteMany({ where: { guildId: RG } });
-        const have = [{ id: RG, name: '@everyone' }, { id: 'r-bot', name: "Tracen's Light Left On", managed: true }, { id: 'r-old', name: " tracen's light left on " }, { id: 'r-x', name: 'Other' }];
-        check('reward roles: the saved role wins; else one of the same name (not an integration\'s); else none', [rewardsMod.adoptableRole(have, 'r-x', "Tracen's Light Left On", RG), rewardsMod.adoptableRole(have, 'r-gone', "Tracen's Light Left On", RG), rewardsMod.adoptableRole(have, null, 'Nope', RG), rewardsMod.adoptableRole(have, null, '@everyone', RG)], ['r-x', 'r-old', null, null]);
+        const have = [{ id: RG, name: '@everyone' }, { id: 'r-bot', name: '『Late Night Darling』', managed: true }, { id: 'r-old', name: ' 『late night darling』 ' }, { id: 'r-x', name: 'Other' }];
+        check('reward roles: the saved role wins; else one of the same name (not an integration\'s); else none', [rewardsMod.adoptableRole(have, 'r-x', '『Late Night Darling』', RG), rewardsMod.adoptableRole(have, 'r-gone', '『Late Night Darling』', RG), rewardsMod.adoptableRole(have, null, 'Nope', RG), rewardsMod.adoptableRole(have, null, '@everyone', RG)], ['r-x', 'r-old', null, null]);
         const made: string[] = [];
         const added: string[] = [];
         const fakeGuild = (roles: { id: string; name: string }[], canMake = true) =>
@@ -695,10 +695,10 @@ async function main() {
             }) as never;
         check('reward roles: with no Manage Roles and nothing to take over, nothing is given', [await rewardsMod.grantTireless(fakeGuild([], false), RG, 'fin'), (await rewardsMod.getTimerSettings(RG))?.tirelessRoleId ?? null], [null, null]);
         const server: { id: string; name: string }[] = [];
-        check('reward roles: finishing Set 5.3 makes the role once, saves it, and gives it', [await rewardsMod.grantTireless(fakeGuild(server), RG, 'fin'), await rewardsMod.grantTireless(fakeGuild(server), RG, 'fin2'), made, added, (await rewardsMod.getTimerSettings(RG))?.tirelessRoleId], [{ roleId: 'r-made', had: false }, { roleId: 'r-made', had: false }, ["Tracen's Light Left On"], ['r-made', 'r-made'], 'r-made']);
+        check('reward roles: finishing Set 5.3 makes the role once, saves it, and gives it', [await rewardsMod.grantTireless(fakeGuild(server), RG, 'fin'), await rewardsMod.grantTireless(fakeGuild(server), RG, 'fin2'), made, added, (await rewardsMod.getTimerSettings(RG))?.tirelessRoleId], [{ roleId: 'r-made', had: false }, { roleId: 'r-made', had: false }, ['『Late Night Darling』'], ['r-made', 'r-made'], 'r-made']);
         check('reward roles: making one does not set off a weekly award', (await rewardsMod.getTimerSettings(RG))?.lastAwardedWeek, rewardsMod.shiftKey(rewardsMod.weekKey(new Date()), -7));
         check('reward roles: a renamed role is still the one (the id counts)', await rewardsMod.ensureRewardRole(fakeGuild([{ id: 'r-made', name: 'Renamed' }]), 'tireless'), 'r-made');
-        check('reward roles: a deleted role is replaced by one of the same name, taken over as it is', [await rewardsMod.ensureRewardRole(fakeGuild([{ id: 'r-theirs', name: "Tracen's Light Left On" }]), 'tireless'), made.length], ['r-theirs', 1]);
+        check('reward roles: a deleted role is replaced by one of the same name, taken over as it is', [await rewardsMod.ensureRewardRole(fakeGuild([{ id: 'r-theirs', name: '『Late Night Darling』' }]), 'tireless'), made.length], ['r-theirs', 1]);
         check('reward roles: the ping says so only when the role was just given', [rewardsMod.tirelessRoleLine({ roleId: 'r1', had: false }), rewardsMod.tirelessRoleLine({ roleId: 'r1', had: true }), rewardsMod.tirelessRoleLine(null)], ['\n-# You obtained <@&r1>.', '', '']);
         check('reward roles: five, each with its own setting', [rewardsMod.REWARD_ROLES.map((r) => r.key), new Set(rewardsMod.REWARD_ROLES.map((r) => r.field)).size], [['top', 'second', 'third', 'secondLove', 'tireless'], 5]);
         await prisma.timerSettings.deleteMany({ where: { guildId: RG } });

@@ -311,7 +311,7 @@ export const REWARD_ROLES: readonly RewardRole[] = [
     { key: 'second', field: 'secondRoleId', name: 'Autorun Enjoyers', earnedBy: `Weekly, places ${TOP_ROLE_PLACES + 1}–${SECOND_ROLE_PLACES}`, earned: false },
     { key: 'third', field: 'thirdRoleId', name: 'Autorun Regulars', earnedBy: `Weekly, places ${SECOND_ROLE_PLACES + 1}–${AWARD_PLACES}`, earned: false },
     { key: 'secondLove', field: 'secondLoveRoleId', name: "Ramonu's Second Love", earnedBy: "A forced success at Ramonu's Remedial Rehearsal", earned: true },
-    { key: 'tireless', field: 'tirelessRoleId', name: "Tracen's Light Left On", earnedBy: 'Finishing Set 5.3, Tracen After Dark: The Tireless', earned: true },
+    { key: 'tireless', field: 'tirelessRoleId', name: '『Late Night Darling』', earnedBy: 'Finishing Set 5.3, Tracen After Dark: The Tireless', earned: true },
 ];
 
 /** The reward role with this key. */
