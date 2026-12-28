@@ -16,6 +16,8 @@ Three asks from the owner, on launch day for Set 5.3.
 
 **Role for finishing Set 5.3** (`TimerSettings.tirelessRoleId`, migration `20261228100000_tireless_role`). Given on the ping that shows Signatures, which adds `-# You obtained (role).` A role picked later goes to everyone who had already finished (`giveTirelessToFinishers`). The role's name is 『Late Night Darling』 (owner's pick, in Neo Universe's bracket style).
 
+**Launch notice.** The Set 5.3 notice now ends with "See the night through to the end to earn (role)." (`ScheduledNotice.role`). The bot finds or makes the role when the notice is set, so the role exists in each server with a panel from 22:00 JST; the notice never pings.
+
 **Website.** The Training page has a "Reward roles" form for Club Managers: one picker per role (a server role, none, or "let the bot find or make it"), saved by `POST /timer/roles` behind the usual login, officer and CSRF checks. `/timer rewards` still works and now points to the website; its role options were left in place for tonight and can be removed after launch.
 
 Not checked: the website form in a browser (the dashboard needs Discord sign-in), and a real role being made in Discord. The third weekly role's name in code, "Autorun Regulars", is a guess from a cut-off screenshot; it only matters if that role is ever unset and the bot is asked to find or make it. Tests: `scripts/test-scheduler.ts` ("reward roles", "night shift").

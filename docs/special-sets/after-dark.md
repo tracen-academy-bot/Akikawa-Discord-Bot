@@ -261,6 +261,8 @@ Launch announcement (the owner's text, 2026-12-24: short on purpose, no mechanic
     > **Set 5.3: The Tireless** is open. A continuous story about a wild night, and a trainer who wouldn't sleep until everyone was home.
     >
     > 『Signal』, received. 『Rendezvous』 point: the night. ...Neo Universe will be waiting.
+    >
+    > See the night through to the end to earn (the role, as a mention). [added 2026-12-28 at the owner's ask; the wording is Claude's]
 
 1. **Luna-chan** (owner's version, 2026-12-24; Marche Lorraine speaks through her puppet "Maru-chan", per her notes)
     > Rudolf: ...Ah. Excuse the pile of suggestions. Probably Suzuka asking for her morning runs... again... *sighs* This girl sure is persistent. ...Ahem, anyways.
