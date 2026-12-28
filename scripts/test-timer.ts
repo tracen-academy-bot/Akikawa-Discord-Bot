@@ -370,12 +370,13 @@ async function rewardChecks() {
     check('sticky: only the owner posted under it, it stays put', [await live.restoreSticky(client, 'c-timer'), sent], ['none', []]);
     after = ['owner-1', 'm-9'];
     check('sticky: someone else posts after the owner, it moves below both', await live.restoreSticky(client, 'c-timer'), 'repost');
-    // Startup reposts every panel, like /timer panel (owner, 2026-12-07): new messages, the saved notice kept.
+    // Startup brings every panel up to date where it is (owner, 2026-12-28): the same messages, edited; the saved notice kept.
     {
         const before = await prisma.timerPanel.findUnique({ where: { channelId: 'c-timer' } });
+        sent.length = 0;
         const n = await live.repostAllPanels(client);
         const afterRepost = await prisma.timerPanel.findUnique({ where: { channelId: 'c-timer' } });
-        check('startup repost: every panel reposted, new messages, same notice', [n >= 1, afterRepost?.panelMessageId !== before?.panelMessageId, afterRepost?.notice === before?.notice], [true, true, true]);
+        check('startup: every panel refreshed in place, nothing posted, same notice', [n >= 1, afterRepost?.panelMessageId === before?.panelMessageId, sent, afterRepost?.notice === before?.notice], [true, true, [], true]);
     }
     // Removing a panel (owner, 2026-11-15): its messages go and the channel is forgotten.
     await live.postPanelPair(client, guild, 'c-gone');
@@ -449,6 +450,21 @@ async function rewardChecks() {
         held.set('ping', { id: 'ping', author: { id: BOT }, attachments: new Map(), components: [{ components: [{ content: 'A ping.' }] }], text: null });
         await live.postPanelPair(raceClient, guild, 'c-race');
         check('sticky sweep: a notice left behind goes, a ping stays', [held.has('stale'), held.has('ping'), notices()], [false, true, ['### Notice\nNewer.']]);
+        // A restart (owner, 2026-12-28): the sticky stays where it is, above the owner's post, and shows the saved notice.
+        held.delete('ping');
+        held.set('owner-post', { id: 'owner-post', author: { id: live.STICKY_EXEMPT[0]! }, attachments: new Map(), components: [], text: null });
+        await prisma.timerPanel.update({ where: { channelId: 'c-race' }, data: { notice: 'Changed in the database.' } });
+        const order = () => [...held.keys()];
+        const beforeRestart = order();
+        held.set('stale-2', { id: 'stale-2', ...shape({ flags: 1, components: [] }), text: 'Stale.' });
+        check('restart: refreshed in place', await live.refreshPanelInPlace(raceClient, guild, 'c-race'), true);
+        check('restart: the same messages in the same order, the owner\'s post still last; the notice from the database; a piece left behind swept', [order(), notices()], [beforeRestart, ['### Notice\nChanged in the database.']]);
+        // A piece gone (deleted by hand): nothing is changed in place, and startup reposts.
+        const rowNow = await prisma.timerPanel.findUnique({ where: { channelId: 'c-race' } });
+        held.delete(rowNow!.panelMessageId);
+        check('restart: a missing piece cannot be refreshed in place', await live.refreshPanelInPlace(raceClient, guild, 'c-race'), false);
+        await live.repostAllPanels(raceClient);
+        check('restart: ...so startup reposts it whole', [held.size, notices(), (await prisma.timerPanel.findUnique({ where: { channelId: 'c-race' } }))?.panelMessageId !== rowNow!.panelMessageId], [4, ['### Notice\nChanged in the database.'], true]);
         await prisma.timerPanel.deleteMany({ where: { channelId: 'c-race' } });
     }
     // Mentions in notices (owner, 2026-11-17): a bare @<id> becomes a role or member pill.

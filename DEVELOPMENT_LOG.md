@@ -10,6 +10,13 @@ Newest first. Each entry records what changed and, more importantly, why.
 
 Owner's ask: the sentence added earlier today ("See the night through to the end to earn (role).") is gone. The notice now ends "...Neo Universe will be waiting. (role mention)", as the Second Love notice does. `ScheduledNotice.role` no longer has a line of its own; `earlier` lists the endings a notice went out with before, so `postScheduledNotices` rewrites a panel still showing one of those (or no role at all) to the current form, once. A notice edited by hand is left alone. Tests in `scripts/test-timer.ts`.
 
+## 2026-12-28: a restart no longer moves the sticky
+
+Owner, with a screenshot of the board posted at 16:04 right under their own 15:47 post ("okay buddy wtf"); 16:04 is the minute PR 120's deploy started the bot. My reading, not confirmed by the owner: every startup reposted the sticky at the bottom, which put it under the owner's post, the one thing `STICKY_EXEMPT` exists to prevent. With six deploys that day it happened each time.
+
+- `refreshPanelInPlace` (livePanel.ts): the board, panel and notice are edited where they are from the saved row, and pieces left behind are swept. It returns false, changing nothing, when a piece is missing or cannot be edited.
+- `repostAllPanels` (startup) uses it first and reposts only on false. The 2026-12-07 purpose (a notice changed in the database shows after a restart) is kept; whether the sticky then has to move is still `checkAllStickies`' call, by the usual rules.
+
 ## 2026-12-28: the sticky is changed by one thing at a time
 
 Owner, with a screenshot of the Set 5.3 notice without the role: "it showed up once then it didn't delete and overrode". Cause: at startup `repostAllPanels` and the first scheduler tick (`postScheduledNotices` -> `setPanelNotice`) ran together on the same channel with nothing between them. Each read the `TimerPanel` row before the other wrote, so the repost put up the notice text it had read earlier (without the role) after the update had already edited it in, and two reposts at once left a second trio nothing remembered. Every deploy restarts the bot, so the four deploys of the day each rolled this dice.
