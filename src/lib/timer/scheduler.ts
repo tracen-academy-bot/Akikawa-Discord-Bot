@@ -360,15 +360,15 @@ export function startScheduler(client: Client): () => void {
     };
 
     void tick();
-    // Every panel is reposted at startup, like /timer panel (owner, 2026-12-07),
-    // so database-side notice changes show; then posts made while the bot was
-    // offline are checked against the sticky.
+    // Every panel is brought up to date at startup (owner, 2026-12-07), where
+    // it is (owner, 2026-12-28), so database-side notice changes show; then
+    // posts made while the bot was offline are checked against the sticky.
     // Reward roles with colours get them (owner, 2026-12-28: forced), so a deploy is enough to recolour one.
     void refreshRewardRoleColors((id) => guildOf(client, id))
         .then((n) => console.log(`Timer reward role colours checked at startup: ${n}.`))
         .catch((e) => console.error('Timer reward role colours failed:', e));
     void repostAllPanels(client)
-        .then((n) => console.log(`Timer panels reposted at startup: ${n}.`))
+        .then((n) => console.log(`Timer panels refreshed at startup: ${n}.`))
         .catch((e) => console.error('Timer panel repost failed:', e))
         .then(() => checkAllStickies(client))
         .catch((e) => console.error('Timer sticky check failed:', e));

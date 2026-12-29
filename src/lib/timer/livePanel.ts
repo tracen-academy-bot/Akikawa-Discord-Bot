@@ -106,6 +106,58 @@ export function isStickyPiece(message: unknown, botId: string): boolean {
 }
 
 /**
+ * Deletes sticky pieces nothing remembers (a repost that lost a race,
+ * another instance during a deploy) from the channel's last
+ * `STICKY_SWEEP_LIMIT` messages: a stale notice must not sit above the real
+ * one. `keep` are the ids to leave (the tracked pieces, or ones just deleted).
+ */
+async function sweepStickyPieces(client: Client, channel: NonNullable<Awaited<ReturnType<typeof sendable>>>, channelId: string, keep: ReadonlySet<string>): Promise<void> {
+    const botId = client.user?.id;
+    if (!botId) return;
+    const recent = await channel.messages.fetch({ limit: STICKY_SWEEP_LIMIT }).catch(() => null);
+    for (const [id, message] of recent && typeof recent.entries === 'function' ? recent.entries() : []) {
+        if (keep.has(id) || !isStickyPiece(message, botId)) continue;
+        await channel.messages.delete(id).catch(() => undefined);
+        console.log(`Timer sticky: a piece left behind was removed in ${channelId}: ${id}.`);
+    }
+}
+
+/**
+ * Brings a channel's sticky up to date where it is, without moving it
+ * (owner, 2026-12-28: a restart put the sticky under the owner's own post,
+ * which `STICKY_EXEMPT` is there to prevent): the board is redrawn, the
+ * panel rebuilt and the notice set from the saved text, each by an edit.
+ * Returns false, having changed nothing, when a piece is missing or cannot
+ * be edited, or a saved notice has no message: the caller then reposts.
+ */
+export function refreshPanelInPlace(client: Client, guild: Guild, channelId: string): Promise<boolean> {
+    return withPanelLock(channelId, async () => {
+        const row = await prisma.timerPanel.findUnique({ where: { channelId } });
+        const channel = await sendable(client, channelId);
+        if (!row || !channel || !row.boardMessageId || (row.notice && !row.noticeMessageId)) return false;
+        try {
+            const board = await channel.messages.fetch(row.boardMessageId);
+            const panel = await channel.messages.fetch(row.panelMessageId);
+            const notice = row.notice && row.noticeMessageId ? await channel.messages.fetch(row.noticeMessageId) : null;
+            // The notice first: it is the edit that can fail (an old plain-text notice cannot become a box).
+            if (notice && row.notice) await notice.edit(noticeBox(row.notice));
+            const [timers, context] = await Promise.all([listActiveTimers(guild.id), getPanelContext(guild.id)]);
+            await panel.edit(buildPanel(timers, context));
+            await board.edit({ files: [await liveBoardFile(guild)], attachments: [] });
+        } catch {
+            return false;
+        }
+        if (!row.notice && row.noticeMessageId) {
+            await channel.messages.delete(row.noticeMessageId).catch(() => undefined);
+            await prisma.timerPanel.update({ where: { channelId }, data: { noticeMessageId: null } });
+        }
+        lastDrawn.set(channelId, Date.now());
+        await sweepStickyPieces(client, channel, channelId, new Set([row.boardMessageId, row.panelMessageId, ...(row.notice && row.noticeMessageId ? [row.noticeMessageId] : [])]));
+        return true;
+    });
+}
+
+/**
  * Posts a fresh live board and panel at the bottom of `channelId`, deleting
  * the old pair there if there is one, and any sticky piece left behind in
  * the last `STICKY_SWEEP_LIMIT` messages. Returns false when the channel
@@ -129,17 +181,7 @@ async function postPanelPairNow(client: Client, guild: Guild, channelId: string)
             await channel.messages.delete(id).catch(() => undefined);
         }
     }
-    // Pieces nothing remembers (a repost that lost a race, another instance
-    // during a deploy): a stale notice must not sit above the real one.
-    const botId = client.user?.id;
-    if (botId) {
-        const recent = await channel.messages.fetch({ limit: STICKY_SWEEP_LIMIT }).catch(() => null);
-        for (const [id, message] of recent && typeof recent.entries === 'function' ? recent.entries() : []) {
-            if (gone.has(id) || !isStickyPiece(message, botId)) continue;
-            await channel.messages.delete(id).catch(() => undefined);
-            console.log(`Timer sticky: a piece left behind was removed in ${channelId}: ${id}.`);
-        }
-    }
+    await sweepStickyPieces(client, channel, channelId, gone);
 
     // The board goes first so it sits just above the panel.
     const board = await channel.send({ files: [await liveBoardFile(guild)] }).catch((e) => {
@@ -165,20 +207,25 @@ async function postPanelPairNow(client: Client, guild: Guild, channelId: string)
 }
 
 /**
- * Reposts every panel (board, panel, notice), like `/timer panel` in each
- * channel (owner, 2026-12-07: "autorun /timer panel"). Run at startup, so a
+ * Brings every panel (board, panel, notice) up to date at startup, so a
  * notice changed in the database (a migration) is shown without anyone
- * reposting it. Returns how many were reposted.
+ * running `/timer panel` (owner, 2026-12-07: "autorun /timer panel"). Where
+ * it is (`refreshPanelInPlace`; owner, 2026-12-28: a restart must not move
+ * the sticky under the owner's posts), and by a repost only when a piece
+ * is missing. Whether it then has to move is `checkAllStickies`' call.
+ * Returns how many were done.
  */
 export async function repostAllPanels(client: Client): Promise<number> {
     let done = 0;
     for (const panel of await prisma.timerPanel.findMany()) {
         const guild = await client.guilds.fetch(panel.guildId).catch(() => null);
         if (!guild) continue;
-        const ok = await postPanelPair(client, guild, panel.channelId).catch((e) => {
-            console.error(`Timer panel repost failed in ${panel.channelId}:`, e instanceof Error ? e.message : e);
-            return false;
-        });
+        const ok =
+            (await refreshPanelInPlace(client, guild, panel.channelId).catch(() => false)) ||
+            (await postPanelPair(client, guild, panel.channelId).catch((e) => {
+                console.error(`Timer panel repost failed in ${panel.channelId}:`, e instanceof Error ? e.message : e);
+                return false;
+            }));
         if (ok) done += 1;
     }
     return done;
