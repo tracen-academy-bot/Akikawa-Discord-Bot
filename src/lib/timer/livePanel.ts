@@ -65,8 +65,15 @@ async function sendable(client: Client, channelId: string) {
 
 /** The live board's file name: how a board message is told apart (`isStickyPiece`). */
 const LIVE_BOARD_FILE = 'training-live.png';
-/** The notice box's heading (`noticeBox`). */
-const NOTICE_HEADING = '### Notice';
+/** The notice box's heading during Neo Universe's takeover (owner, 2026-12-30: "Neo Universe's Heartfelt [x]"; the word is a placeholder). */
+export const TIRELESS_TAKEOVER_HEADING = "Neo Universe's Heartfelt 『Signal』";
+/** The headings a notice box can have (`noticeBox`), as posted. */
+const NOTICE_HEADINGS: readonly string[] = ['### Notice', `### ${TIRELESS_TAKEOVER_HEADING}`];
+
+/** A panel's notice as a box: under the takeover's heading while the takeover's text is in it. */
+function noticeBoxFor(notice: string, takeoverText: string | null | undefined) {
+    return takeoverText && notice.includes(takeoverText) ? noticeBox(notice, TIRELESS_TAKEOVER_HEADING) : noticeBox(notice);
+}
 /** How far back a repost looks for sticky pieces left behind. */
 const STICKY_SWEEP_LIMIT = 50;
 
@@ -100,7 +107,7 @@ export function isStickyPiece(message: unknown, botId: string): boolean {
     const marked = (c: unknown, depth = 0): boolean => {
         if (!c || typeof c !== 'object' || depth > 6) return false;
         const o = c as { customId?: unknown; content?: unknown; components?: unknown; accessory?: unknown; data?: { custom_id?: unknown; content?: unknown } };
-        if ((o.customId ?? o.data?.custom_id) === BUTTON_START || (o.content ?? o.data?.content) === NOTICE_HEADING) return true;
+        if ((o.customId ?? o.data?.custom_id) === BUTTON_START || NOTICE_HEADINGS.includes(String(o.content ?? o.data?.content))) return true;
         return (Array.isArray(o.components) && o.components.some((x) => marked(x, depth + 1))) || marked(o.accessory, depth + 1);
     };
     return Array.isArray(m.components) && m.components.some((c) => marked(c));
@@ -141,7 +148,7 @@ export function refreshPanelInPlace(client: Client, guild: Guild, channelId: str
             const panel = await channel.messages.fetch(row.panelMessageId);
             const notice = row.notice && row.noticeMessageId ? await channel.messages.fetch(row.noticeMessageId) : null;
             // The notice first: it is the edit that can fail (an old plain-text notice cannot become a box).
-            if (notice && row.notice) await notice.edit(noticeBox(row.notice));
+            if (notice && row.notice) await notice.edit(noticeBoxFor(row.notice, row.takeoverText));
             const [timers, context] = await Promise.all([listActiveTimers(guild.id), getPanelContext(guild.id)]);
             await panel.edit(buildPanel(timers, context));
             await board.edit({ files: [await liveBoardFile(guild)], attachments: [] });
@@ -193,7 +200,7 @@ async function postPanelPairNow(client: Client, guild: Guild, channelId: string)
     const panel = await channel.send(buildPanel(timers, context));
     // The notice goes last, right under the panel. It never pings: it is re-posted often.
     const notice = old?.notice
-        ? await channel.send(noticeBox(old.notice)).catch((e) => {
+        ? await channel.send(noticeBoxFor(old.notice, old.takeoverText)).catch((e) => {
               console.error('Timer notice post failed:', e);
               return null;
           })
@@ -390,6 +397,13 @@ export async function postScheduledNotices(client: Client, now = new Date(), not
     return set;
 }
 
+/**
+ * Whether the takeover runs from the scheduler. Off (owner, 2026-12-30:
+ * "i'll handle the writing"): `TIRELESS_TAKEOVER` is Claude's placeholder
+ * until the owner's text and image are in.
+ */
+export const TIRELESS_TAKEOVER_LIVE = false;
+
 /** How long Neo Universe keeps the notice after a server's first Set 5.3 finish. */
 export const TIRELESS_TAKEOVER_MS = 24 * 60 * 60 * 1000;
 
@@ -450,16 +464,20 @@ export async function runTirelessTakeover(client: Client, now = new Date()): Pro
         const roleId = await ensureRewardRole(guild, 'tireless', guildId).catch(() => null);
         const text = TIRELESS_TAKEOVER.replaceAll('{winner}', `<@${first.userId}>`).replaceAll('{role}', roleId ? `<@&${roleId}>` : '').trim();
         for (const panel of await prisma.timerPanel.findMany({ where: { guildId } })) {
-            const result = await setPanelNotice(client, guild, panel.channelId, text).catch((e) => {
-                console.error(`Timer takeover failed in ${panel.channelId}:`, e instanceof Error ? e.message : e);
-                return 'failed' as const;
-            });
-            if (result !== 'saved') continue;
-            const saved = (await prisma.timerPanel.findUnique({ where: { channelId: panel.channelId } }))?.notice ?? text;
+            // Marked as a takeover first, so the notice is drawn under her heading; unmarked again if it cannot be set.
+            const saved = resolveNoticeMentions(guild, text).slice(0, NOTICE_MAX_LENGTH);
             await prisma.timerPanel.update({
                 where: { channelId: panel.channelId },
                 data: { heldNotice: panel.notice, heldNoticeUntil: new Date(now.getTime() + TIRELESS_TAKEOVER_MS), takeoverText: saved },
             });
+            const result = await setPanelNotice(client, guild, panel.channelId, text).catch((e) => {
+                console.error(`Timer takeover failed in ${panel.channelId}:`, e instanceof Error ? e.message : e);
+                return 'failed' as const;
+            });
+            if (result !== 'saved') {
+                await prisma.timerPanel.update({ where: { channelId: panel.channelId }, data: { heldNotice: null, heldNoticeUntil: null, takeoverText: null } });
+                continue;
+            }
             started += 1;
         }
         // Once per server, panels or not. A new settings row counts last week as awarded (as in `ensureRewardRole`).
@@ -511,7 +529,7 @@ async function setPanelNoticeNow(
     if (panel.noticeMessageId) {
         try {
             const message = await channel.messages.fetch(panel.noticeMessageId);
-            await message.edit(noticeBox(notice));
+            await message.edit(noticeBoxFor(notice, panel.takeoverText));
             return 'saved';
         } catch {
             // Deleted by hand, or an older plain-text notice that cannot become

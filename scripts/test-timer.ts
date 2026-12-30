@@ -407,7 +407,7 @@ async function rewardChecks() {
         const shape = (payload: NoticePayload & { files?: unknown[] }): Omit<Held, 'id'> => ({
             author: { id: BOT },
             attachments: new Map(payload.files ? [['a', { name: 'training-live.png' }]] : []),
-            components: payload.files ? [] : payload.flags ? [{ components: [{ content: '### Notice' }] }] : [{ components: [{ customId: 'timer:start' }] }],
+            components: payload.files ? [] : payload.flags ? [{ components: [{ content: noticeOf(payload).text.split('\n')[0] || '### Notice' }] }] : [{ components: [{ customId: 'timer:start' }] }],
             text: payload.flags ? noticeOf(payload).text : null,
         });
         const raceChannel = {
@@ -480,12 +480,13 @@ async function rewardChecks() {
             const during = notices()[0] ?? '';
             check(
                 'takeover: the whole notice is hers: the winner, the role, the Japanese line, and nothing of the old notice',
-                [during.startsWith('### Notice\nThere is pure 『happy』 radiating from fellow runners today.'), during.includes('Thank you, <@first-1>.'), during.includes('...ここで、待ってる。'), during.endsWith('『Takeover』 complete. <@&r-late>'), during.includes('The launch notice.'), during.includes('{')],
+                [during.startsWith("### Neo Universe's Heartfelt 『Signal』\nThere is pure 『happy』 radiating from fellow runners today."), during.includes('Thank you, <@first-1>.'), during.includes('...ここで、待ってる。'), during.endsWith('『Takeover』 complete. <@&r-late>'), during.includes('The launch notice.'), during.includes('{')],
                 [true, true, true, true, false, false],
             );
             const row = await prisma.timerPanel.findUnique({ where: { channelId: 'c-take' } });
             check('takeover: the old notice is kept, for 24 hours', [row?.heldNotice, row?.heldNoticeUntil?.toISOString()], ['The launch notice.', '2026-12-31T12:00:00.000Z']);
             await prisma.rareOpenerHit.create({ data: { guildId: TG, discordUserId: 'second-2', specialId: 'after-dark-3.signatures', opener: 'x', at: new Date('2026-12-30T13:00:00Z') } });
+            check('takeover: off for now, until the owner\'s text is in', live.TIRELESS_TAKEOVER_LIVE, false);
             check('takeover: once per server; a second finisher and 23 hours change nothing', [await live.runTirelessTakeover(takeClient, new Date('2026-12-31T11:00:00Z')), notices()[0] === during], [{ started: 0, ended: 0 }, true]);
             check('takeover: after 24 hours the old notice is back', [await live.runTirelessTakeover(takeClient, new Date('2026-12-31T12:00:00Z')), notices()], [{ started: 0, ended: 1 }, ['### Notice\nThe launch notice.']]);
             const after = await prisma.timerPanel.findUnique({ where: { channelId: 'c-take' } });
@@ -495,6 +496,7 @@ async function rewardChecks() {
             await live.runTirelessTakeover(takeClient, t0);
             const taken = (await prisma.timerPanel.findUnique({ where: { channelId: 'c-take' } }))!.notice!;
             await live.setPanelNotice(takeClient, takeGuild as never, 'c-take', `${taken}\n\nAdded under it.`);
+            check('takeover: text added under hers keeps her heading until she hands back', notices()[0]?.startsWith("### Neo Universe's Heartfelt 『Signal』\n"), true);
             await live.runTirelessTakeover(takeClient, new Date('2026-12-31T12:00:00Z'));
             check('takeover: text added under it stays when she hands back', notices(), ['### Notice\nThe launch notice.\n\nAdded under it.']);
             await prisma.timerSettings.update({ where: { guildId: TG }, data: { tirelessNoticeAt: null } });
