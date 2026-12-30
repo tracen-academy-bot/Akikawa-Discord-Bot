@@ -12,8 +12,8 @@ import {
 import { prisma } from '../../db/prisma';
 import { refreshPanel } from './panel';
 import { awardMilestone, getTimerSettings, grantSecondLove, refreshRewardRoleColors, grantTireless, tirelessRoleLine, runWeeklyAwards, type WeeklyAward } from './rewards';
-import { weekResultsPost } from './boardImage';
-import { applyOutcome, chooseOpener, groundedLeft, groundedSettings, wakeForNewLines, completionNotice, endBoostsHitBy, tickGuarantee, grantBoost, trainerPool, isRareOpener, lockedSetsFor, outcomeState, recentCommons, recordRareOpener, rememberCommon, spendBoosts } from './rares';
+import { displayName, weekResultsPost } from './boardImage';
+import { applyOutcome, chooseOpener, groundedLeft, groundedSettings, wakeForNewLines, completionNotice, endBoostsHitBy, tickGuarantee, grantBoost, trainerPool, isRareOpener, lockedSetsFor, outcomeState, recentCommons, recordRareOpener, rememberCommon, storyHeadsUp, STORY_HEADS_UP, spendBoosts } from './rares';
 import { extraChances, fortuneBaseAdjust } from './boosts';
 import { tentUnlockNotice } from './fortune';
 import { nextForcedPing } from './forced';
@@ -258,6 +258,15 @@ async function processExpiredTimers(client: Client): Promise<void> {
                 } else if (!isRareOpener(opener)) await rememberCommon(timer.guildId, timer.discordUserId, opener);
                 if (isRareOpener(opener)) {
                     await recordRareOpener(timer.guildId, timer.discordUserId, opener);
+                    // The owner's heads-up: a trainer is closing in on the end of Set 5.3.
+                    const headsUp = special ? await storyHeadsUp(timer.guildId, timer.discordUserId, special.id).catch(() => null) : null;
+                    if (headsUp) {
+                        const name = await guildOf(client, timer.guildId).then((g) => (g ? displayName(g, timer.discordUserId) : null)).catch(() => null);
+                        await client.users
+                            .fetch(STORY_HEADS_UP.owner)
+                            .then((user) => user.send({ content: name ? `${headsUp}\n-# ${name}` : headsUp, allowedMentions: { parse: [] } }))
+                            .catch((e) => console.warn('Timer heads-up DM failed (DMs closed?):', e instanceof Error ? e.message : e));
+                    }
                     await completion?.record();
                     await grantBoost(timer.guildId, timer.discordUserId, opener);
                     // One-time boosts on this special end; then its outcome applies (boost, streak, guarantee).

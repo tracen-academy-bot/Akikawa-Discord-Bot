@@ -423,6 +423,29 @@ export async function firstTireless(guildId: string): Promise<{ userId: string; 
     return first ? { userId: first.discordUserId, at: first.at } : null;
 }
 
+/**
+ * The owner's heads-up (owner, 2026-12-30: "set up a dm to me once someone
+ * is at 9/12 of 5.3"; the set has 13 chapters): a DM to `owner` when a
+ * trainer reaches chapter `at` of the story set `set`.
+ */
+export const STORY_HEADS_UP = { set: 'after-dark-3', at: 9, owner: '688006136690900996' } as const;
+
+/**
+ * The heads-up to send now that a trainer has just found `specialId`, or
+ * null: it is a first find of a chapter of `STORY_HEADS_UP.set` that brings
+ * them to exactly `STORY_HEADS_UP.at` chapters. Call after the find is saved.
+ */
+export async function storyHeadsUp(guildId: string, discordUserId: string, specialId: string): Promise<string | null> {
+    const chapters = RARE_OPENERS.filter((o) => o.set === STORY_HEADS_UP.set);
+    const chapter = chapters.find((o) => o.id === specialId);
+    if (!chapter) return null;
+    const hits = await prisma.rareOpenerHit.findMany({ where: { guildId, discordUserId, specialId: { in: chapters.map((o) => o.id) } }, select: { specialId: true } });
+    if (hits.filter((h) => h.specialId === specialId).length !== 1) return null;
+    if (new Set(hits.map((h) => h.specialId)).size !== STORY_HEADS_UP.at) return null;
+    const left = chapters.length - STORY_HEADS_UP.at;
+    return `Set ${SPECIAL_SETS.find((s) => s.id === STORY_HEADS_UP.set)?.number ?? '5.3'} heads-up: <@${discordUserId}> just reached chapter ${STORY_HEADS_UP.at} of ${chapters.length} (${chapter.name}). ${left} to go before 『Late Night Darling』.`;
+}
+
 /** The server's first Ramonu's Second Love, or null while nobody has won. */
 async function firstVictor(guildId: string): Promise<{ userId: string; at: Date } | null> {
     const row = await prisma.timerSecondLove.findUnique({ where: { guildId } });

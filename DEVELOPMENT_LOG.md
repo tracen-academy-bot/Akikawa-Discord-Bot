@@ -10,6 +10,10 @@ Newest first. Each entry records what changed and, more importantly, why.
 
 Owner's ask: the sentence added earlier today ("See the night through to the end to earn (role).") is gone. The notice now ends "...Neo Universe will be waiting. (role mention)", as the Second Love notice does. `ScheduledNotice.role` no longer has a line of its own; `earlier` lists the endings a notice went out with before, so `postScheduledNotices` rewrites a panel still showing one of those (or no role at all) to the current form, once. A notice edited by hand is left alone. Tests in `scripts/test-timer.ts`.
 
+## 2026-12-30: a DM to the owner when a trainer reaches chapter 9 of Set 5.3
+
+Owner: "set up a dm to me once someone is at 9/12 of 5.3". The set has 13 chapters, so this is chapter 9 of 13 (The Night Watch), 4 before the role. `storyHeadsUp` (rares.ts) returns the text only on a first find that brings the trainer to exactly nine chapters; the scheduler sends it to `STORY_HEADS_UP.owner` right after the find is saved, with the trainer's server name in small text, and logs a failed DM (DMs closed). Once per trainer; a trainer already past chapter 9 when this ships gets none.
+
 ## 2026-12-30: Neo Universe takes the notice for 24 hours on the first Set 5.3 finish
 
 Owner: "we should fix the notice once someone has the role", then, after several rounds on her voice, "i like the long version and i lowk want it to hijack the notice for 24 hours... maybe 'takeover' complete". Text and who wrote which part: docs/special-sets/after-dark.md.

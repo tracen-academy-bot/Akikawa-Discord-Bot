@@ -1462,6 +1462,17 @@ async function main() {
         check('tireless victor: a kept first finder that is earlier wins', victorLine(await late(false, P53))?.includes('<@late-0>'), true);
         await prisma.timerFirstFinder.deleteMany({ where: { guildId: VG } });
         await prisma.rareOpenerHit.deleteMany({ where: { guildId: VG } });
+        // The owner's heads-up (2026-12-30): a DM when a trainer reaches chapter 9 of Set 5.3.
+        const chapters53 = openersV.SPECIAL_SETS.find((s) => s.id === 'after-dark-3')!.openers;
+        const said: (string | null)[] = [];
+        for (const c of chapters53.slice(0, 10)) {
+            await prisma.rareOpenerHit.create({ data: { guildId: VG, discordUserId: 'h1', specialId: c.id, opener: 'x' } });
+            said.push(await rares.storyHeadsUp(VG, 'h1', c.id));
+        }
+        check('heads-up: only on the ninth chapter, with the trainer, the chapter and what is left', [chapters53.length, said.map((s) => s !== null), said[8]], [13, [false, false, false, false, false, false, false, false, true, false], 'Set 5.3 heads-up: <@h1> just reached chapter 9 of 13 (The Night Watch). 4 to go before \u300eLate Night Darling\u300f.']);
+        await prisma.rareOpenerHit.create({ data: { guildId: VG, discordUserId: 'h1', specialId: chapters53[8]!.id, opener: 'x' } });
+        check('heads-up: not again on a repeat of that chapter, nor for another set\'s line', [await rares.storyHeadsUp(VG, 'h1', chapters53[8]!.id), await rares.storyHeadsUp(VG, 'h1', 'set1.mejiro')], [null, null]);
+        await prisma.rareOpenerHit.deleteMany({ where: { guildId: VG } });
     }
 
     // Tylina's Grandmother reset (owner, 2026-11-15): the migration's SQL, run on scratch guilds through `resetFinds`.
