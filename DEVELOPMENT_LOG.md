@@ -10,6 +10,32 @@ Newest first. Each entry records what changed and, more importantly, why.
 
 Owner's ask: the sentence added earlier today ("See the night through to the end to earn (role).") is gone. The notice now ends "...Neo Universe will be waiting. (role mention)", as the Second Love notice does. `ScheduledNotice.role` no longer has a line of its own; `earlier` lists the endings a notice went out with before, so `postScheduledNotices` rewrites a panel still showing one of those (or no role at all) to the current form, once. A notice edited by hand is left alone. Tests in `scripts/test-timer.ts`.
 
+## 2026-12-30: the takeover is off until the owner's text is in; its heading
+
+Owner: "i'll handle the writing", then "i did say use the Neo Universe's thing ... FV up sure", and that the DM is their private cue to send the text and image. So First Victor and the DM ship now, and the takeover ships switched off.
+
+- `TIRELESS_TAKEOVER_LIVE = false` (livePanel.ts): the scheduler does not call `runTirelessTakeover`. The code, tests and migration ship; the columns sit unused. `TIRELESS_TAKEOVER` is Claude's placeholder, to be replaced by the owner's text before this is turned on.
+- Heading: during the takeover the box's heading is `TIRELESS_TAKEOVER_HEADING`, "Neo Universe's Heartfelt 『Signal』" (the owner's phrase; the last word is Claude's placeholder), not "Notice". `noticeBoxFor` picks it while the takeover's text is in the notice; `isStickyPiece` knows both headings. The takeover now marks the panel before setting the notice, so the first draw has the heading.
+- Still to come from the owner: the text, the last word of the heading, a line for taking the notice back, an image with its source.
+
+## 2026-12-30: a DM to the owner when a trainer reaches chapter 9 of Set 5.3
+
+Owner: "set up a dm to me once someone is at 9/12 of 5.3". The set has 13 chapters, so this is chapter 9 of 13 (The Night Watch), 4 before the role. `storyHeadsUp` (rares.ts) returns the text only on a first find that brings the trainer to exactly nine chapters; the scheduler sends it to `STORY_HEADS_UP.owner` right after the find is saved, with the trainer's server name in small text, and logs a failed DM (DMs closed). Once per trainer; a trainer already past chapter 9 when this ships gets none.
+
+## 2026-12-30: Neo Universe takes the notice for 24 hours on the first Set 5.3 finish
+
+Owner: "we should fix the notice once someone has the role", then, after several rounds on her voice, "i like the long version and i lowk want it to hijack the notice for 24 hours... maybe 'takeover' complete". Text and who wrote which part: docs/special-sets/after-dark.md.
+
+- `runTirelessTakeover` (livePanel.ts), from the scheduler's minute check. Start: the server has a first finisher (`firstTireless`, now exported from rares.ts) and `TimerSettings.tirelessNoticeAt` is null. Each panel's notice is kept in `TimerPanel.heldNotice`, replaced by `TIRELESS_TAKEOVER`, and `heldNoticeUntil` is set 24 hours on. `tirelessNoticeAt` is then set, so it happens once per server.
+- End: at `heldNoticeUntil`, the takeover's text (`takeoverText`, as saved) is swapped back for the kept notice wherever it still is in the notice, so text added under it survives; a notice rewritten by hand is left alone.
+- It is a poll, not a hook on the finishing ping, so a finish from before this shipped starts it too, within a minute of the deploy. That is intended, but means the "first" may be someone who finished a day or two earlier.
+- Migration `20261230100000_tireless_takeover`: `TimerSettings.tirelessNoticeAt`; `TimerPanel.heldNotice`, `heldNoticeUntil`, `takeoverText`.
+- Test note: the fake clients in test-timer.ts now answer only for their own channel. Before, every panel in the test database shared one fake channel, so a repost of another panel swept this one's pieces, and whether the restart check passed hung on row order.
+
+## 2026-12-30: First Victor on Set 5.3
+
+Owner: "first victor whenge". My reading: Set 3.5 shows its First Victor (Ramonu's Second Love) and Set 5.3 showed nothing. Now the Set 5.3 Specials page, personal and server, ends with `First Victor (『Late Night Darling』): @trainer, when` once anyone has found Signatures. `firstTireless` (rares.ts) takes the earliest find, or the kept first finder (`TimerFirstFinder`) when earlier, so no new table and no migration, and a finish made before this shipped counts. It shows on a locked Set 5.3 page too: the role is public since the launch notice. No notice is posted on the first finish; the owner has not asked for one.
+
 ## 2026-12-28: a restart no longer moves the sticky
 
 Owner, with a screenshot of the board posted at 16:04 right under their own 15:47 post ("okay buddy wtf"); 16:04 is the minute PR 120's deploy started the bot. My reading, not confirmed by the owner: every startup reposted the sticky at the bottom, which put it under the owner's post, the one thing `STICKY_EXEMPT` exists to prevent. With six deploys that day it happened each time.

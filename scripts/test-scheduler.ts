@@ -1446,6 +1446,33 @@ async function main() {
         check('victor: only on Set 3.5, not on Set 3 or the Boosts view', [victorLine(await fieldsOf(false, P35 - 1)), victorLine(await fieldsOf(false, 1)), JSON.stringify(await (await import('../src/lib/timer/boosts')).boostsView(VG, 'v1', PRE)).includes('First Victor')], [null, null, false]);
         await prisma.timerSecondLove.deleteMany({ where: { guildId: VG } });
         await prisma.rareOpenerHit.deleteMany({ where: { guildId: VG } });
+        // First Victor on Set 5.3 (owner, 2026-12-30): the first to find Signatures, locked page or not.
+        const LATE = new Date('2026-12-30T12:00:00Z');
+        const late = async (mine: boolean, page: number) => (mine ? await rares.mySpecialsView(VG, 'v9', page, LATE) : await rares.serverSpecialsView(VG, page, LATE)).embeds[0]!.toJSON().fields ?? [];
+        const P53 = rares.pageOfSet('after-dark-3', LATE);
+        check('tireless victor: nothing before anyone has finished', [victorLine(await late(true, P53)), victorLine(await late(false, P53))], [null, null]);
+        const t1 = new Date('2026-12-29T20:00:00Z');
+        const t2 = new Date('2026-12-29T18:00:00Z');
+        await prisma.rareOpenerHit.create({ data: { guildId: VG, discordUserId: 'late-2', specialId: 'after-dark-3.signatures', opener: 'x', at: t1 } });
+        await prisma.rareOpenerHit.create({ data: { guildId: VG, discordUserId: 'late-1', specialId: 'after-dark-3.signatures', opener: 'x', at: t2 } });
+        const lateLine = `First Victor (\u300eLate Night Darling\u300f): <@late-1> <t:${Math.floor(t2.getTime() / 1000)}:R>`;
+        check('tireless victor: the earliest finish, under Set 5.3, personal (locked for them) and server', [victorLine(await late(true, P53)), victorLine(await late(false, P53))], [lateLine, lateLine]);
+        check('tireless victor: only on Set 5.3', [victorLine(await late(false, P53 - 1)), victorLine(await late(false, P35))], [null, null]);
+        await prisma.timerFirstFinder.create({ data: { guildId: VG, specialId: 'after-dark-3.signatures', discordUserId: 'late-0', at: new Date('2026-12-29T15:00:00Z') } });
+        check('tireless victor: a kept first finder that is earlier wins', victorLine(await late(false, P53))?.includes('<@late-0>'), true);
+        await prisma.timerFirstFinder.deleteMany({ where: { guildId: VG } });
+        await prisma.rareOpenerHit.deleteMany({ where: { guildId: VG } });
+        // The owner's heads-up (2026-12-30): a DM when a trainer reaches chapter 9 of Set 5.3.
+        const chapters53 = openersV.SPECIAL_SETS.find((s) => s.id === 'after-dark-3')!.openers;
+        const said: (string | null)[] = [];
+        for (const c of chapters53.slice(0, 10)) {
+            await prisma.rareOpenerHit.create({ data: { guildId: VG, discordUserId: 'h1', specialId: c.id, opener: 'x' } });
+            said.push(await rares.storyHeadsUp(VG, 'h1', c.id));
+        }
+        check('heads-up: only on the ninth chapter, with the trainer, the chapter and what is left', [chapters53.length, said.map((s) => s !== null), said[8]], [13, [false, false, false, false, false, false, false, false, true, false], 'Set 5.3 heads-up: <@h1> just reached chapter 9 of 13 (The Night Watch). 4 to go before \u300eLate Night Darling\u300f.']);
+        await prisma.rareOpenerHit.create({ data: { guildId: VG, discordUserId: 'h1', specialId: chapters53[8]!.id, opener: 'x' } });
+        check('heads-up: not again on a repeat of that chapter, nor for another set\'s line', [await rares.storyHeadsUp(VG, 'h1', chapters53[8]!.id), await rares.storyHeadsUp(VG, 'h1', 'set1.mejiro')], [null, null]);
+        await prisma.rareOpenerHit.deleteMany({ where: { guildId: VG } });
     }
 
     // Tylina's Grandmother reset (owner, 2026-11-15): the migration's SQL, run on scratch guilds through `resetFinds`.

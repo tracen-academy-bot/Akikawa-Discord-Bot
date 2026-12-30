@@ -135,6 +135,9 @@ model TimerSettings {
     /// Given for finishing Set 5.3, The Tireless (finding Signatures). Null:
     /// not given. Set later, it goes to everyone who had already finished.
     tirelessRoleId    String?
+    /// When the server's first Set 5.3 finish took over the notice
+    /// (`runTirelessTakeover`); null: not yet. Set once, so it happens once.
+    tirelessNoticeAt  DateTime?
     updatedAt         DateTime @updatedAt
 }
 
@@ -153,6 +156,12 @@ model TimerPanel {
     noticeMessageId String?
     /// The last scheduled notice set here (`SCHEDULED_NOTICES` key), so each is set once.
     noticeKey       String?
+    /// During a takeover (`runTirelessTakeover`): the notice it replaced
+    /// (null: there was none), put back at `heldNoticeUntil`; and the
+    /// takeover's own text as saved, to find it again in the notice.
+    heldNotice      String?
+    heldNoticeUntil DateTime?
+    takeoverText    String?
     updatedAt      DateTime @updatedAt
 
     @@index([guildId])
