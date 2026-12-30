@@ -1446,6 +1446,22 @@ async function main() {
         check('victor: only on Set 3.5, not on Set 3 or the Boosts view', [victorLine(await fieldsOf(false, P35 - 1)), victorLine(await fieldsOf(false, 1)), JSON.stringify(await (await import('../src/lib/timer/boosts')).boostsView(VG, 'v1', PRE)).includes('First Victor')], [null, null, false]);
         await prisma.timerSecondLove.deleteMany({ where: { guildId: VG } });
         await prisma.rareOpenerHit.deleteMany({ where: { guildId: VG } });
+        // First Victor on Set 5.3 (owner, 2026-12-30): the first to find Signatures, locked page or not.
+        const LATE = new Date('2026-12-30T12:00:00Z');
+        const late = async (mine: boolean, page: number) => (mine ? await rares.mySpecialsView(VG, 'v9', page, LATE) : await rares.serverSpecialsView(VG, page, LATE)).embeds[0]!.toJSON().fields ?? [];
+        const P53 = rares.pageOfSet('after-dark-3', LATE);
+        check('tireless victor: nothing before anyone has finished', [victorLine(await late(true, P53)), victorLine(await late(false, P53))], [null, null]);
+        const t1 = new Date('2026-12-29T20:00:00Z');
+        const t2 = new Date('2026-12-29T18:00:00Z');
+        await prisma.rareOpenerHit.create({ data: { guildId: VG, discordUserId: 'late-2', specialId: 'after-dark-3.signatures', opener: 'x', at: t1 } });
+        await prisma.rareOpenerHit.create({ data: { guildId: VG, discordUserId: 'late-1', specialId: 'after-dark-3.signatures', opener: 'x', at: t2 } });
+        const lateLine = `First Victor (\u300eLate Night Darling\u300f): <@late-1> <t:${Math.floor(t2.getTime() / 1000)}:R>`;
+        check('tireless victor: the earliest finish, under Set 5.3, personal (locked for them) and server', [victorLine(await late(true, P53)), victorLine(await late(false, P53))], [lateLine, lateLine]);
+        check('tireless victor: only on Set 5.3', [victorLine(await late(false, P53 - 1)), victorLine(await late(false, P35))], [null, null]);
+        await prisma.timerFirstFinder.create({ data: { guildId: VG, specialId: 'after-dark-3.signatures', discordUserId: 'late-0', at: new Date('2026-12-29T15:00:00Z') } });
+        check('tireless victor: a kept first finder that is earlier wins', victorLine(await late(false, P53))?.includes('<@late-0>'), true);
+        await prisma.timerFirstFinder.deleteMany({ where: { guildId: VG } });
+        await prisma.rareOpenerHit.deleteMany({ where: { guildId: VG } });
     }
 
     // Tylina's Grandmother reset (owner, 2026-11-15): the migration's SQL, run on scratch guilds through `resetFinds`.

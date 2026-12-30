@@ -10,6 +10,10 @@ Newest first. Each entry records what changed and, more importantly, why.
 
 Owner's ask: the sentence added earlier today ("See the night through to the end to earn (role).") is gone. The notice now ends "...Neo Universe will be waiting. (role mention)", as the Second Love notice does. `ScheduledNotice.role` no longer has a line of its own; `earlier` lists the endings a notice went out with before, so `postScheduledNotices` rewrites a panel still showing one of those (or no role at all) to the current form, once. A notice edited by hand is left alone. Tests in `scripts/test-timer.ts`.
 
+## 2026-12-30: First Victor on Set 5.3
+
+Owner: "first victor whenge". My reading: Set 3.5 shows its First Victor (Ramonu's Second Love) and Set 5.3 showed nothing. Now the Set 5.3 Specials page, personal and server, ends with `First Victor (『Late Night Darling』): @trainer, when` once anyone has found Signatures. `firstTireless` (rares.ts) takes the earliest find, or the kept first finder (`TimerFirstFinder`) when earlier, so no new table and no migration, and a finish made before this shipped counts. It shows on a locked Set 5.3 page too: the role is public since the launch notice. No notice is posted on the first finish; the owner has not asked for one.
+
 ## 2026-12-28: a restart no longer moves the sticky
 
 Owner, with a screenshot of the board posted at 16:04 right under their own 15:47 post ("okay buddy wtf"); 16:04 is the minute PR 120's deploy started the bot. My reading, not confirmed by the owner: every startup reposted the sticky at the bottom, which put it under the owner's post, the one thing `STICKY_EXEMPT` exists to prevent. With six deploys that day it happened each time.

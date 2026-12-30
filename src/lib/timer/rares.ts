@@ -2,7 +2,7 @@ import { ActionRowBuilder, ButtonBuilder, ButtonStyle, EmbedBuilder, StringSelec
 import { getUserSettings } from './userSettings';
 import { FORTUNE_LINES, TENT_INTRO, TENT_PAIR, fortuneLineById, tentIsOpen } from './fortuneLines';
 import { prisma } from '../../db/prisma';
-import { AFTER_DARK_SETS, COMMON_NO_REPEAT, PING_OPENERS, RARE_OPENERS, claimOpener, countsAsSet, setNumber, closedSpecials, redirectOpener, unlockedGuests, RARE_PING_OPENERS, RARE_OPENER_CHANCE, effectiveChance, isOpenAt, PAUSED_SETS, SPECIAL_LOCKS, SPECIAL_SETS, boostOf, fillOpener, pickOpener, specialById, specialByText, specialIdOf, specialMediaPath, type OutcomeBoost, type RolledOutcome } from './openers';
+import { AFTER_DARK_SETS, TIRELESS_BUFF, COMMON_NO_REPEAT, PING_OPENERS, RARE_OPENERS, claimOpener, countsAsSet, setNumber, closedSpecials, redirectOpener, unlockedGuests, RARE_PING_OPENERS, RARE_OPENER_CHANCE, effectiveChance, isOpenAt, PAUSED_SETS, SPECIAL_LOCKS, SPECIAL_SETS, boostOf, fillOpener, pickOpener, specialById, specialByText, specialIdOf, specialMediaPath, type OutcomeBoost, type RolledOutcome } from './openers';
 
 /**
  * Rare timer-ping openers: which have come up, how often, and who found each
@@ -230,6 +230,8 @@ export interface SpecialsViewMore {
     fortunes?: readonly FortuneTally[];
     /** The server's first Ramonu's Second Love (`TimerSecondLove`), shown on Set 3.5; null or none: nobody yet. */
     firstVictor?: { userId: string; at: Date } | null;
+    /** The server's first trainer to finish Set 5.3 (`firstTireless`), shown on Set 5.3; null or none: nobody yet. */
+    firstTireless?: { userId: string; at: Date } | null;
     /** The tent's intro was seen (personal: by them; server: by anyone). Shown on Set 4, never counted. */
     introSeen?: boolean;
     /** Personal: the Matikanes they still need for the tent (`TENT_PAIR`); empty or none: they have both. */
@@ -248,6 +250,10 @@ async function introSeenBy(guildId: string, discordUserId?: string): Promise<boo
 
 /** The set whose extras page shows the First Victor: The Mejiro Estate (Ramonu's Remedial Rehearsal). */
 const FIRST_VICTOR_SET = 'mejiro-estate';
+/** The set whose page shows the first trainer to finish it (owner, 2026-12-30): Set 5.3, The Tireless. */
+const FIRST_TIRELESS_SET = specialById(TIRELESS_BUFF.special)?.set ?? 'after-dark-3';
+/** The role that finish gives (`REWARD_ROLES` in rewards.ts, which imports this file). */
+const TIRELESS_ROLE_NAME = '『Late Night Darling』';
 
 /**
  * One page of the Specials list: Set 0 (the reminders), then one special
@@ -394,8 +400,27 @@ export function specialsView(allTally: RareTally[], page: number, extras?: Perso
             ),
         );
     }
+    // Under Set 5.3, locked or not, once someone has finished it (owner, 2026-12-30).
+    if (page_.kind === 'set' && set.id === FIRST_TIRELESS_SET && more.firstTireless) {
+        embed.addFields({ name: '\u200b', value: `First Victor (${TIRELESS_ROLE_NAME}): <@${more.firstTireless.userId}> ${when(more.firstTireless.at)}` });
+    }
     components.push(jumpRow(mode, pages, pg));
     return { embeds: [embed], components };
+}
+
+/**
+ * The server's first trainer to finish Set 5.3 (to find Signatures), or null
+ * while nobody has: the earliest find, or the kept first finder
+ * (`TimerFirstFinder`) when that is earlier.
+ */
+async function firstTireless(guildId: string): Promise<{ userId: string; at: Date } | null> {
+    const specialId = TIRELESS_BUFF.special;
+    const [hit, kept] = await Promise.all([
+        prisma.rareOpenerHit.findFirst({ where: { guildId, specialId }, orderBy: { at: 'asc' } }),
+        prisma.timerFirstFinder.findUnique({ where: { guildId_specialId: { guildId, specialId } } }),
+    ]);
+    const first = kept && (!hit || kept.at.getTime() < hit.at.getTime()) ? kept : hit;
+    return first ? { userId: first.discordUserId, at: first.at } : null;
 }
 
 /** The server's first Ramonu's Second Love, or null while nobody has won. */
@@ -415,13 +440,13 @@ export async function mySpecialsView(guildId: string, discordUserId: string, pag
     ]);
     const found = await foundSpecialIds(guildId, discordUserId);
     const tentMissing = TENT_PAIR.filter((id) => !found.has(id)).map((id) => specialById(id)?.name ?? id);
-    return specialsView(tally, page, { lockedSets, disabledSets: settings.disabledSets, autoOffSets: settings.autoOffSets ?? [], boosts, boostsOn: settings.boosts }, now, { fortunes, firstVictor: await firstVictor(guildId), introSeen: await introSeenBy(guildId, discordUserId), tentMissing });
+    return specialsView(tally, page, { lockedSets, disabledSets: settings.disabledSets, autoOffSets: settings.autoOffSets ?? [], boosts, boostsOn: settings.boosts }, now, { fortunes, firstVictor: await firstVictor(guildId), firstTireless: await firstTireless(guildId), introSeen: await introSeenBy(guildId, discordUserId), tentMissing });
 }
 
 /** The server's Specials page `page` (Club Managers), from the database. */
 export async function serverSpecialsView(guildId: string, page: number, now: Date = new Date()) {
-    const [tally, fortunes, victor] = await Promise.all([rareTally(guildId), fortuneTally(guildId), firstVictor(guildId)]);
-    return specialsView(tally, page, undefined, now, { fortunes, firstVictor: victor, introSeen: await introSeenBy(guildId) });
+    const [tally, fortunes, victor, tireless] = await Promise.all([rareTally(guildId), fortuneTally(guildId), firstVictor(guildId), firstTireless(guildId)]);
+    return specialsView(tally, page, undefined, now, { fortunes, firstVictor: victor, firstTireless: tireless, introSeen: await introSeenBy(guildId) });
 }
 
 /** The page of `setId` in the Specials list (Set 1 is page 1), or the first page. */
