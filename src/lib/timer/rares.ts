@@ -413,7 +413,7 @@ export function specialsView(allTally: RareTally[], page: number, extras?: Perso
  * while nobody has: the earliest find, or the kept first finder
  * (`TimerFirstFinder`) when that is earlier.
  */
-async function firstTireless(guildId: string): Promise<{ userId: string; at: Date } | null> {
+export async function firstTireless(guildId: string): Promise<{ userId: string; at: Date } | null> {
     const specialId = TIRELESS_BUFF.special;
     const [hit, kept] = await Promise.all([
         prisma.rareOpenerHit.findFirst({ where: { guildId, specialId }, orderBy: { at: 'asc' } }),

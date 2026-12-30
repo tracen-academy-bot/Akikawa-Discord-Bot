@@ -262,6 +262,16 @@ Launch announcement (the owner's text, 2026-12-24: short on purpose, no mechanic
     >
     > 『Signal』, received. 『Rendezvous』 point: the night. ...Neo Universe will be waiting. (the role, as a mention)
 
+First finish, Neo's takeover (owner, 2026-12-30; `TIRELESS_TAKEOVER` in livePanel.ts). When a server's first trainer finishes Set 5.3, this is the whole notice for 24 hours, then the notice it replaced comes back. Once per server. The owner's: the opening ("There is... 『happy』", then "pure 『happy』 radiating"), "A star, truly ... everyone's hearts", "Thank you", "and for the rest", the wish for a veiled "I'll be waiting for you" in French or Japanese, the 24-hour hijack and "『Takeover』 complete". Claude's fills: 『connected』 (from scene 10), "felt it from far away", "crossed the whole night and did not go out", "does not have the word" (from the sneak peek), "the sky feels closer" (answers "the sky does not fit"), "the night is long. There is no 『hurry』", and the Japanese line, which means "I'm waiting, right here". Her Japanese speech style and whether she speaks French are unverified (fan sources only; the horse's jockey, Mirco Demuro, is Italian).
+
+    > There is pure 『happy』 radiating from fellow runners today. Neo Universe felt it from far away. A small star crossed the whole night and did not go out. A star, truly 『connected』 with everyone's hearts.
+    >
+    > Thank you, (the winner, as a mention). ...Neo Universe does not have the word for what this is. Only that the sky feels closer than before.
+    >
+    > And for the rest: the night is long. There is no 『hurry』. ...ここで、待ってる。
+    >
+    > 『Takeover』 complete. (the role, as a mention)
+
 The role's mention sits right after Neo's last sentence (owner, 2026-12-28). For a few hours it went out as a sentence of its own, Claude's wording; the owner had that removed.
 
 1. **Luna-chan** (owner's version, 2026-12-24; Marche Lorraine speaks through her puppet "Maru-chan", per her notes)

@@ -10,6 +10,16 @@ Newest first. Each entry records what changed and, more importantly, why.
 
 Owner's ask: the sentence added earlier today ("See the night through to the end to earn (role).") is gone. The notice now ends "...Neo Universe will be waiting. (role mention)", as the Second Love notice does. `ScheduledNotice.role` no longer has a line of its own; `earlier` lists the endings a notice went out with before, so `postScheduledNotices` rewrites a panel still showing one of those (or no role at all) to the current form, once. A notice edited by hand is left alone. Tests in `scripts/test-timer.ts`.
 
+## 2026-12-30: Neo Universe takes the notice for 24 hours on the first Set 5.3 finish
+
+Owner: "we should fix the notice once someone has the role", then, after several rounds on her voice, "i like the long version and i lowk want it to hijack the notice for 24 hours... maybe 'takeover' complete". Text and who wrote which part: docs/special-sets/after-dark.md.
+
+- `runTirelessTakeover` (livePanel.ts), from the scheduler's minute check. Start: the server has a first finisher (`firstTireless`, now exported from rares.ts) and `TimerSettings.tirelessNoticeAt` is null. Each panel's notice is kept in `TimerPanel.heldNotice`, replaced by `TIRELESS_TAKEOVER`, and `heldNoticeUntil` is set 24 hours on. `tirelessNoticeAt` is then set, so it happens once per server.
+- End: at `heldNoticeUntil`, the takeover's text (`takeoverText`, as saved) is swapped back for the kept notice wherever it still is in the notice, so text added under it survives; a notice rewritten by hand is left alone.
+- It is a poll, not a hook on the finishing ping, so a finish from before this shipped starts it too, within a minute of the deploy. That is intended, but means the "first" may be someone who finished a day or two earlier.
+- Migration `20261230100000_tireless_takeover`: `TimerSettings.tirelessNoticeAt`; `TimerPanel.heldNotice`, `heldNoticeUntil`, `takeoverText`.
+- Test note: the fake clients in test-timer.ts now answer only for their own channel. Before, every panel in the test database shared one fake channel, so a repost of another panel swept this one's pieces, and whether the restart check passed hung on row order.
+
 ## 2026-12-30: First Victor on Set 5.3
 
 Owner: "first victor whenge". My reading: Set 3.5 shows its First Victor (Ramonu's Second Love) and Set 5.3 showed nothing. Now the Set 5.3 Specials page, personal and server, ends with `First Victor (『Late Night Darling』): @trainer, when` once anyone has found Signatures. `firstTireless` (rares.ts) takes the earliest find, or the kept first finder (`TimerFirstFinder`) when earlier, so no new table and no migration, and a finish made before this shipped counts. It shows on a locked Set 5.3 page too: the role is public since the launch notice. No notice is posted on the first finish; the owner has not asked for one.

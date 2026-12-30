@@ -433,7 +433,7 @@ async function rewardChecks() {
                 },
             },
         };
-        const raceClient = { user: { id: BOT }, channels: { fetch: async () => raceChannel }, guilds: { cache: new Map([[G2, guild]]), fetch: async () => guild } } as never;
+        const raceClient = { user: { id: BOT }, channels: { fetch: async (id: string) => (id === 'c-race' ? raceChannel : null) }, guilds: { cache: new Map([[G2, guild]]), fetch: async () => guild } } as never;
         const notices = () => [...held.values()].filter((m) => m.text !== null).map((m) => m.text);
         const pieces = () => [held.size, notices()];
         await prisma.timerPanel.deleteMany({ where: { channelId: 'c-race' } });
@@ -465,6 +465,47 @@ async function rewardChecks() {
         check('restart: a missing piece cannot be refreshed in place', await live.refreshPanelInPlace(raceClient, guild, 'c-race'), false);
         await live.repostAllPanels(raceClient);
         check('restart: ...so startup reposts it whole', [held.size, notices(), (await prisma.timerPanel.findUnique({ where: { channelId: 'c-race' } }))?.panelMessageId !== rowNow!.panelMessageId], [4, ['### Notice\nChanged in the database.'], true]);
+        // Neo Universe's takeover (owner, 2026-12-30): a server's first Set 5.3 finish gives her the notice for 24 hours.
+        {
+            const TG = `test-takeover-${Date.now()}`;
+            const takeGuild = { id: TG, roles: { cache: new Map(), fetch: async (id?: string) => (id ? { id: 'r-late', name: '『Late Night Darling』', colors: { primaryColor: 0x5b6cff, secondaryColor: 0xff9e7a }, edit: async () => undefined } : new Map([['r-late', { id: 'r-late', name: '『Late Night Darling』' }]])) } };
+            const takeClient = { user: { id: BOT }, channels: { fetch: async (id: string) => (id === 'c-take' ? raceChannel : null) }, guilds: { cache: new Map([[TG, takeGuild]]), fetch: async () => takeGuild } } as never;
+            held.clear();
+            await live.postPanelPair(takeClient, takeGuild as never, 'c-take');
+            await live.setPanelNotice(takeClient, takeGuild as never, 'c-take', 'The launch notice.');
+            const t0 = new Date('2026-12-30T12:00:00Z');
+            check('takeover: nothing while nobody has finished Set 5.3', [await live.runTirelessTakeover(takeClient, t0), notices()], [{ started: 0, ended: 0 }, ['### Notice\nThe launch notice.']]);
+            await prisma.rareOpenerHit.create({ data: { guildId: TG, discordUserId: 'first-1', specialId: 'after-dark-3.signatures', opener: 'x', at: new Date('2026-12-30T11:00:00Z') } });
+            check('takeover: the first finish starts it', await live.runTirelessTakeover(takeClient, t0), { started: 1, ended: 0 });
+            const during = notices()[0] ?? '';
+            check(
+                'takeover: the whole notice is hers: the winner, the role, the Japanese line, and nothing of the old notice',
+                [during.startsWith('### Notice\nThere is pure 『happy』 radiating from fellow runners today.'), during.includes('Thank you, <@first-1>.'), during.includes('...ここで、待ってる。'), during.endsWith('『Takeover』 complete. <@&r-late>'), during.includes('The launch notice.'), during.includes('{')],
+                [true, true, true, true, false, false],
+            );
+            const row = await prisma.timerPanel.findUnique({ where: { channelId: 'c-take' } });
+            check('takeover: the old notice is kept, for 24 hours', [row?.heldNotice, row?.heldNoticeUntil?.toISOString()], ['The launch notice.', '2026-12-31T12:00:00.000Z']);
+            await prisma.rareOpenerHit.create({ data: { guildId: TG, discordUserId: 'second-2', specialId: 'after-dark-3.signatures', opener: 'x', at: new Date('2026-12-30T13:00:00Z') } });
+            check('takeover: once per server; a second finisher and 23 hours change nothing', [await live.runTirelessTakeover(takeClient, new Date('2026-12-31T11:00:00Z')), notices()[0] === during], [{ started: 0, ended: 0 }, true]);
+            check('takeover: after 24 hours the old notice is back', [await live.runTirelessTakeover(takeClient, new Date('2026-12-31T12:00:00Z')), notices()], [{ started: 0, ended: 1 }, ['### Notice\nThe launch notice.']]);
+            const after = await prisma.timerPanel.findUnique({ where: { channelId: 'c-take' } });
+            check('takeover: ...and it does not start again', [after?.heldNoticeUntil, after?.takeoverText, await live.runTirelessTakeover(takeClient, new Date('2027-01-02T12:00:00Z'))], [null, null, { started: 0, ended: 0 }]);
+            // A notice changed by hand during the takeover is left alone; text added under it survives the hand-back.
+            await prisma.timerSettings.update({ where: { guildId: TG }, data: { tirelessNoticeAt: null } });
+            await live.runTirelessTakeover(takeClient, t0);
+            const taken = (await prisma.timerPanel.findUnique({ where: { channelId: 'c-take' } }))!.notice!;
+            await live.setPanelNotice(takeClient, takeGuild as never, 'c-take', `${taken}\n\nAdded under it.`);
+            await live.runTirelessTakeover(takeClient, new Date('2026-12-31T12:00:00Z'));
+            check('takeover: text added under it stays when she hands back', notices(), ['### Notice\nThe launch notice.\n\nAdded under it.']);
+            await prisma.timerSettings.update({ where: { guildId: TG }, data: { tirelessNoticeAt: null } });
+            await live.runTirelessTakeover(takeClient, t0);
+            await live.setPanelNotice(takeClient, takeGuild as never, 'c-take', 'Written by hand.');
+            await live.runTirelessTakeover(takeClient, new Date('2026-12-31T12:00:00Z'));
+            check('takeover: a notice rewritten by hand is left as it is', [notices(), (await prisma.timerPanel.findUnique({ where: { channelId: 'c-take' } }))?.heldNoticeUntil], [['### Notice\nWritten by hand.'], null]);
+            await prisma.rareOpenerHit.deleteMany({ where: { guildId: TG } });
+            await prisma.timerSettings.deleteMany({ where: { guildId: TG } });
+            await prisma.timerPanel.deleteMany({ where: { guildId: TG } });
+        }
         await prisma.timerPanel.deleteMany({ where: { channelId: 'c-race' } });
     }
     // Mentions in notices (owner, 2026-11-17): a bare @<id> becomes a role or member pill.

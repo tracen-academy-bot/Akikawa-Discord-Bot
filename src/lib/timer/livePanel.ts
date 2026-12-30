@@ -4,7 +4,8 @@ import { LIVE_DAY_ROWS, LIVE_WEEK_ROWS, renderLiveBoard } from '../image/renderT
 import { displayName } from './boardImage';
 import { BUTTON_START, buildPanel } from './panel';
 import { noticeBox } from './pingBox';
-import { ensureRewardRole, getBoard, getDayBoard, getTimerSettings, type RewardRole } from './rewards';
+import { firstTireless } from './rares';
+import { ensureRewardRole, getBoard, getDayBoard, getTimerSettings, shiftKey, weekKey, type RewardRole } from './rewards';
 import { STREAK_TIMEZONE, getPanelContext, listActiveTimers } from './service';
 
 /**
@@ -387,6 +388,89 @@ export async function postScheduledNotices(client: Client, now = new Date(), not
         }
     }
     return set;
+}
+
+/** How long Neo Universe keeps the notice after a server's first Set 5.3 finish. */
+export const TIRELESS_TAKEOVER_MS = 24 * 60 * 60 * 1000;
+
+/**
+ * Neo Universe's takeover of the notice (owner, 2026-12-30): when a
+ * server's first trainer finishes Set 5.3, this is the whole notice for
+ * `TIRELESS_TAKEOVER_MS`, then what was there comes back. The opening, the
+ * "connected" line and the takeover line are the owner's; the Japanese line
+ * is "I'm waiting, right here". `{winner}` and `{role}` are mentions; a
+ * notice never pings.
+ */
+export const TIRELESS_TAKEOVER = [
+    "There is pure 『happy』 radiating from fellow runners today. Neo Universe felt it from far away. A small star crossed the whole night and did not go out. A star, truly 『connected』 with everyone's hearts.",
+    '',
+    'Thank you, {winner}. ...Neo Universe does not have the word for what this is. Only that the sky feels closer than before.',
+    '',
+    'And for the rest: the night is long. There is no 『hurry』. ...ここで、待ってる。',
+    '',
+    '『Takeover』 complete. {role}',
+].join('\n');
+
+/**
+ * Starts and ends Neo Universe's takeover (`TIRELESS_TAKEOVER`), from the
+ * scheduler's minute check.
+ *
+ * Start, once per server (`TimerSettings.tirelessNoticeAt`): the server has
+ * a first Set 5.3 finisher (`firstTireless`; one from before this shipped
+ * counts). Each panel's notice is kept (`heldNotice`) and replaced.
+ * End, at `heldNoticeUntil`: the takeover's text, where it is still in the
+ * notice, gives way to the kept notice; a notice changed by hand since is
+ * left as it is. Returns how many panels were taken over and given back.
+ */
+export async function runTirelessTakeover(client: Client, now = new Date()): Promise<{ started: number; ended: number }> {
+    let started = 0;
+    let ended = 0;
+    const guildOf = async (id: string) => client.guilds.cache.get(id) ?? (await client.guilds.fetch(id).catch(() => null));
+
+    for (const panel of await prisma.timerPanel.findMany({ where: { heldNoticeUntil: { lte: now } } })) {
+        const guild = await guildOf(panel.guildId);
+        if (!guild) continue;
+        const current = panel.notice ?? '';
+        if (panel.takeoverText && current.includes(panel.takeoverText)) {
+            const back = current.replace(panel.takeoverText, panel.heldNotice ?? '').trim();
+            const result = await setPanelNotice(client, guild, panel.channelId, back || null).catch(() => 'failed' as const);
+            if (result === 'failed') continue;
+        }
+        await prisma.timerPanel.update({ where: { channelId: panel.channelId }, data: { heldNotice: null, heldNoticeUntil: null, takeoverText: null } });
+        ended += 1;
+    }
+
+    const guildIds = [...new Set((await prisma.timerPanel.findMany({ select: { guildId: true } })).map((p) => p.guildId))];
+    for (const guildId of guildIds) {
+        if ((await getTimerSettings(guildId).catch(() => null))?.tirelessNoticeAt) continue;
+        const first = await firstTireless(guildId);
+        if (!first) continue;
+        const guild = await guildOf(guildId);
+        if (!guild) continue;
+        const roleId = await ensureRewardRole(guild, 'tireless', guildId).catch(() => null);
+        const text = TIRELESS_TAKEOVER.replaceAll('{winner}', `<@${first.userId}>`).replaceAll('{role}', roleId ? `<@&${roleId}>` : '').trim();
+        for (const panel of await prisma.timerPanel.findMany({ where: { guildId } })) {
+            const result = await setPanelNotice(client, guild, panel.channelId, text).catch((e) => {
+                console.error(`Timer takeover failed in ${panel.channelId}:`, e instanceof Error ? e.message : e);
+                return 'failed' as const;
+            });
+            if (result !== 'saved') continue;
+            const saved = (await prisma.timerPanel.findUnique({ where: { channelId: panel.channelId } }))?.notice ?? text;
+            await prisma.timerPanel.update({
+                where: { channelId: panel.channelId },
+                data: { heldNotice: panel.notice, heldNoticeUntil: new Date(now.getTime() + TIRELESS_TAKEOVER_MS), takeoverText: saved },
+            });
+            started += 1;
+        }
+        // Once per server, panels or not. A new settings row counts last week as awarded (as in `ensureRewardRole`).
+        await prisma.timerSettings.upsert({
+            where: { guildId },
+            create: { guildId, tirelessNoticeAt: now, lastAwardedWeek: shiftKey(weekKey(now), -7) },
+            update: { tirelessNoticeAt: now },
+        });
+        console.log(`Timer takeover: ${first.userId} finished Set 5.3 first in ${guildId}; ${started} panel(s).`);
+    }
+    return { started, ended };
 }
 
 /** Longest notice: one Discord message. */

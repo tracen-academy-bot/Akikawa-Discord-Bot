@@ -20,7 +20,7 @@ import { nextForcedPing } from './forced';
 import { TIRELESS_BUFF, commonsFor, fillOpener, nightWeighted, outcomeLines, pickOpener, rarePoolFor, rollOutcome, setsUnlockedBy, specialByText, specialCredit, specialMediaPath, type RolledOutcome } from './openers';
 import { pingBox, rainbowAccent } from './pingBox';
 import { getUserSettings, pingMinutes } from './userSettings';
-import { checkAllStickies, repostAllPanels, currentPanelMessageId, postRoleWinNotice, postScheduledNotices, flushLiveBoards, keepPanelAtBottom, markAllLiveBoardsDirty, markLiveBoardsDirty, noteChannelActivity } from './livePanel';
+import { checkAllStickies, repostAllPanels, currentPanelMessageId, postRoleWinNotice, postScheduledNotices, runTirelessTakeover, flushLiveBoards, keepPanelAtBottom, markAllLiveBoardsDirty, markLiveBoardsDirty, noteChannelActivity } from './livePanel';
 
 /**
  * Drives timer expiry and notification cleanup.
@@ -344,6 +344,8 @@ export function startScheduler(client: Client): () => void {
                 await processWeeklyAwards(client);
                 // Notices scheduled for after the week's results (e.g. Monday 00:01 JST).
                 await postScheduledNotices(client).catch((e) => console.error('Timer scheduled notices failed:', e));
+                // Neo Universe's 24 hours with the notice, on a server's first Set 5.3 finish (owner, 2026-12-30).
+                await runTirelessTakeover(client).catch((e) => console.error('Timer takeover failed:', e));
             }
             // A new day: every live board's "today" starts over.
             const today = dayKey(new Date());
